@@ -1,0 +1,36 @@
+// Dashboard snapshot, not live pricing. Prices in integer kobo.
+export const bilalDataSnapshot = [
+  [194,'MTN','GIFTING','75MB','1 day',7350],
+  [197,'MTN','GIFTING','500MB','1 day',34300],
+  [198,'MTN','GIFTING','1GB','1 day',49000],
+  [2,'MTN','SME','1GB','7 days',39490],
+  [199,'MTN','GIFTING','1.5GB','2 days',58800],
+  [200,'MTN','GIFTING','2GB','2 days',73500],
+  [202,'MTN','GIFTING','3.2GB','2 days',98000],
+  [209,'MTN','GIFTING','7GB','2 days',176400],
+  [211,'MTN','GIFTING','10GB','30 days',441000],
+  [217,'MTN','GIFTING','25GB','30 days',686000],
+  [177,'AIRTEL','GIFTING','250MB','1 day',4950],
+  [179,'AIRTEL','GIFTING','600MB','2 days',21000],
+  [166,'AIRTEL','GIFTING','1GB','3 days',29700],
+  [171,'AIRTEL','GIFTING','1.5GB','7 days',49500],
+  [178,'AIRTEL','GIFTING','2GB','7 days',59400],
+  [170,'AIRTEL','GIFTING','3GB','2 days',74250],
+  [162,'AIRTEL','GIFTING','4GB','2 days',75000],
+  [183,'AIRTEL','GIFTING','8GB','30 days',297000],
+  [164,'AIRTEL','GIFTING','10GB','30 days',297000],
+  [187,'AIRTEL','GIFTING','35GB','30 days',990000],
+  [152,'GLO','SME','1GB','3 days',34000],
+  [153,'GLO','SME','1GB','7 days',35600],
+  [231,'GLO','GIFTING','1.5GB','1 day',29400],
+  [11,'GLO','GIFTING','1.5GB','30 days',46000],
+  [232,'GLO','GIFTING','2.5GB','2 days',49000],
+  [13,'GLO','GIFTING','4.1GB','30 days',129000],
+  [235,'GLO','GIFTING','5GB','30 days',147000],
+  [238,'GLO','GIFTING','10GB','30 days',294000],
+  [241,'GLO','GIFTING','20.5GB','30 days',588000],
+] as const;
+export const bilalPreviewCatalog=bilalDataSnapshot.map(([planId,network,type,size,validity,costKobo])=>({
+  provider:'bilal' as const,planId,network,type,size,validity,costKobo,
+  purchasable:false as const,priceSource:'dashboard_snapshot' as const
+}));

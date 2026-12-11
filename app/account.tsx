@@ -135,7 +135,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     } finally { setBusy(false); }
   }
 
-  if (!ready) return <main className="account-screen auth-splash" role="status"><div className="auth-splash-inner"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="76" height="76" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/></svg></span><strong>Sayyeed SmartData</strong><small>Fast • Secure • Reliable</small><span className="auth-splash-track"><i/></span><span className="auth-sr-only">Opening your account</span></div></main>;
+  if (!ready) return <main className="account-screen auth-splash" role="status"><div className="auth-splash-inner"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="76" height="76" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/></svg></span><strong>EL SAYYEED SUB</strong><small>Fast • Secure • Reliable</small><span className="auth-splash-track"><i/></span><span className="auth-sr-only">Opening your account</span></div></main>;
   if (ready && session) return children(session.user, signOut);
   const title = { login: 'Sign in', register: 'Create account' }[mode];
   return <main className={"account-screen auth-mode-"+mode}>
@@ -146,7 +146,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
           <span>Sayyeed<span className="auth-subbrand">SmartData</span></span>
         </div>
         <p className="auth-tagline">Data · Airtime · Bills · More</p>
-        {mode === 'register' && <><button type="button" className="auth-back" aria-label="Back to sign in" disabled={busy} onClick={() => switchTo('login')}>←</button><h1 id="account-heading">Create your account</h1><p className="auth-intro">Join Sayyeed SmartData in just a few steps</p></>}
+        {mode === 'register' && <><button type="button" className="auth-back" aria-label="Back to sign in" disabled={busy} onClick={() => switchTo('login')}>←</button><h1 id="account-heading">Create your account</h1><p className="auth-intro">Join EL SAYYEED SUB in just a few steps</p></>}
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
         {mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back</h1><p>Sign in to your Sayyeed account</p></div>}

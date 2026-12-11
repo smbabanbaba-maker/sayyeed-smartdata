@@ -149,3 +149,17 @@
 .account-screen.auth-mode-register .auth-panel{padding:20px 18px 14px}
 .account-screen.auth-mode-register .auth-footer{margin-top:10px}
 }
+
+
+/* Taller, more elegant authentication typography */
+.account-screen .auth-wordmark,.account-screen .auth-subbrand{font-size:29px;line-height:1.12;letter-spacing:-.55px;font-weight:800}
+.account-screen .auth-mast h1{font-size:clamp(32px,8vw,42px);line-height:1.18;letter-spacing:-.65px;font-weight:800}
+.account-screen .auth-intro{font-size:16px;line-height:1.55}
+.account-screen .auth-panel .auth-text-field>span,.account-screen .auth-field>label{font-size:15px;line-height:1.25;top:-9px;font-weight:700}
+.account-screen .auth-panel input{font-size:17px;line-height:1.5;height:64px}
+.account-screen .auth-panel input::placeholder{font-size:16px}
+.account-screen .auth-submit{font-size:20px;min-height:58px;line-height:1.35}
+.account-screen .auth-footer{font-size:16px;line-height:1.6}
+.account-screen.auth-mode-register .auth-panel input{height:56px}
+@media(max-width:360px){.account-screen .auth-wordmark,.account-screen .auth-subbrand{font-size:25px}.account-screen .auth-mast h1{font-size:29px}.account-screen .auth-intro,.account-screen .auth-footer{font-size:14px}.account-screen .auth-panel input::placeholder{font-size:14px}}
+@media(max-height:740px) and (max-width:540px){.account-screen.auth-mode-register .auth-wordmark,.account-screen.auth-mode-register .auth-subbrand{font-size:25px}.account-screen.auth-mode-register .auth-mast h1{font-size:29px}.account-screen.auth-mode-register .auth-intro{font-size:14px}.account-screen.auth-mode-register .auth-panel input{height:50px}.account-screen.auth-mode-register .auth-submit{min-height:51px}}

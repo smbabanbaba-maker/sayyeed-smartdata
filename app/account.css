@@ -192,3 +192,73 @@
 }
 .account-screen.auth-mode-login .auth-panel form {gap:24px}
 .account-screen.auth-mode-login .auth-password button {top:0;bottom:0}
+
+
+/* Premium motion system — auth screens only, no layout height overrides */
+.account-screen{position:relative;isolation:isolate;overflow:hidden;background-size:180% 180%;animation:sdGradient 18s ease infinite}
+.account-screen .auth-layout{z-index:1}
+.auth-decor{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.auth-decor b{position:absolute;width:145%;height:260px;border-radius:48%;background:#ffffff09;left:-50%;bottom:3%;animation:sdWave 14s ease-in-out infinite alternate}
+.auth-decor b:last-child{left:5%;bottom:-13%;background:#ffffff0d;animation-delay:-7s}
+.auth-decor i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff8;box-shadow:0 0 14px #fff8;animation:sdFloat 9s ease-in-out infinite;left:9%;top:18%}
+.auth-decor i:nth-child(2){left:86%;top:11%;animation-delay:-3s;width:8px;height:8px}
+.auth-decor i:nth-child(3){left:16%;top:72%;animation-delay:-5s}
+.auth-decor i:nth-child(4){left:92%;top:64%;animation-delay:-2s}
+.auth-decor i:nth-child(5){left:64%;top:5%;animation-delay:-6s}
+.auth-decor i:nth-child(6){left:48%;top:94%;animation-delay:-4s}
+.account-screen .auth-wordmark{animation:sdReveal .65s both}
+.account-screen .auth-mark{position:relative;isolation:isolate;animation:sdLogo .7s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 12px #fff3)}
+.account-screen .auth-mark::after{content:"";position:absolute;inset:-9px;background:linear-gradient(110deg,transparent 25%,#ffffff30 49%,transparent 72%);background-size:250% 100%;border-radius:18px;animation:sdShine 5s ease-in-out infinite;pointer-events:none}
+.account-screen .auth-mast h1{animation:sdReveal .55s .09s both}
+.account-screen .auth-intro{animation:sdReveal .55s .17s both}
+.account-screen .auth-panel{animation:sdReveal .5s .08s both;background:linear-gradient(145deg,#fff,#fffafb);box-shadow:0 18px 46px #290b2040,inset 0 1px 0 #fff;border:1px solid #ffffffa0}
+.account-screen .auth-panel form>*{animation:sdReveal .38s both}
+.account-screen .auth-panel form>*:nth-child(2){animation-delay:.05s}
+.account-screen .auth-panel form>*:nth-child(3){animation-delay:.10s}
+.account-screen .auth-panel form>*:nth-child(4){animation-delay:.15s}
+.account-screen .auth-panel form>*:nth-child(5){animation-delay:.20s}
+.account-screen .auth-panel form>*:nth-child(6){animation-delay:.25s}
+.account-screen .auth-panel input{transition:border-color .2s,box-shadow .2s,background .2s}
+.account-screen .auth-panel input:focus{box-shadow:0 0 0 5px #a63d5719;background:white}
+.account-screen .auth-panel .auth-icon{transition:color .2s,transform .2s}
+.account-screen .auth-panel :focus-within>.auth-icon{color:#a63d57;transform:translateY(-50%) scale(1.13)}
+.account-screen .auth-panel .auth-text-field>span,.account-screen .auth-field>label{transition:color .2s,transform .2s}
+.account-screen .auth-text-field:focus-within>span,.account-screen .auth-field:focus-within>label{color:#701f36;transform:translateY(-2px)}
+.account-screen .auth-input-wrap:has(.auth-email-check) input{padding-right:42px}
+.auth-email-check{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#15803d;font-weight:800;animation:sdCheck .25s ease-out both;pointer-events:none}
+.account-screen .auth-panel input:user-invalid{border-color:#a63d57;box-shadow:0 0 0 3px #a63d5714}
+.account-screen .auth-submit{position:relative;overflow:hidden;isolation:isolate;transition:transform .15s,box-shadow .2s,filter .2s}
+.account-screen .auth-submit::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 35%,#ffffff30 50%,transparent 65%);background-size:300% 100%;animation:sdShine 6s infinite}
+.account-screen .auth-submit::after{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(circle,#ffffff55,transparent 65%);transform:scale(.2);transition:opacity .4s,transform .4s;pointer-events:none}
+.account-screen .auth-submit:active{transform:scale(.98)}
+.account-screen .auth-submit:active::after{opacity:1;transform:scale(2);transition:none}
+.account-screen .auth-submit:disabled{cursor:wait}
+.auth-spinner{width:20px;height:20px;border:2px solid #fff5;border-top-color:white;border-radius:50%;animation:sdSpin .8s linear infinite}
+.auth-strength{margin:9px 0 0;color:#74666d;font-size:12px}
+.auth-strength-bars{display:flex;gap:4px;margin-bottom:4px}
+.auth-strength-bars i{height:4px;border-radius:3px;background:#e5dce0;flex:1;transition:background .25s}
+.auth-strength-bars i.filled{background:#a63d57}
+.auth-strength[data-strength="3"] .filled,.auth-strength[data-strength="4"] .filled{background:#15803d}
+.account-screen .auth-message{animation:sdReveal .25s both}
+.account-screen .auth-message[role=alert]{animation:sdShake .35s both}
+.auth-security{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;color:#74666d;font-size:11px}
+.auth-security svg{color:#701f36;animation:sdShield 3s ease-in-out infinite}
+.auth-splash-inner{display:grid;justify-items:center;gap:14px;color:white;text-align:center}
+.account-screen.auth-splash{align-items:center;justify-content:center}
+.auth-splash-inner strong{font-size:24px;animation:sdReveal .6s both}
+.auth-splash-inner small{color:#fffD;animation:sdReveal .6s .15s both}
+.auth-splash-track{display:block;width:125px;height:4px;border-radius:5px;background:#fff3;overflow:hidden}
+.auth-splash-track i{display:block;width:45%;height:100%;background:#fff;border-radius:5px;animation:sdProgress 1.2s ease-in-out infinite}
+.auth-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes sdGradient{0%,100%{background-position:0% 35%}50%{background-position:100% 65%}}
+@keyframes sdWave{from{transform:translateX(-4%) rotate(-8deg)}to{transform:translateX(8%) rotate(7deg)}}
+@keyframes sdFloat{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-24px);opacity:.8}}
+@keyframes sdReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sdLogo{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+@keyframes sdShine{0%,30%{background-position:100% 0}65%,100%{background-position:0% 0}}
+@keyframes sdSpin{to{transform:rotate(360deg)}}
+@keyframes sdCheck{from{opacity:0;transform:translateY(-50%) scale(.6)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+@keyframes sdShake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes sdShield{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes sdProgress{from{transform:translateX(-110%)}to{transform:translateX(230%)}}
+@media(prefers-reduced-motion:reduce){.account-screen,.account-screen *,.account-screen *::before,.account-screen *::after{animation:none!important;transition:none!important}}

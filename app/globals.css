@@ -428,3 +428,45 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell :is(input,select,textarea):focus-visible{outline:2px solid #d00032;outline-offset:2px}
 .shell :is(.outline,.account-link){color:#a50025}
 @media(prefers-reduced-motion:reduce){.shell *,.shell *::before,.shell *::after{animation:none!important;transition:none!important}}
+
+
+/* Approved home dashboard: crimson luminous ribbons, frosted cards and glowing navigation. */
+.sdhomebrand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:white;text-align:center;padding:15px 0 4px;position:relative;z-index:1}
+.sdhomebrand strong{font-size:21px;line-height:1.03;letter-spacing:-.65px;font-weight:800}
+.sdhomebrand svg{filter:drop-shadow(0 0 10px #ff315b80)}
+.shell.homeview{--sd-home-ribbon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 850' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r'%3E%3Cstop stop-color='%23ff1647'/%3E%3Cstop offset='.5' stop-color='%23790018'/%3E%3Cstop offset='1' stop-color='%23ff315b'/%3E%3C/linearGradient%3E%3ClinearGradient id='l'%3E%3Cstop stop-color='%23ff174b'/%3E%3Cstop offset='.5' stop-color='%23fff2f6'/%3E%3Cstop offset='1' stop-color='%23ff174b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-40 80C120 -10 125 220 295 130S420 40 460 50' fill='none' stroke='url(%23r)' stroke-width='36'/%3E%3Cpath d='M-40 62C120 -28 125 202 295 112S420 22 460 32' fill='none' stroke='url(%23l)' stroke-width='2'/%3E%3Cpath d='M-40 700C100 570 240 850 440 660' fill='none' stroke='%23ff9db4' stroke-width='72' opacity='.65'/%3E%3Cpath d='M-40 740C100 610 240 890 440 700' fill='none' stroke='url(%23r)' stroke-width='50'/%3E%3Cpath d='M-40 716C100 586 240 866 440 676' fill='none' stroke='url(%23l)' stroke-width='3'/%3E%3C/svg%3E");background:#48000f!important}
+.shell.homeview>main{position:relative;isolation:isolate;background:radial-gradient(ellipse at 0 5%,#e00035 0%,transparent 29%),radial-gradient(ellipse at 48% 88%,#ff92aa 0%,transparent 38%),linear-gradient(155deg,#34000c,#790018 48%,#c50030 80%,#34000c)}
+.shell.homeview>main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--sd-home-ribbon);background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 12px #ff315b);opacity:.95}
+.shell.homeview>main>header{background:transparent!important;border:0!important;color:#fff!important;height:auto;min-height:56px;padding:6px 22px}
+.shell.homeview header .mobilebrand{display:flex;color:#fff!important;align-items:center;gap:9px;font-size:15px;font-weight:750}
+.shell.homeview header .mobilebrand svg{box-sizing:content-box;width:20px;height:20px;padding:7px;background:linear-gradient(145deg,#e83055,#790018);border:1px solid #ff9ab280;border-radius:50%;color:white}
+.shell.homeview header .actions button{background:linear-gradient(145deg,#c93050,#790018)!important;color:white!important;border:1px solid #ff9ab280!important;box-shadow:0 4px 12px #34000c33;border-radius:12px!important}
+.shell.homeview header .actions button::before{display:none}
+.shell.homeview header .actions button svg{color:white!important}
+.shell.homeview .smartdash{gap:12px!important}
+.shell.homeview .smartdash>.smarttechbanner{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 95%,#ff1647 0%,transparent 45%),linear-gradient(145deg,#b00029,#540010 55%,#970021)!important;border:1.5px solid #ff9ab2!important;border-radius:21px!important;box-shadow:0 0 14px #ff315b99,inset 0 0 17px #ff315b77!important;padding:17px!important}
+.shell.homeview .smartdash>.smarttechbanner::before{inset:0;background-image:var(--sd-home-ribbon);background-size:100% 145%;background-position:center 45%;opacity:.9;animation:none;mask-image:none;transform:none}
+.shell.homeview .smartdash>.smarttechbanner::after{inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff24 48%,transparent 65%);background-size:250% 100%;animation:walletSweep 7s ease-in-out infinite}
+.shell.homeview .smarttechbanner .smartgreet{border-color:#ffffff55;padding-bottom:11px!important;margin-bottom:11px}
+.shell.homeview .smarttechbanner .smartgreet h2{font-weight:750!important;color:white!important;line-height:1.25}
+.shell.homeview .smarttechbanner .smartgreet small,.shell.homeview .smarttechbanner .smartbalhead span{color:white!important}
+.shell.homeview .smarttechbanner :is(.smartgreet,.smartbalhead) button{background:linear-gradient(145deg,#d82e50,#790018)!important;border:1px solid #ff9ab280!important;color:white!important}
+.shell.homeview .smarttechbanner .smartactions button{border-radius:12px!important;background:linear-gradient(145deg,#fff,#f9e3eb)!important;color:#a50025!important;box-shadow:0 3px 10px #34000c22!important;font-weight:700}
+.shell.homeview .smarttechbanner .smartactions button+button{background:linear-gradient(145deg,#e90036,#790018)!important;color:white!important;border:1px solid #ff9ab2!important}
+.shell.homeview .smartdash :is(.smartservices,.smartactivity){background:linear-gradient(145deg,#fff,#fff0f5)!important;border:1px solid #fff!important;border-radius:21px!important;box-shadow:0 5px 20px #34000c25!important;padding:15px!important}
+.shell.homeview .smartheading h2{font-size:17px!important;color:#160d13!important;font-weight:800!important}
+.shell.homeview .smartheading button{color:#a50025!important;font-weight:700!important}
+.shell.homeview .smartgrid button span{width:47px;height:47px;background:linear-gradient(145deg,#fff1f5,#ffd0de)!important;color:#b00029!important;border:1px solid #fff;box-shadow:0 3px 7px #b0002920,inset 0 1px 4px #fff;border-radius:15px}
+.shell.homeview .smartgrid svg{stroke-width:1.8;color:#b00029!important}
+.shell.homeview .smartgrid small{font-weight:650;color:#160d13!important}
+.shell.homeview .smartdash :is(.smartverify,.smartsupport){background:linear-gradient(145deg,#fff8fa,#ffdce6)!important;border:1px solid #fff!important;border-radius:15px!important;color:#a50025!important;box-shadow:0 3px 12px #34000c22;font-weight:700!important;font-size:13px!important}
+.shell.homeview .smartdash :is(.smartverify,.smartsupport) svg{color:#a50025!important}
+.shell.homeview .smartactivity .sdwalletempty{gap:7px;padding:15px 0 10px}
+.shell.homeview .smartactivity .sdwalletempty svg{box-sizing:content-box;width:31px;height:31px;padding:10px;border-radius:15px;color:#d77b95!important;background:#fce6ed}
+.shell.homeview .smartactivity .sdwalletempty strong{font-size:14px;color:#160d13!important}
+.shell.homeview .bottom{background:linear-gradient(145deg,#fff,#fff0f5)!important;border:1px solid #fff!important;border-radius:20px!important;box-shadow:0 5px 25px #34000c66!important}
+.shell.homeview .bottom button{background:transparent!important;color:#65434e!important}
+.shell.homeview .bottom button.active{background:transparent!important;color:#a50025!important;font-weight:800}
+.shell.homeview .bottom button:nth-child(3)>svg{width:49px!important;height:49px!important;padding:11px!important;margin-top:-20px!important;color:white!important;background:linear-gradient(145deg,#ff1647,#790018)!important;border:2px solid #fff!important;outline:1px solid #ff7595!important;border-radius:15px!important;box-shadow:0 0 15px #ff315baa!important}
+@media(max-width:767px){.shell.homeview .content:has(>.smartdash){padding:8px 12px 105px!important}.shell.homeview .bottom{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:10px 5px!important}.shell.homeview .smartgrid{gap:13px 4px!important;margin-top:15px}.shell.homeview .smartgrid button span{width:43px;height:43px}.shell.homeview .smartdash>.smarttechbanner{padding:15px!important}.shell.homeview .sdhomebrand{padding-top:10px}.shell.homeview header .actions button:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.shell.homeview .smarttechbanner::after{animation:none!important}}

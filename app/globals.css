@@ -816,3 +816,35 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .sd-receipt-actions button:first-child{background:#790018;color:white;border-color:#790018}
 .sd-receipt-dialog>p{font-size:11px;margin:5px 0;color:#790018}
 @media print{body:has(.sd-receipt-dialog[open]) *{visibility:hidden!important}body:has(.sd-receipt-dialog[open]) .sd-receipt-dialog,body:has(.sd-receipt-dialog[open]) .sd-receipt,body:has(.sd-receipt-dialog[open]) .sd-receipt *{visibility:visible!important}body:has(.sd-receipt-dialog[open]) .sd-receipt-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:100%!important;max-width:460px!important;max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;box-shadow:none!important;background:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}body:has(.sd-receipt-dialog[open]) .sd-receipt-actions,body:has(.sd-receipt-dialog[open]) .sd-receipt-dialog>p{display:none!important}.sd-receipt-dialog::backdrop{background:transparent!important}}
+
+
+/* Branded financial statement export */
+.sd-finreport-dialog{width:min(96vw,850px);max-width:850px;max-height:94dvh;overflow:auto;padding:12px;border:1px solid #eadce1;border-radius:18px;background:#fff5f7;color:#171217;box-sizing:border-box}
+.sd-finreport-dialog::backdrop{background:#25000dcc;backdrop-filter:blur(4px)}
+.sd-finreport{background:#fff;color:#171217;border:1px solid #eadce1;border-radius:14px;overflow:hidden;font-size:12px;line-height:1.5}
+.shell .sd-finreport .sd-finreport-brand,.sd-finreport .sd-finreport-brand{display:flex!important;align-items:center;gap:12px;padding:22px 16px!important;height:auto!important;position:static!important;background:linear-gradient(135deg,#a50025,#790018,#34000c)!important;color:#fff!important;border:0!important}
+.shell .sd-finreport-brand h2,.sd-finreport-brand h2{font-size:clamp(16px,4vw,24px)!important;color:#fff!important;margin:0!important}
+.shell .sd-finreport-brand p,.sd-finreport-brand p{color:#ffdf85!important;font-weight:700;letter-spacing:.7px;font-size:11px;margin:3px 0!important}
+.shell .sd-finreport-brand small,.sd-finreport-brand small{color:white!important;overflow-wrap:anywhere}
+.sd-finreport section{padding:14px 16px;border-bottom:1px solid #eee4e8}
+.shell .sd-finreport section h3,.sd-finreport section h3{color:#790018!important;font-size:14px!important;margin:0 0 10px!important}
+.sd-finreport dl{margin:0;display:grid;gap:6px}
+.sd-finreport dl>div{display:flex;justify-content:space-between;gap:12px}
+.sd-finreport dt{color:#74666d}.sd-finreport dd{margin:0;text-align:right;font-weight:650;color:#171217;overflow-wrap:anywhere}
+.sd-finreport-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sd-finreport-metrics>div{display:grid;gap:5px;padding:12px;border-radius:10px;background:#d1fae5;color:#047857}
+.sd-finreport-metrics>div:nth-child(2){background:#fce7ef;color:#a50025}.sd-finreport-metrics>div:nth-child(3){background:#fff1cb;color:#805400}.sd-finreport-metrics>div:nth-child(4){background:#dbeafe;color:#1d4ed8}
+.shell .sd-finreport-metrics :is(strong,small),.sd-finreport-metrics :is(strong,small){color:inherit!important;overflow-wrap:anywhere}.sd-finreport-metrics strong{font-size:clamp(15px,4vw,22px)}
+.sd-finreport section>svg{width:100%;max-height:230px;display:block;margin-top:8px}
+.sd-finreport-donut{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.sd-finreport-donut>svg{width:130px;flex:none}.sd-finreport-donut>div{flex:1;min-width:140px}.sd-finreport-donut p{display:flex;align-items:center;gap:6px;margin:5px 0!important;color:#171217!important}.sd-finreport-donut i{width:9px;height:9px;border-radius:50%;flex:none}
+.sd-finreport table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}.sd-finreport th,.sd-finreport td{padding:7px 4px;text-align:left;border-bottom:1px solid #eee4e8;overflow-wrap:anywhere;vertical-align:top;color:#171217}.sd-finreport th{background:#fce7ef;color:#790018}.sd-finreport th:last-child,.sd-finreport td:last-child{text-align:right}.sd-finreport td small{display:block;color:#74666d!important;font-size:9px}
+.sd-finreport .sd-finreport-insight{background:#f3e8ff}.shell .sd-finreport .sd-finreport-insight h3{color:#6d28d9!important}
+.shell .sd-finreport footer,.sd-finreport footer{padding:15px;text-align:center;color:#74666d!important;background:white!important;font-size:10px}
+@media print{
+@page{size:A4;margin:12mm}
+body:has(.sd-finreport-dialog[open]) *{visibility:hidden!important}
+body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog,body:has(.sd-finreport-dialog[open]) .sd-finreport,body:has(.sd-finreport-dialog[open]) .sd-finreport *{visibility:visible!important}
+body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog{position:absolute!important;inset:0 auto auto 0!important;margin:0!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important;border:0!important;background:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog .sd-receipt-actions,body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog>p{display:none!important}
+.sd-finreport-dialog::backdrop{background:transparent!important}.sd-finreport tr,.sd-finreport-metrics>div,.sd-finreport-donut{break-inside:avoid}.sd-finreport thead{display:table-header-group}.sd-finreport h3{break-after:avoid}
+}

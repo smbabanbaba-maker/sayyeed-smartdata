@@ -703,3 +703,34 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell.homeview.refmode .bottom button span{font-size:10px!important}
 .shell.homeview.refmode .bottom button:nth-child(3)>svg{width:37px!important;height:37px!important;padding:7px!important;margin-top:-12px!important}
 }
+
+
+/* Settings center: compact multicolor rows, consistent with the signature theme. */
+.shell.refmode .sd-settings{width:100%;max-width:720px;margin:0 auto;display:grid;gap:9px;min-width:0}
+.shell.refmode .sd-settings-hero{display:grid;gap:5px;padding:19px 16px;background:radial-gradient(ellipse at 95% 90%,#ff1647 0%,transparent 45%),linear-gradient(145deg,#a50025,#49000e);border:1px solid #ff9ab2;border-radius:18px;box-shadow:0 0 14px #ff315b66;color:white}
+.shell.refmode .sd-settings-hero :is(h2,p,small,strong){color:white!important;margin:0!important}
+.shell.refmode .sd-settings-hero small{letter-spacing:1.3px;font-size:10px}
+.shell.refmode .sd-settings-hero h2{font-size:24px}
+.shell.refmode .sd-settings-hero p{font-size:12px}
+.shell.refmode .sd-settings-hero strong{font-size:14px;overflow-wrap:anywhere}
+.shell.refmode .sd-settings>h3{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:white!important;margin:6px 4px 0}
+.shell.refmode .sd-setting-group{display:grid;gap:0;background:linear-gradient(145deg,#fff,#fff5f7);border:1px solid white;border-radius:16px;padding:4px 10px;box-shadow:0 5px 20px #34000c25}
+.shell.refmode .sd-setting-row{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:8px 2px;min-height:48px;background:transparent!important;border:0!important;border-bottom:1px solid #f0e4e9!important;text-align:left;color:#171217!important;box-shadow:none!important;border-radius:0!important}
+.shell.refmode .sd-setting-row:last-child{border-bottom:0!important}
+.shell.refmode .sd-setting-row>span:nth-child(2){flex:1;min-width:0;display:grid;gap:3px}
+.shell.refmode .sd-setting-row strong{color:#171217!important;font-size:13px;font-weight:650}
+.shell.refmode .sd-setting-row small{color:#675660!important;font-size:10px;line-height:1.35}
+.shell.refmode .sd-setting-row>b{font-size:15px;color:#790018;font-weight:600}
+.shell.refmode .sd-setting-row:disabled{cursor:default;opacity:.85}
+.shell.refmode .sd-setting-row:disabled>b{font-size:9px;color:#74666d;background:#f1e9ed;padding:4px 6px;border-radius:10px}
+.shell.refmode .sd-setting-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid white;border-radius:10px;background:#fce7ef;color:#a50025;font-size:19px;font-weight:700}
+.shell.refmode .sd-setting-row[data-tone=blue] .sd-setting-icon{background:#dbeafe;color:#2563eb}
+.shell.refmode .sd-setting-row[data-tone=purple] .sd-setting-icon{background:#ede9fe;color:#7c3aed}
+.shell.refmode .sd-setting-row[data-tone=green] .sd-setting-icon{background:#d1fae5;color:#047857}
+.shell.refmode .sd-setting-row[data-tone=gold] .sd-setting-icon{background:#fff1cb;color:#805400}
+.shell.refmode .sd-setting-form{display:grid;gap:9px;padding:12px 0}
+.shell.refmode .sd-setting-form label{display:grid;gap:5px;color:#171217;font-size:12px}
+.shell.refmode .sd-setting-form input{width:100%;min-width:0;border:1px solid #e9d7df;border-radius:10px;padding:10px;background:white;color:#171217}
+.shell.refmode .sd-setting-form .primary{min-height:42px}
+.shell.refmode .sd-setting-message:not(:empty){background:#fff5f7;border-radius:12px;color:#790018;padding:10px;font-size:12px}
+.shell.refmode .sd-settings footer{text-align:center;font-size:11px;color:#fff!important;padding:12px}

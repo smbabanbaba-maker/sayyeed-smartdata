@@ -603,3 +603,17 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell .sdanalytics-controls button{white-space:nowrap;font-size:11px;padding:10px 8px}
 .shell .sdanalytics-controls button:last-child{background:#a50025;color:white;border-color:#a50025}
 @media(min-width:850px){.shell .sdanalytics-visuals{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.shell .sdanalytics-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Financial intelligence controls */
+.shell .sd-intel-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#fce6ed;border-radius:13px;padding:5px}
+.shell .sd-intel-nav button,.shell .sd-privacy,.shell .sd-report-button{border:1px solid #e9d7df;border-radius:10px;background:white;color:#790018;font-size:12px;font-weight:650;padding:10px 5px;min-height:42px}
+.shell .sd-intel-nav button[aria-pressed=true],.shell .sd-report-button{background:linear-gradient(135deg,#e90036,#790018);color:white;border-color:transparent}
+.shell .sd-insight-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.shell .sd-insight-grid input{display:block;width:100%;padding:12px;border:1px solid #e9d7df;border-radius:9px;margin-top:5px}
+.shell .sd-heatmap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.shell .sd-heatmap button{min-height:34px;background:#f8edf1;color:#790018;border:0;border-radius:6px}
+.shell .sdanalytics [hidden]{display:none!important}
+.shell .sdanalytics button:disabled{opacity:.55;cursor:not-allowed}
+@media(min-width:850px){.shell .sd-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.shell:has(.sdanalytics) :is(aside,header,.bottom,footer,.sd-intel-nav,.sdanalytics-controls,.sd-privacy,.sd-report-button){display:none!important}.shell:has(.sdanalytics),.shell:has(.sdanalytics)>main{background:white!important}.shell:has(.sdanalytics)>main::before{display:none}.shell:has(.sdanalytics) .content{padding:0!important}}

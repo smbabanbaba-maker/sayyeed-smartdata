@@ -1,0 +1,10 @@
+.account-screen{display:grid;min-height:100dvh;place-items:center;background:#f7f3f5;padding:20px;color:#25151c}
+.account-card{width:min(100%,420px);background:white;color:#25151c;border:1px solid #e3d9de;border-radius:18px;padding:clamp(22px,5vw,36px);margin-inline:auto}
+.account-brand{color:#863149;font-size:.75rem;letter-spacing:.12em;font-weight:750}
+.account-card h1{font-size:2rem;margin:16px 0 24px}.account-card form,.account-card label{display:grid;gap:7px}
+.account-card form{gap:16px}.account-card label{font-size:.88rem;font-weight:650}
+.account-card input{width:100%;font-size:16px;border:1px solid #ac9da4;border-radius:8px;background:white;color:#21171c;padding:11px 12px}
+.account-card form button{background:#842c46;color:white;border:0;border-radius:8px;padding:12px;font-weight:700}
+.account-card button:disabled{opacity:.6}.account-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px}
+.account-links button,.account-link{background:none;border:0;color:#832641;padding:6px 0;text-decoration:underline}
+.account-card p{line-height:1.5;overflow-wrap:anywhere}.account-card [role=alert]{color:#942139}

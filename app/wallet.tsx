@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './account';
 import Receipt from './receipt';
+import FinancialReport from './financial-report';
 
 type Entry = { id: string; description: string; reference: string; amount_kobo: string; created_at: string };
 export type Snapshot = { balance_kobo: string; entries: Entry[] };
@@ -36,6 +37,7 @@ export function useWallet(userId: string, view: string) {
 }
 
 export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typeof useWallet>; full?: boolean }) {
+  const [reportOpen,setReportOpen]=useState(false);
   const [selectedReceipt,setSelectedReceipt]=useState<Entry|null>(null);
   const [older, setOlder] = useState<Entry[]>([]);
   const [busy, setBusy] = useState(false);
@@ -104,7 +106,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   function receipt(entry:Entry){if(!privateMode)setSelectedReceipt(entry);}
   function exportReport(){if(privateMode)return;const safe=(v:string)=>'"'+(/^[=+@\-\t\r]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';const csv=['Description,Reference,Date,Amount (NGN)',...visible.map(e=>[e.description,e.reference,e.created_at,(Number(e.amount_kobo)/100).toFixed(2)].map(safe).join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sayyeed-transactions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   return <div className={full?'sdanalytics':undefined}>{full&&<>
-    <div className="sdanalytics-hero"><small>YOUR FINANCIAL OVERVIEW</small><h2>Analytics</h2><p>Track your wallet activity and spending</p></div><div className="sdanalytics-controls"><label>Period<select value={period} onChange={e=>setPeriod(e.target.value)}>{[['all','All time'],['day','Today'],['week','Last 7 days'],['month','This month'],['year','This year']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><button type="button" onClick={wallet.refresh}>Refresh ↻</button><button type="button" disabled={privateMode} onClick={exportReport}>Export ↓</button></div>
+    <div className="sdanalytics-hero"><small>YOUR FINANCIAL OVERVIEW</small><h2>Analytics</h2><p>Track your wallet activity and spending</p></div><div className="sdanalytics-controls"><label>Period<select value={period} onChange={e=>setPeriod(e.target.value)}>{[['all','All time'],['day','Today'],['week','Last 7 days'],['month','This month'],['year','This year']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><button type="button" onClick={wallet.refresh}>Refresh ↻</button><button type="button" disabled={privateMode} onClick={()=>setReportOpen(true)}>Export ↓</button></div>
     <div className="sd-intel-nav">{['Overview','History','Insights','Reports'].map(t=><button key={t} type="button" aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
     <button className="sd-privacy" type="button" aria-pressed={privateMode} onClick={()=>setPrivateMode(v=>!v)}>{privateMode?'Show financial amounts':'Hide financial amounts'}</button>
     {tab==='Overview'&&<>
@@ -120,7 +122,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
       <section className="sdanalytics-chart"><h3>Savings tracker</h3><p>Unavailable until recorded discounts and eligible comparison prices are connected.</p></section>
       <section className="sdanalytics-chart"><h3>Activity calendar</h3><small>{now.toLocaleDateString('en-NG',{month:'long',year:'numeric'})} · Tap a day to view history</small><div className="sd-heatmap">{calendar.map(d=><button key={d.day} type="button" aria-label={d.key+': '+d.count+' transactions'} style={{background:d.count?'rgba(197,0,48,'+Math.min(.85,.16+d.count*.14)+')':undefined,color:d.count>=4?'white':undefined}} onClick={()=>{setCalendarDay(d.key);setPeriod('all');setTab('History')}}>{d.day}</button>)}</div></section>
     </div>}
-    {tab==='Reports'&&<section className="sdanalytics-chart"><h3>Financial reports</h3><p>Export wallet entries for your selected period. Search and direction filters also apply.</p><button type="button" className="sd-report-button" disabled={privateMode} onClick={exportReport}>Download CSV statement</button><button type="button" className="sd-report-button" disabled={privateMode} onClick={()=>window.print()}>Print / Save as PDF</button><small>PDF uses your browser print dialog. Reports contain loaded records only.</small></section>}
+    {tab==='Reports'&&<section className="sdanalytics-chart"><h3>Financial reports</h3><p>Export wallet entries for your selected period. Search and direction filters also apply.</p><button type="button" className="sd-report-button" disabled={privateMode} onClick={exportReport}>Download CSV statement</button><button type="button" className="sd-report-button" disabled={privateMode} onClick={()=>setReportOpen(true)}>Open premium financial report</button><small>Preview your report with charts, PNG summary, CSV and Print / Save as PDF. Reports contain loaded records only.</small></section>}
     <p className="sdanalytics-note">Based on loaded wallet ledger entries ({rows.length}). {rows.length>=25&&!end?'Load older transactions to extend the analysis.':''} Pending, failed and refunded status is not supplied by this ledger.</p>
     {tab==='History'&&<>{calendarDay&&<button type="button" onClick={()=>setCalendarDay('')}>Clear date: {calendarDay} ×</button>}<input className="sdanalytics-search" aria-label="Search transactions" placeholder="Search description or reference" value={query} onChange={e=>setQuery(e.target.value)}/>
     <div className="sdanalytics-tabs">{[['all','All'],['in','Money in'],['out','Money out']].map(([v,t])=><button key={v} type="button" aria-pressed={direction===v} onClick={()=>setDirection(v)}>{t}</button>)}</div>
@@ -129,5 +131,5 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
     <small>{new Date(entry.created_at).toLocaleDateString('en-NG')} · {entry.reference}</small></span>
     <strong>{full&&privateMode?'₦ •••••':naira(entry.amount_kobo)}</strong>{full&&<details><summary>Details</summary><p>Reference: {entry.reference}</p><p>Date: {new Date(entry.created_at).toLocaleString("en-NG")}</p><p>Direction: {BigInt(entry.amount_kobo)>BigInt(0)?"Credit":"Debit"}</p><button type="button" disabled={privateMode} onClick={()=>receipt(entry)}>View receipt</button></details>}</div>)}
     {full && rows.length >= 25 && !end && <button disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'Load older transactions'}</button>}
-    {failed && <p role="status">Unable to load older transactions. Try again.</p>}{full&&!privateMode&&selectedReceipt&&<Receipt description={selectedReceipt.description} reference={selectedReceipt.reference} date={new Date(selectedReceipt.created_at).toLocaleString('en-NG')} amount={naira(selectedReceipt.amount_kobo)} direction={BigInt(selectedReceipt.amount_kobo)>BigInt(0)?'Credit':'Debit'} close={()=>setSelectedReceipt(null)}/>}</div>;
+    {failed && <p role="status">Unable to load older transactions. Try again.</p>}{full&&!privateMode&&reportOpen&&<FinancialReport entries={visible} period={([["all","All time"],["day","Today"],["week","Last 7 days"],["month","This month"],["year","This year"]].find(([v])=>v===period)?.[1]||period)+(calendarDay?" · "+calendarDay:"")+(direction!=="all"?" · "+(direction==="in"?"Money in":"Money out"):"")+(query?" · Search filtered":"")} complete={complete} balance={wallet.balance} close={()=>setReportOpen(false)}/>} {full&&!privateMode&&selectedReceipt&&<Receipt description={selectedReceipt.description} reference={selectedReceipt.reference} date={new Date(selectedReceipt.created_at).toLocaleString('en-NG')} amount={naira(selectedReceipt.amount_kobo)} direction={BigInt(selectedReceipt.amount_kobo)>BigInt(0)?'Credit':'Debit'} close={()=>setSelectedReceipt(null)}/>}</div>;
 }

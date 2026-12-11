@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from './account';
+import Receipt from './receipt';
 
 type Entry = { id: string; description: string; reference: string; amount_kobo: string; created_at: string };
 export type Snapshot = { balance_kobo: string; entries: Entry[] };
@@ -35,6 +36,7 @@ export function useWallet(userId: string, view: string) {
 }
 
 export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typeof useWallet>; full?: boolean }) {
+  const [selectedReceipt,setSelectedReceipt]=useState<Entry|null>(null);
   const [older, setOlder] = useState<Entry[]>([]);
   const [busy, setBusy] = useState(false);
   const [end, setEnd] = useState(false);
@@ -99,7 +101,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()-6+i);const key=d.toLocaleDateString('en-NG');const entriesForDay=scoped.filter(e=>new Date(e.created_at).toLocaleDateString('en-NG')===key);return {label:d.toLocaleDateString('en-NG',{weekday:'short'}),credit:Number(sum(entriesForDay.filter(e=>BigInt(e.amount_kobo)>BigInt(0))))/100,debit:Number(-sum(entriesForDay.filter(e=>BigInt(e.amount_kobo)<BigInt(0))))/100};});
   const peak=Math.max(1,...days.flatMap(d=>[d.credit,d.debit]));
   const line=(kind:'credit'|'debit')=>days.map((d,i)=>(i===0?'M':'L')+(36+i*44)+' '+(116-d[kind]/peak*90)).join(' ');
-  function receipt(entry:Entry){if(privateMode)return;const report=['SAYYEED SMARTDATA','Wallet ledger receipt','Description: '+entry.description,'Reference: '+entry.reference,'Date: '+new Date(entry.created_at).toLocaleString('en-NG'),'Amount: '+naira(entry.amount_kobo),'This confirms a recorded wallet entry, not provider fulfillment.'].join('\n');const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sayyeed-wallet-receipt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function receipt(entry:Entry){if(!privateMode)setSelectedReceipt(entry);}
   function exportReport(){if(privateMode)return;const safe=(v:string)=>'"'+(/^[=+@\-\t\r]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';const csv=['Description,Reference,Date,Amount (NGN)',...visible.map(e=>[e.description,e.reference,e.created_at,(Number(e.amount_kobo)/100).toFixed(2)].map(safe).join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sayyeed-transactions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   return <div className={full?'sdanalytics':undefined}>{full&&<>
     <div className="sdanalytics-hero"><small>YOUR FINANCIAL OVERVIEW</small><h2>Analytics</h2><p>Track your wallet activity and spending</p></div><div className="sdanalytics-controls"><label>Period<select value={period} onChange={e=>setPeriod(e.target.value)}>{[['all','All time'],['day','Today'],['week','Last 7 days'],['month','This month'],['year','This year']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><button type="button" onClick={wallet.refresh}>Refresh ↻</button><button type="button" disabled={privateMode} onClick={exportReport}>Export ↓</button></div>
@@ -125,7 +127,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
     {!visible.length&&<div className="sdwalletempty">No matching transactions</div>}</>}
   </>}{(!full||tab==='History')&&visible.map(entry => <div className="sdwalletrow" key={entry.id}><span><strong>{entry.description}</strong>
     <small>{new Date(entry.created_at).toLocaleDateString('en-NG')} · {entry.reference}</small></span>
-    <strong>{full&&privateMode?'₦ •••••':naira(entry.amount_kobo)}</strong>{full&&<details><summary>Details</summary><p>Reference: {entry.reference}</p><p>Date: {new Date(entry.created_at).toLocaleString("en-NG")}</p><p>Direction: {BigInt(entry.amount_kobo)>BigInt(0)?"Credit":"Debit"}</p><button type="button" disabled={privateMode} onClick={()=>receipt(entry)}>Download wallet receipt</button></details>}</div>)}
+    <strong>{full&&privateMode?'₦ •••••':naira(entry.amount_kobo)}</strong>{full&&<details><summary>Details</summary><p>Reference: {entry.reference}</p><p>Date: {new Date(entry.created_at).toLocaleString("en-NG")}</p><p>Direction: {BigInt(entry.amount_kobo)>BigInt(0)?"Credit":"Debit"}</p><button type="button" disabled={privateMode} onClick={()=>receipt(entry)}>View receipt</button></details>}</div>)}
     {full && rows.length >= 25 && !end && <button disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'Load older transactions'}</button>}
-    {failed && <p role="status">Unable to load older transactions. Try again.</p>}</div>;
+    {failed && <p role="status">Unable to load older transactions. Try again.</p>}{full&&!privateMode&&selectedReceipt&&<Receipt description={selectedReceipt.description} reference={selectedReceipt.reference} date={new Date(selectedReceipt.created_at).toLocaleString('en-NG')} amount={naira(selectedReceipt.amount_kobo)} direction={BigInt(selectedReceipt.amount_kobo)>BigInt(0)?'Credit':'Debit'} close={()=>setSelectedReceipt(null)}/>}</div>;
 }

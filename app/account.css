@@ -54,3 +54,30 @@
   .auth-panel h1 {margin:19px 0 16px}
   .auth-panel form {gap:11px}
 }
+
+
+/* Sayyeed account access — reference layout, existing brand palette */
+.account-screen{display:flex;align-items:center;justify-content:center;min-height:100dvh;background:#f8f5f6;color:#292126;padding:32px 20px;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.account-screen .auth-layout{width:min(100%,440px);background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+.account-screen .auth-mast{min-height:0;padding:0 0 30px;background:none;color:#292126;overflow:visible}
+.account-screen .auth-mast::after{display:none}
+.account-screen .auth-wordmark{font-size:22px;letter-spacing:-.7px;gap:11px}
+.account-screen .auth-mark{width:43px;height:43px;border-radius:12px;background:#701f36;color:#fff}
+.account-screen .auth-subbrand{color:#701f36;font-size:11px;letter-spacing:1.4px}
+.account-screen .auth-panel{padding:0;max-width:none}
+.account-screen .auth-panel h1{font-size:clamp(28px,7vw,36px);font-weight:760;letter-spacing:-1.3px;line-height:1.12;margin:0 0 24px;color:#292126}
+.account-screen .auth-panel h1::after{content:"";display:block;width:56px;height:4px;border-radius:4px;background:#a63d57;margin-top:14px}
+.account-screen .auth-panel form{display:grid;gap:15px;background:#fff;border:1px solid #e5dce0;border-radius:16px;padding:22px;box-shadow:0 8px 30px #701f3609}
+.account-screen .auth-panel label{font-size:13px;color:#292126;font-weight:650;gap:7px}
+.account-screen .auth-panel input{height:49px;border:1px solid #cfc1c7;border-radius:9px;background:#f8f5f6;color:#292126;font:inherit;font-size:16px;padding:0 12px}
+.account-screen .auth-panel input::placeholder{color:#74666d;font-size:14px}
+.account-screen .auth-panel input:focus{outline:2px solid #a63d57;outline-offset:0;background:#fff;border-color:transparent}
+.account-screen .auth-password input{padding-right:58px}
+.account-screen .auth-password button{color:#701f36;min-width:48px;display:grid;place-items:center}
+.account-screen .auth-submit{justify-content:center;min-height:50px;margin:7px 0 0;background:#701f36;color:white;border-radius:10px;font-size:16px;font-weight:700}
+.account-screen .auth-submit:hover{background:#5d192d}
+.account-screen .auth-footer{text-align:center;font-size:14px;color:#74666d;margin:22px 0 0;line-height:1.5}
+.account-screen .auth-footer button{border:0;background:none;color:#701f36;font-weight:750;padding:8px 3px;font-size:inherit}
+.account-screen .auth-message{overflow-wrap:anywhere}
+@media(max-width:540px){.account-screen{align-items:flex-start;padding:max(25px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}.account-screen .auth-mast{padding-bottom:30px}.account-screen .auth-panel form{padding:17px;gap:12px}.account-screen .auth-panel h1{margin-bottom:20px}.account-screen .auth-panel input{height:46px}.account-screen .auth-footer{margin-top:15px}}
+@media(max-width:360px){.account-screen{padding-inline:12px}.account-screen .auth-panel form{padding:14px}}

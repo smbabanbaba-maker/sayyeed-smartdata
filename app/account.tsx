@@ -139,16 +139,17 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   if (ready && session) return children(session.user, signOut);
   const title = { login: 'Sign in', register: 'Create account' }[mode];
   return <main className={"account-screen auth-mode-"+mode}>
-    <div className="auth-decor" aria-hidden="true"><i/><i/><i/><i/><i/><i/><b/><b/></div>
+    <div className="auth-decor" aria-hidden="true"><svg viewBox="0 0 400 900" preserveAspectRatio="none"><defs><linearGradient id="waveRed" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff003f"/><stop offset=".5" stopColor="#a50025"/><stop offset="1" stopColor="#ff315b"/></linearGradient><linearGradient id="waveLight"><stop stopColor="#ff1647"/><stop offset=".55" stopColor="#fff0f4"/><stop offset="1" stopColor="#ff1647"/></linearGradient></defs><path d="M-30 100C100 40 110 320 265 240S420 115 460 120" fill="none" stroke="url(#waveRed)" strokeWidth="55"/><path d="M-30 80C110 35 115 295 265 220S420 90 460 100" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-30 305C115 190 180 460 430 270" fill="none" stroke="url(#waveRed)" strokeWidth="36"/><path d="M-30 290C115 175 180 445 430 255" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-20 790C120 675 200 970 430 770" fill="none" stroke="#ffb2c8" strokeWidth="65"/><path d="M-20 825C120 710 200 1000 430 805" fill="none" stroke="url(#waveRed)" strokeWidth="52"/><path d="M-20 810C120 695 200 985 430 790" fill="none" stroke="url(#waveLight)" strokeWidth="3"/></svg><i/><i/></div>
     <div className="auth-layout" key={mode}>
       <div className="auth-mast">
-        <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="58" height="58" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/></svg></span>
+        <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="58" height="58" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff174b" strokeWidth="5" strokeLinecap="round"/></svg></span>
           <span>Sayyeed<span className="auth-subbrand">SmartData</span></span>
         </div>
-        <h1 id="account-heading">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-        <p className="auth-intro">{mode === 'login' ? 'Sign in to your Sayyeed account' : 'Join Sayyeed SmartData in just a few steps'}</p>
+        <p className="auth-tagline">Data · Airtime · Bills · More</p>
+        {mode === 'register' && <><button type="button" className="auth-back" aria-label="Back to sign in" disabled={busy} onClick={() => switchTo('login')}>←</button><h1 id="account-heading">Create your account</h1><p className="auth-intro">Join Sayyeed SmartData in just a few steps</p></>}
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
+        {mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back</h1><p>Sign in to your Sayyeed account</p></div>}
         {!ready ? <p role="status">Opening your account…</p> :
           <form key={mode} onSubmit={submit} onInvalid={() => {if (typeof navigator.vibrate === "function") navigator.vibrate(30);}}>
             {mode === 'register' && <>
@@ -163,7 +164,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         {ready && <p className="auth-footer">{mode === 'login' ? 'New to Sayyeed?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
         {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}
         {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
-        <div className="auth-security"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span>Secure account access</span></div>
+        <div hidden className="auth-security"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span>Secure account access</span></div>
       </section>
     </div>
   </main>;

@@ -4,7 +4,7 @@ import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import './account.css';
 
-type Mode = 'login' | 'register';
+type Mode = 'login' | 'register' | 'forgot' | 'recovery';
 type WalletDatabase = {
   public: {
     Tables: {}; Views: {}; Enums: {}; CompositeTypes: {};
@@ -52,6 +52,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>('login');
+  const [recoveryVerified,setRecoveryVerified]=useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState('');
@@ -63,9 +64,11 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('account');
     if (requested === 'register') setMode(requested);
+    if (requested === 'recovery') setMode('recovery');
     const fragment = new URLSearchParams(location.hash.slice(1));
     if (fragment.has('error_description')) setMessage('This email link has expired. Request a new one.');
-    const { data } = auth().onAuthStateChange((_event, current) => {
+    const { data } = auth().onAuthStateChange((event, current) => {
+      if(event==='PASSWORD_RECOVERY' && current){setRecoveryVerified(true);setMode('recovery');}
       setSession(current);
       setReady(true);
     });
@@ -96,7 +99,17 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     setMessage('');
     setProblem(false);
     try {
-      if (mode === 'register') {
+      if(mode==='forgot'){
+        const {error}=await auth().resetPasswordForEmail(address,{redirectTo:location.origin+'/?account=recovery'});
+        if(error)throw Error('Unable to request a reset link. Try again later.');
+        setMessage('If this email belongs to an account, a password reset link will be sent.');
+      }else if(mode==='recovery'){
+        if(!session||!recoveryVerified)throw Error('Open a fresh password reset link from your email.');
+        if(password.length<8||password!==fields.get('confirm'))throw Error('Enter matching passwords of at least 8 characters.');
+        const {error}=await auth().updateUser({password});if(error)throw error;
+        const result=await auth().signOut({scope:'global'});if(result.error)throw result.error;
+        setRecoveryVerified(false);history.replaceState(null,'',location.pathname);switchTo('login');setMessage('Password updated. Sign in with your new password.');
+      }else if (mode === 'register') {
         if (password !== fields.get('confirm')) throw new Error('Your passwords do not match.');
         const fullName = String(fields.get('name') || '').trim();
         if (!fullName) throw new Error('Enter your full name.');
@@ -136,8 +149,8 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   }
 
   if (!ready) return <main className="account-screen auth-splash" role="status"><div className="auth-splash-inner"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="76" height="76" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/></svg></span><strong>EL SAYYEED SUB</strong><small>Fast • Secure • Reliable</small><span className="auth-splash-track"><i/></span><span className="auth-sr-only">Opening your account</span></div></main>;
-  if (ready && session) return children(session.user, signOut);
-  const title = { login: 'Sign in', register: 'Create account' }[mode];
+  if (ready && session && mode!=='recovery') return children(session.user, signOut);
+  const title = { login: 'Sign in', register: 'Create account',forgot:'Send reset link',recovery:'Update password' }[mode];
   return <main className={"account-screen auth-mode-"+mode}>
     <div className="auth-decor" aria-hidden="true"><svg viewBox="0 0 400 900" preserveAspectRatio="none"><defs><linearGradient id="waveRed" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff003f"/><stop offset=".5" stopColor="#a50025"/><stop offset="1" stopColor="#ff315b"/></linearGradient><linearGradient id="waveLight"><stop stopColor="#ff1647"/><stop offset=".55" stopColor="#fff0f4"/><stop offset="1" stopColor="#ff1647"/></linearGradient></defs><path d="M-30 100C100 40 110 320 265 240S420 115 460 120" fill="none" stroke="url(#waveRed)" strokeWidth="55"/><path d="M-30 80C110 35 115 295 265 220S420 90 460 100" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-30 305C115 190 180 460 430 270" fill="none" stroke="url(#waveRed)" strokeWidth="36"/><path d="M-30 290C115 175 180 445 430 255" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-20 790C120 675 200 970 430 770" fill="none" stroke="#ffb2c8" strokeWidth="65"/><path d="M-20 825C120 710 200 1000 430 805" fill="none" stroke="url(#waveRed)" strokeWidth="52"/><path d="M-20 810C120 695 200 985 430 790" fill="none" stroke="url(#waveLight)" strokeWidth="3"/></svg><i/><i/></div>
     <div className="auth-layout" key={mode}>
@@ -149,19 +162,19 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         {mode === 'register' && <><button type="button" className="auth-back" aria-label="Back to sign in" disabled={busy} onClick={() => switchTo('login')}>←</button><h1 id="account-heading">Create your account</h1><p className="auth-intro">Join EL SAYYEED SUB in just a few steps</p></>}
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
-        {mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back</h1><p>Sign in to your EL SAYYEED SUB account</p></div>}
+        {(mode==="forgot"||mode==="recovery")&&<div className="auth-login-heading"><h1 id="account-heading">{mode==="forgot"?"Forgot password":"Set new password"}</h1><p>{mode==="forgot"?"Enter your registered email address.":"Use the secure link sent to your email."}</p></div>}{mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back</h1><p>Sign in to your EL SAYYEED SUB account</p></div>}
         {!ready ? <p role="status">Opening your account…</p> :
           <form key={mode} onSubmit={submit} onInvalid={() => {if (typeof navigator.vibrate === "function") navigator.vibrate(30);}}>
             {mode === 'register' && <>
               <label className="auth-text-field"><span>Full name</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="name" placeholder="e.g. Ahmed Sayyeed" autoComplete="name" required maxLength={100}/></div></label>
               <label className="auth-text-field"><span>Phone number</span><div className="auth-input-wrap"><AuthIcon name="phone"/><input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="e.g. 08031234567" autoComplete="tel-national" required/></div></label>
             </>}
-            <label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => {setEmail(e.target.value);setEmailValid(e.target.validity.valid);}} autoComplete="email" required/>{email && emailValid && <span className="auth-email-check" aria-label="Email format valid">✓</span>}</div></label>
-            <PasswordField register={mode === 'register'}/>
-            {mode === 'register' && <PasswordField register confirm/>}
-            <button className="auth-submit" disabled={busy || accepted} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{title}<span aria-hidden="true">→</span></>}</button>
+            {mode!=='recovery'&&<label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => {setEmail(e.target.value);setEmailValid(e.target.validity.valid);}} autoComplete="email" required/>{email && emailValid && <span className="auth-email-check" aria-label="Email format valid">✓</span>}</div></label>}
+            {mode!=='forgot'&&<PasswordField register={mode==='register'||mode==='recovery'}/>}
+            {(mode==='register'||mode==='recovery')&&<PasswordField register confirm/>}{mode==='login'&&<button type="button" className="account-link" disabled={busy} onClick={()=>switchTo('forgot')}>Forgot password?</button>}
+            <button className="auth-submit" disabled={busy || accepted || (mode==='recovery'&&!recoveryVerified)} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{title}<span aria-hidden="true">→</span></>}</button>
           </form>}
-        {ready && <p className="auth-footer">{mode === 'login' ? 'New to EL SAYYEED SUB?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
+        {(mode==='forgot'||mode==='recovery')?<button className="account-link" type="button" disabled={busy} onClick={()=>{if(mode==='recovery'){void auth().signOut({scope:'local'}).then(({error})=>{if(error){setMessage('Unable to sign out. Try again.');return;}history.replaceState(null,'',location.pathname);setRecoveryVerified(false);switchTo('login')})}else switchTo('login')}}>Back to sign in</button>:ready && <p className="auth-footer">{mode === 'login' ? 'New to EL SAYYEED SUB?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
         {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}
         {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
         <div hidden className="auth-security"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span>Secure account access</span></div>

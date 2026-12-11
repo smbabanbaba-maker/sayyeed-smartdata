@@ -499,3 +499,28 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell.homeview.refmode .smartdash :is(.smartverify,.smartsupport){padding:10px!important;min-height:42px}
 .shell.homeview.refmode .smartactivity .sdwalletempty{padding:9px 0 5px}
 }
+
+
+/* Wallet — same luminous crimson design as the approved Home dashboard. */
+.shell.walletview.refmode,.shell.walletview.refmode.dark{background:#47000e!important}
+.shell.walletview.refmode>main,.shell.walletview.refmode.dark>main{position:relative;isolation:isolate;min-height:100dvh;background:radial-gradient(ellipse at 0% 5%,#e80035 0%,transparent 29%),radial-gradient(ellipse at 50% 88%,#fa688d 0%,transparent 31%),linear-gradient(155deg,#34000c,#650015 35%,#a50025 70%,#49000e)!important}
+.shell.walletview.refmode>main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 850' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r'%3E%3Cstop stop-color='%23ff1647'/%3E%3Cstop offset='.5' stop-color='%23790018'/%3E%3Cstop offset='1' stop-color='%23ff315b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-40 80C120 -10 125 220 295 130S420 40 460 50' fill='none' stroke='url(%23r)' stroke-width='36'/%3E%3Cpath d='M-40 62C120 -28 125 202 295 112S420 22 460 32' fill='none' stroke='%23ff9db4' stroke-width='2'/%3E%3Cpath d='M-40 700C100 570 240 850 440 660' fill='none' stroke='%23ff9db4' stroke-width='72' opacity='.65'/%3E%3Cpath d='M-40 740C100 610 240 890 440 700' fill='none' stroke='url(%23r)' stroke-width='50'/%3E%3Cpath d='M-40 716C100 586 240 866 440 676' fill='none' stroke='%23fff0f5' stroke-width='3'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 0 10px #ff315b);opacity:.85}
+.shell.walletview.refmode>main>.content,.shell.walletview.refmode.dark>main>.content{background:transparent!important}
+.shell.walletview.refmode>main>header,.shell.walletview.refmode.dark>main>header{background:transparent!important;border:0!important;color:white!important;box-shadow:none!important}
+.shell.walletview.refmode>main>header .mobilebrand,.shell.walletview.refmode.dark>main>header .mobilebrand{color:#fff!important;opacity:1!important;visibility:visible!important}
+.shell.walletview.refmode header .actions button{background:linear-gradient(145deg,#c93050,#790018)!important;border:1px solid #ff9ab280!important;color:white!important;border-radius:12px!important}
+.shell.walletview.refmode header .actions button::before{display:none}
+.shell.walletview.refmode header .actions button svg{color:white!important}
+.shell.walletview.refmode .walletv2 .sdwalletcard{background:radial-gradient(ellipse at 98% 78%,#ff0039 0%,transparent 40%),linear-gradient(145deg,#b00029,#540010 55%,#970021)!important;border:1.5px solid #ff9ab2!important;border-radius:21px!important;box-shadow:0 0 12px #ff315b99,inset 0 0 13px #ff315b77!important;padding:18px!important}
+.shell.walletview.refmode .walletv2 .sdwalletcard::before{inset:0;transform:none;mask-image:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180' preserveAspectRatio='none'%3E%3Cpath d='M-20 155C120 75 185 185 270 120S350 70 420 115' fill='none' stroke='%23ff1647' stroke-width='24' opacity='.7'/%3E%3Cpath d='M-20 143C120 63 185 173 270 108S350 58 420 103' fill='none' stroke='%23ff9db4' stroke-width='3'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.85}
+.shell.walletview.refmode .walletv2 .sdwalletcard .walletcta{background:transparent!important;box-shadow:none!important;border:0!important}
+.shell.walletview.refmode .walletv2 .walletcta button{background:linear-gradient(145deg,#fff,#f9e3eb)!important;color:#a50025!important;border:1px solid #fff!important;border-radius:12px!important;min-height:40px!important;font-weight:700!important}
+.shell.walletview.refmode .walletv2 .walletcta button+button{background:linear-gradient(145deg,#e90036,#790018)!important;color:#fff!important;border-color:#ff9ab2!important}
+.shell.walletview.refmode .walletv2 :is(.walletaccount,.sdwalletactions,.sdwalletgroup){background:linear-gradient(145deg,#fff,#fff0f5)!important;border:1px solid white!important;border-radius:20px!important;box-shadow:0 5px 20px #34000c25!important}
+.shell.walletview.refmode .walletv2 .sdwalletrow{background:transparent!important}
+.shell.walletview.refmode .walletv2 :is(.sdwalleticon,.sdwalletactions button>span){background:linear-gradient(145deg,#fff1f5,#ffd0de)!important;border:1px solid white!important;box-shadow:0 3px 7px #b0002920,inset 0 1px 4px #fff;border-radius:13px!important;color:#a50025!important}
+.shell.walletview.refmode .walletv2 .sdwalleticon.coinicon{color:#b66b00!important;background:#fff1d9!important}
+.shell.walletview.refmode .bottom{background:linear-gradient(145deg,#fff,#fff0f5)!important;border:1px solid white!important;border-radius:20px!important;box-shadow:0 5px 25px #34000c66!important}
+.shell.walletview.refmode .bottom button.active,.shell.walletview.refmode.dark .bottom button.active{background:#fce6ed!important;color:#a50025!important}
+.shell.walletview.refmode .bottom button:nth-child(3)>svg{background:linear-gradient(145deg,#ff1647,#790018)!important;color:white!important;box-shadow:0 0 13px #ff315b99!important}
+@media(max-width:767px){.shell.walletview.refmode>main>.content:has(>.walletv2){padding:9px 12px 105px!important}.shell.walletview.refmode .walletv2 .sdwalletcard{padding:14px!important}.shell.walletview.refmode .bottom{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}

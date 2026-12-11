@@ -35,7 +35,7 @@ function PasswordField({ confirm = false, register }: { confirm?: boolean; regis
         placeholder={confirm ? 'Re-enter your password' : register ? 'At least 8 characters' : 'Enter your password'}
         minLength={register ? 8 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
       <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
-        aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'}</button>
+        aria-pressed={visible} onClick={() => setVisible(!visible)}><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="M3 3l18 18"/>}</svg></button>
     </div>
   </div>;
 }
@@ -132,12 +132,6 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         </div>
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
-        <div className="auth-switch" role="group" aria-label="Account access">
-          {(['login', 'register'] as const).map(tab => <button key={tab} type="button" disabled={busy}
-            aria-pressed={mode === tab} onClick={() => { if (mode !== tab) switchTo(tab); }}>
-            {tab === 'login' ? 'Sign in' : 'Register'}
-          </button>)}
-        </div>
         <h1 id="account-heading">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
         {!ready ? <p role="status">Opening your account…</p> :
           <form key={mode} onSubmit={submit}>
@@ -148,8 +142,9 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
             <label>Email address<input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required/></label>
             <PasswordField register={mode === 'register'}/>
             {mode === 'register' && <PasswordField register confirm/>}
-            <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : title}<span aria-hidden="true">→</span></button>
+            <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : title}</button>
           </form>}
+        {ready && <p className="auth-footer">{mode === 'login' ? 'New to Sayyeed?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
         {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}
         {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
       </section>

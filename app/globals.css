@@ -782,3 +782,13 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell.homeview.refmode .smartgrid button span{width:35px!important;height:35px!important}
 .shell.homeview.refmode .sd-reward-banner{padding:7px 10px!important}
 }
+
+
+/* Taller promotional banner, with readable copy and a distinct call to action. */
+.shell.homeview.refmode .sd-reward-banner{min-height:128px!important;padding:16px!important;gap:12px!important;border-radius:18px!important;box-sizing:border-box!important}
+.shell.homeview.refmode .sd-reward-banner>span{flex:1;min-width:0;gap:7px!important}
+.shell.homeview.refmode .sd-reward-banner strong{font-size:21px!important;line-height:1.2!important;white-space:normal!important}
+.shell.homeview.refmode .sd-reward-banner small{font-size:12px!important;line-height:1.45!important;white-space:normal!important}
+.shell.homeview.refmode .sd-reward-banner b{font-size:11px!important;padding:7px 12px!important;line-height:1.2!important}
+.shell.homeview.refmode .sd-reward-banner>svg{width:66px!important;height:66px!important}
+@media(max-width:767px) and (max-height:690px){.shell.homeview.refmode .sd-reward-banner{min-height:112px!important;padding:12px!important}.shell.homeview.refmode .sd-reward-banner>svg{width:52px!important;height:52px!important}}

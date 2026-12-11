@@ -24,13 +24,18 @@ function auth() {
   return supabase().auth;
 }
 
+function AuthIcon({name}: {name: 'user' | 'phone' | 'mail' | 'lock'}) {
+  const paths = {user:'M20 21v-2a7 7 0 0 0-14 0v2 M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8',phone:'M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3c-4-2-6-4-8-8l3-2z',mail:'M3 5h18v14H3z M3 6l9 7 9-7',lock:'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2'};
+  return <svg className="auth-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
+}
+
 function PasswordField({ confirm = false, register }: { confirm?: boolean; register: boolean }) {
   const [visible, setVisible] = useState(false);
   const name = confirm ? 'confirm' : 'password';
   const label = confirm ? 'Confirm password' : 'Password';
   return <div className="auth-field">
     <label htmlFor={name}>{label}</label>
-    <div className="auth-password">
+    <div className="auth-password"><AuthIcon name="lock"/>
       <input id={name} name={name} type={visible ? 'text' : 'password'}
         placeholder={confirm ? 'Re-enter your password' : register ? 'At least 8 characters' : 'Enter your password'}
         minLength={register ? 8 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
@@ -124,25 +129,26 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
   if (ready && session) return children(session.user, signOut);
   const title = { login: 'Sign in', register: 'Create account' }[mode];
-  return <main className="account-screen">
+  return <main className={"account-screen auth-mode-"+mode}>
     <div className="auth-layout">
       <div className="auth-mast">
-        <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true">S</span>
+        <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="58" height="58" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/></svg></span>
           <span>Sayyeed<span className="auth-subbrand">SmartData</span></span>
         </div>
+        <h1 id="account-heading">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+        <p className="auth-intro">{mode === 'login' ? 'Sign in to your Sayyeed account' : 'Join Sayyeed SmartData in just a few steps'}</p>
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
-        <h1 id="account-heading">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
         {!ready ? <p role="status">Opening your account…</p> :
           <form key={mode} onSubmit={submit}>
             {mode === 'register' && <>
-              <label>Full name<input name="name" placeholder="First and last name" autoComplete="name" required maxLength={100}/></label>
-              <label>Phone number<input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="08012345678" autoComplete="tel-national" required/></label>
+              <label className="auth-text-field"><span>Full name</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="name" placeholder="e.g. Ahmed Sayyeed" autoComplete="name" required maxLength={100}/></div></label>
+              <label className="auth-text-field"><span>Phone number</span><div className="auth-input-wrap"><AuthIcon name="phone"/><input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="e.g. 08031234567" autoComplete="tel-national" required/></div></label>
             </>}
-            <label>Email address<input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required/></label>
+            <label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required/></div></label>
             <PasswordField register={mode === 'register'}/>
             {mode === 'register' && <PasswordField register confirm/>}
-            <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : title}</button>
+            <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : title}<span aria-hidden="true">→</span></button>
           </form>}
         {ready && <p className="auth-footer">{mode === 'login' ? 'New to Sayyeed?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
         {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}

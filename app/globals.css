@@ -578,3 +578,28 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell .sdanalytics .sdwalletrow{flex-wrap:wrap;gap:8px}
 .shell .sdanalytics .sdwalletrow details{flex-basis:100%;font-size:12px;color:#790018;overflow-wrap:anywhere}
 .shell .sdanalytics .sdwalletrow details p{margin:5px 0}
+
+
+/* Analytics reference — responsive financial charts, Sayyeed crimson identity */
+.shell .sdanalytics-hero{padding:18px 16px;border-radius:16px;color:white;background:radial-gradient(ellipse at 95% 10%,#ff1647 0,transparent 45%),linear-gradient(135deg,#790018,#34000c);box-shadow:0 4px 15px #79001830}
+.shell .sdanalytics-hero :is(h2,p,small){color:white!important;margin:0!important}
+.shell .sdanalytics-hero small{font-size:9px;letter-spacing:1.4px}
+.shell .sdanalytics-hero h2{font-size:25px!important;margin:5px 0!important}
+.shell .sdanalytics-hero p{font-size:12px}
+.shell .sdanalytics-visuals{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.shell .sdanalytics-chart{min-width:0;box-shadow:0 3px 12px #7900180a}
+.shell .sd-donut-wrap{position:relative;width:155px;height:155px;margin:4px auto}
+.shell .sd-donut-wrap svg{width:100%;height:100%}
+.shell .sd-donut-wrap>div{position:absolute;inset:30px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:4px}
+.shell .sd-donut-wrap strong{font-size:clamp(12px,3.5vw,16px);overflow-wrap:anywhere;color:#790018!important}
+.shell .sd-chart-legend{display:flex;align-items:center;gap:7px;font-size:11px}
+.shell .sd-chart-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.shell .sd-chart-legend span{flex:1}
+.shell .sd-chart-legend b{font-size:11px}
+.shell .sd-trend>svg{display:block;width:100%;height:auto;overflow:visible}
+.shell .sd-chart-key{display:flex;gap:12px;flex-wrap:wrap;font-size:10px}
+.shell .sd-chart-key span:first-child{color:#15803d}
+.shell .sd-chart-key span:last-child{color:#c50030}
+.shell .sdanalytics-controls button{white-space:nowrap;font-size:11px;padding:10px 8px}
+.shell .sdanalytics-controls button:last-child{background:#a50025;color:white;border-color:#a50025}
+@media(min-width:850px){.shell .sdanalytics-visuals{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.shell .sdanalytics-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}

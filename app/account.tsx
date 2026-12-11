@@ -24,6 +24,22 @@ function auth() {
   return supabase().auth;
 }
 
+function PasswordField({ confirm = false, register }: { confirm?: boolean; register: boolean }) {
+  const [visible, setVisible] = useState(false);
+  const name = confirm ? 'confirm' : 'password';
+  const label = confirm ? 'Confirm password' : 'Password';
+  return <div className="auth-field">
+    <label htmlFor={name}>{label}</label>
+    <div className="auth-password">
+      <input id={name} name={name} type={visible ? 'text' : 'password'}
+        placeholder={confirm ? 'Re-enter your password' : register ? 'At least 8 characters' : 'Enter your password'}
+        minLength={register ? 8 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
+      <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
+        aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'}</button>
+    </div>
+  </div>;
+}
+
 export function AccountGate({ children }: { children: (user: User, signOut: () => Promise<void>) => ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
@@ -108,23 +124,37 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
   if (ready && session) return children(session.user, signOut);
   const title = { login: 'Sign in', register: 'Create account' }[mode];
-  return <main className="account-screen"><section className="account-card">
-    <span className="account-brand">SAYYEED SMARTDATA</span><h1>{title}</h1>
-    {!ready ? <p role="status">Opening your account…</p> : <>
-      <form key={mode} onSubmit={submit}>
-        {mode === 'register' && <><label>Full name<input name="name" autoComplete="name" required maxLength={100}/></label>
-          <label>Phone number<input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="08012345678" autoComplete="tel-national" required/></label></>}
-        <label>Email address<input type="email" name="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required/></label>
-        <label>Password<input name="password" type="password" minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required/></label>
-        {mode === 'register' && <label>Confirm password<input name="confirm" type="password" autoComplete="new-password" required/></label>}
-        <button disabled={busy}>{busy ? 'Please wait…' : title}</button>
-      </form>
-      {message && <p role={problem ? 'alert' : 'status'}>{message}</p>}
-      {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
-      <div className="account-links">{mode === 'login' ? <><button disabled={busy} onClick={() => switchTo('register')}>Create account</button></> :
-        <button disabled={busy} onClick={() => switchTo('login')}>Back to sign in</button>}</div>
-    </>}
-  </section></main>;
+  return <main className="account-screen">
+    <div className="auth-layout">
+      <div className="auth-mast">
+        <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true">S</span>
+          <span>Sayyeed<span className="auth-subbrand">SmartData</span></span>
+        </div>
+      </div>
+      <section className="auth-panel" aria-labelledby="account-heading">
+        <div className="auth-switch" role="group" aria-label="Account access">
+          {(['login', 'register'] as const).map(tab => <button key={tab} type="button" disabled={busy}
+            aria-pressed={mode === tab} onClick={() => { if (mode !== tab) switchTo(tab); }}>
+            {tab === 'login' ? 'Sign in' : 'Register'}
+          </button>)}
+        </div>
+        <h1 id="account-heading">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+        {!ready ? <p role="status">Opening your account…</p> :
+          <form key={mode} onSubmit={submit}>
+            {mode === 'register' && <>
+              <label>Full name<input name="name" placeholder="First and last name" autoComplete="name" required maxLength={100}/></label>
+              <label>Phone number<input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="08012345678" autoComplete="tel-national" required/></label>
+            </>}
+            <label>Email address<input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required/></label>
+            <PasswordField register={mode === 'register'}/>
+            {mode === 'register' && <PasswordField register confirm/>}
+            <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : title}<span aria-hidden="true">→</span></button>
+          </form>}
+        {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}
+        {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
+      </section>
+    </div>
+  </main>;
 }
 
 export function AccountDetails({ user, security, back }: { user: User, security: boolean, back: () => void }) {

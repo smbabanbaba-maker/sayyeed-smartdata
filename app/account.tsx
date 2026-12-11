@@ -31,6 +31,8 @@ function AuthIcon({name}: {name: 'user' | 'phone' | 'mail' | 'lock'}) {
 
 function PasswordField({ confirm = false, register }: { confirm?: boolean; register: boolean }) {
   const [visible, setVisible] = useState(false);
+  const [value, setValue] = useState('');
+  const strength = Number(value.length >= 8) + Number(value.length >= 12) + Number(/[A-Z]/.test(value) && /[a-z]/.test(value)) + Number(/[0-9]/.test(value) && /[^a-zA-Z0-9]/.test(value));
   const name = confirm ? 'confirm' : 'password';
   const label = confirm ? 'Confirm password' : 'Password';
   return <div className="auth-field">
@@ -38,10 +40,11 @@ function PasswordField({ confirm = false, register }: { confirm?: boolean; regis
     <div className="auth-password"><AuthIcon name="lock"/>
       <input id={name} name={name} type={visible ? 'text' : 'password'}
         placeholder={confirm ? 'Re-enter your password' : register ? 'At least 8 characters' : 'Enter your password'}
-        minLength={register ? 8 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
+        onChange={e => setValue(e.target.value)} minLength={register ? 8 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
       <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
         aria-pressed={visible} onClick={() => setVisible(!visible)}><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="M3 3l18 18"/>}</svg></button>
     </div>
+    {register && !confirm && value.length > 0 && <div className="auth-strength" aria-live="polite" data-strength={strength}><div className="auth-strength-bars">{[1,2,3,4].map(n => <i key={n} className={n <= strength ? "filled" : ""}/>)}</div><small>Password strength: {["Very weak","Weak","Fair","Good","Strong"][strength]}</small></div>}
   </div>;
 }
 
@@ -54,6 +57,8 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [email, setEmail] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
   const [problem, setProblem] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [emailValid, setEmailValid] = useState(false);
 
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('account');
@@ -69,6 +74,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
   function switchTo(next: Mode) {
     setMode(next);
+    setAccepted(false);
     setMessage('');
     setProblem(false);
     setPendingEmail('');
@@ -105,6 +111,8 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
       } else if (mode === 'login') {
         const { error } = await auth().signInWithPassword({ email: address, password });
         if (error) throw error;
+        setAccepted(true);
+        if (typeof navigator.vibrate === 'function') navigator.vibrate(25);
       }
     } catch (error) {
       setProblem(true);
@@ -127,10 +135,12 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     } finally { setBusy(false); }
   }
 
+  if (!ready) return <main className="account-screen auth-splash" role="status"><div className="auth-splash-inner"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="76" height="76" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/></svg></span><strong>Sayyeed SmartData</strong><small>Fast • Secure • Reliable</small><span className="auth-splash-track"><i/></span><span className="auth-sr-only">Opening your account</span></div></main>;
   if (ready && session) return children(session.user, signOut);
   const title = { login: 'Sign in', register: 'Create account' }[mode];
   return <main className={"account-screen auth-mode-"+mode}>
-    <div className="auth-layout">
+    <div className="auth-decor" aria-hidden="true"><i/><i/><i/><i/><i/><i/><b/><b/></div>
+    <div className="auth-layout" key={mode}>
       <div className="auth-mast">
         <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="58" height="58" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/></svg></span>
           <span>Sayyeed<span className="auth-subbrand">SmartData</span></span>
@@ -140,19 +150,20 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
         {!ready ? <p role="status">Opening your account…</p> :
-          <form key={mode} onSubmit={submit}>
+          <form key={mode} onSubmit={submit} onInvalid={() => {if (typeof navigator.vibrate === "function") navigator.vibrate(30);}}>
             {mode === 'register' && <>
               <label className="auth-text-field"><span>Full name</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="name" placeholder="e.g. Ahmed Sayyeed" autoComplete="name" required maxLength={100}/></div></label>
               <label className="auth-text-field"><span>Phone number</span><div className="auth-input-wrap"><AuthIcon name="phone"/><input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="e.g. 08031234567" autoComplete="tel-national" required/></div></label>
             </>}
-            <label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required/></div></label>
+            <label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => {setEmail(e.target.value);setEmailValid(e.target.validity.valid);}} autoComplete="email" required/>{email && emailValid && <span className="auth-email-check" aria-label="Email format valid">✓</span>}</div></label>
             <PasswordField register={mode === 'register'}/>
             {mode === 'register' && <PasswordField register confirm/>}
-            <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : title}<span aria-hidden="true">→</span></button>
+            <button className="auth-submit" disabled={busy || accepted} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{title}<span aria-hidden="true">→</span></>}</button>
           </form>}
         {ready && <p className="auth-footer">{mode === 'login' ? 'New to Sayyeed?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
         {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}
         {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
+        <div className="auth-security"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span>Secure account access</span></div>
       </section>
     </div>
   </main>;

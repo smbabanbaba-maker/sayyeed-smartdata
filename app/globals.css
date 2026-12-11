@@ -556,3 +556,25 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell.innerpage.refmode:not(.walletview) .bottom button:nth-child(3)>svg{background:linear-gradient(145deg,#ff1647,#790018)!important;color:white!important;box-shadow:0 0 13px #ff315b99!important}
 .shell.innerpage.refmode:not(.walletview) footer{color:#fff!important}
 @media(max-width:767px){.shell.innerpage.refmode:not(.walletview)>main>.content{padding:10px 12px 108px!important}.shell.innerpage.refmode:not(.walletview) .bottom{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}
+
+
+/* Transaction analytics, within the approved crimson theme. */
+.shell .sdanalytics{display:grid;gap:12px;min-width:0}
+.shell .sdanalytics-controls{display:flex;align-items:end;gap:8px}
+.shell .sdanalytics-controls label{flex:1;min-width:0;display:grid;gap:5px;font-size:12px}
+.shell .sdanalytics-controls select,.shell .sdanalytics-search{width:100%;min-width:0;border:1px solid #e9d7df;border-radius:12px;padding:12px;background:#fff;color:#20151c}
+.shell .sdanalytics-controls button,.shell .sdanalytics-tabs button{border:1px solid #e9d7df;border-radius:10px;padding:10px;background:#fff;color:#a50025;font-weight:650}
+.shell .sdanalytics-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.shell .sdanalytics-metrics>div{display:grid;gap:8px;padding:14px 10px;border-radius:14px;background:linear-gradient(145deg,#fff,#fce6ed);border:1px solid #e9d7df;min-width:0}
+.shell .sdanalytics-metrics strong{font-size:clamp(14px,4vw,20px);overflow-wrap:anywhere;color:#790018!important}
+.shell .sdanalytics-chart{display:grid;gap:10px;padding:14px;border:1px solid #e9d7df;background:#fff;border-radius:14px}
+.shell .sdanalytics-chart h3{margin:0;font-size:15px}
+.shell .sdanalytics-chart span{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.shell .sdanalytics-chart progress{width:100%;height:9px;accent-color:#c50030}
+.shell .sdanalytics-note{font-size:11px;line-height:1.5}
+.shell .sdanalytics-tabs{display:flex;gap:6px}
+.shell .sdanalytics-tabs button{flex:1;font-size:12px}
+.shell .sdanalytics-tabs button[aria-pressed=true]{background:#a50025;color:white}
+.shell .sdanalytics .sdwalletrow{flex-wrap:wrap;gap:8px}
+.shell .sdanalytics .sdwalletrow details{flex-basis:100%;font-size:12px;color:#790018;overflow-wrap:anywhere}
+.shell .sdanalytics .sdwalletrow details p{margin:5px 0}

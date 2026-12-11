@@ -143,13 +143,13 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     <div className="auth-layout" key={mode}>
       <div className="auth-mast">
         <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="58" height="58" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff174b" strokeWidth="5" strokeLinecap="round"/></svg></span>
-          <span>Sayyeed<span className="auth-subbrand">SmartData</span></span>
+          <span>EL SAYYEED<span className="auth-subbrand">SUB</span></span>
         </div>
         <p className="auth-tagline">Data · Airtime · Bills · More</p>
         {mode === 'register' && <><button type="button" className="auth-back" aria-label="Back to sign in" disabled={busy} onClick={() => switchTo('login')}>←</button><h1 id="account-heading">Create your account</h1><p className="auth-intro">Join EL SAYYEED SUB in just a few steps</p></>}
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
-        {mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back</h1><p>Sign in to your Sayyeed account</p></div>}
+        {mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back</h1><p>Sign in to your EL SAYYEED SUB account</p></div>}
         {!ready ? <p role="status">Opening your account…</p> :
           <form key={mode} onSubmit={submit} onInvalid={() => {if (typeof navigator.vibrate === "function") navigator.vibrate(30);}}>
             {mode === 'register' && <>
@@ -161,7 +161,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
             {mode === 'register' && <PasswordField register confirm/>}
             <button className="auth-submit" disabled={busy || accepted} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{title}<span aria-hidden="true">→</span></>}</button>
           </form>}
-        {ready && <p className="auth-footer">{mode === 'login' ? 'New to Sayyeed?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
+        {ready && <p className="auth-footer">{mode === 'login' ? 'New to EL SAYYEED SUB?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>}
         {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}
         {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
         <div hidden className="auth-security"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span>Secure account access</span></div>

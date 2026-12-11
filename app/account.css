@@ -163,3 +163,22 @@
 .account-screen.auth-mode-register .auth-panel input{height:56px}
 @media(max-width:360px){.account-screen .auth-wordmark,.account-screen .auth-subbrand{font-size:25px}.account-screen .auth-mast h1{font-size:29px}.account-screen .auth-intro,.account-screen .auth-footer{font-size:14px}.account-screen .auth-panel input::placeholder{font-size:14px}}
 @media(max-height:740px) and (max-width:540px){.account-screen.auth-mode-register .auth-wordmark,.account-screen.auth-mode-register .auth-subbrand{font-size:25px}.account-screen.auth-mode-register .auth-mast h1{font-size:29px}.account-screen.auth-mode-register .auth-intro{font-size:14px}.account-screen.auth-mode-register .auth-panel input{height:50px}.account-screen.auth-mode-register .auth-submit{min-height:51px}}
+
+
+/* Larger input touch surfaces on both authentication screens, without changing typography. */
+.account-screen.auth-mode-login .auth-panel input,
+.account-screen.auth-mode-register .auth-panel input {
+  height:76px;
+  min-height:76px;
+  padding-top:8px;
+  padding-bottom:0;
+}
+.account-screen .auth-panel form {gap:20px}
+.account-screen.auth-mode-register .auth-panel form {gap:18px}
+.account-screen .auth-password button {top:0;bottom:0}
+@media(max-width:540px){
+  .account-screen.auth-mode-login .auth-panel input,
+  .account-screen.auth-mode-register .auth-panel input {height:76px;min-height:76px}
+  .account-screen.auth-mode-register .auth-panel form {gap:18px}
+  .account-screen.auth-mode-register {align-items:flex-start}
+}

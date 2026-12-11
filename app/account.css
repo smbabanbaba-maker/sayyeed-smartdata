@@ -182,3 +182,13 @@
   .account-screen.auth-mode-register .auth-panel form {gap:18px}
   .account-screen.auth-mode-register {align-items:flex-start}
 }
+
+
+/* Login-only taller fields; preserve the approved registration layout. */
+.account-screen.auth-mode-login .auth-panel input {
+  height:94px !important;
+  min-height:94px !important;
+  box-sizing:border-box;
+}
+.account-screen.auth-mode-login .auth-panel form {gap:24px}
+.account-screen.auth-mode-login .auth-password button {top:0;bottom:0}

@@ -653,3 +653,53 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell .sdanalytics-metrics>div:nth-child(4) strong{color:#1d4ed8!important}
 .shell .sd-insight-grid .sdanalytics-chart:first-child{background:linear-gradient(145deg,#fff,#f1e7ff);border-color:#e9d5ff}
 .shell .sd-insight-grid .sdanalytics-chart:first-child h3{color:#6d28d9!important}
+
+
+/* Compact mobile home: fit primary actions within the available viewport. */
+@media(max-width:767px){
+.shell.homeview.refmode>main{height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.shell.homeview.refmode .sdhomebrand{flex:none;flex-direction:row!important;gap:6px!important;padding:5px 0 2px!important}
+.shell.homeview.refmode .sdhomebrand svg{width:29px!important;height:29px!important}
+.shell.homeview.refmode .sdhomebrand strong{font-size:15px!important;line-height:1!important;text-align:left}
+.shell.homeview.refmode>main>header{flex:none;min-height:36px!important;padding:2px 12px!important}
+.shell.homeview.refmode>main>header .mobilebrand{font-size:13px!important}
+.shell.homeview.refmode header .mobilebrand svg{width:16px!important;height:16px!important;padding:5px!important}
+.shell.homeview.refmode header .actions button{width:33px!important;height:33px!important;min-height:0!important;padding:6px!important}
+.shell.homeview.refmode>main>.content:has(>.smartdash){flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;padding:4px 10px 80px!important}
+.shell.homeview.refmode .content>.smartdash{gap:6px!important;margin:0 auto!important}
+.shell.homeview.refmode .smartdash>.smarttechbanner{padding:10px 12px!important;border-radius:15px!important}
+.shell.homeview.refmode .smarttechbanner .smartgreet{padding-bottom:5px!important;margin-bottom:5px!important}
+.shell.homeview.refmode .smarttechbanner .smartgreet small{font-size:9px!important}
+.shell.homeview.refmode .smarttechbanner .smartgreet h2{font-size:15px!important;margin:2px 0!important}
+.shell.homeview.refmode .smarttechbanner .smartbalhead span{font-size:11px!important}
+.shell.homeview.refmode .smarttechbanner>h2{font-size:25px!important;margin:3px 0 6px!important;line-height:1.1!important}
+.shell.homeview.refmode .smarttechbanner :is(.smartgreet,.smartbalhead) button{width:27px!important;height:27px!important;min-height:0!important;padding:5px!important}
+.shell.homeview.refmode .smarttechbanner .smartactions{margin:0!important;gap:6px!important}
+.shell.homeview.refmode .smarttechbanner .smartactions button{min-height:34px!important;padding:5px!important;font-size:11px!important}
+.shell.homeview.refmode .smartdash :is(.smartverify,.smartsupport){min-height:32px!important;padding:5px 10px!important;font-size:11px!important}
+.shell.homeview.refmode .sd-new-shortcuts{gap:5px!important}
+.shell.homeview.refmode .sd-new-shortcuts button{min-height:46px!important;padding:4px 2px!important;gap:3px!important}
+.shell.homeview.refmode .sd-new-shortcuts button svg{width:19px!important;height:19px!important}
+.shell.homeview.refmode .sd-new-shortcuts button small{font-size:9px!important}
+.shell.homeview.refmode .smartdash :is(.smartservices,.smartactivity){padding:8px 10px!important;border-radius:14px!important}
+.shell.homeview.refmode .smartheading h2{font-size:14px!important;margin:0!important}
+.shell.homeview.refmode .smartheading button{font-size:11px!important;padding:3px!important}
+.shell.homeview.refmode .smartgrid{gap:6px 3px!important;margin:6px 0 0!important}
+.shell.homeview.refmode .smartgrid button{gap:3px!important;padding:0!important;min-height:0!important}
+.shell.homeview.refmode .smartgrid button span{width:33px!important;height:33px!important;border-radius:10px!important}
+.shell.homeview.refmode .smartgrid button svg{width:19px!important;height:19px!important}
+.shell.homeview.refmode .smartgrid small{font-size:9px!important;line-height:1.15!important}
+.shell.homeview.refmode .sd-reward-banner{padding:7px 10px!important;gap:6px!important;border-radius:12px!important}
+.shell.homeview.refmode .sd-reward-banner>span{gap:3px!important}
+.shell.homeview.refmode .sd-reward-banner strong{font-size:14px!important}
+.shell.homeview.refmode .sd-reward-banner small{font-size:10px!important}
+.shell.homeview.refmode .sd-reward-banner b{padding:3px 8px!important;font-size:10px!important}
+.shell.homeview.refmode .sd-reward-banner>svg{width:35px!important;height:35px!important}
+.shell.homeview.refmode .smartdash>.smartactivity{min-height:0!important}
+.shell.homeview.refmode .smartactivity .sdwalletempty{padding:5px 0!important;gap:2px!important}
+.shell.homeview.refmode .smartactivity .sdwalletempty strong{font-size:11px!important}
+.shell.homeview.refmode .bottom{padding:5px 4px!important;min-height:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important}
+.shell.homeview.refmode .bottom button{min-height:42px!important;padding:3px!important;gap:2px!important}
+.shell.homeview.refmode .bottom button span{font-size:10px!important}
+.shell.homeview.refmode .bottom button:nth-child(3)>svg{width:37px!important;height:37px!important;padding:7px!important;margin-top:-12px!important}
+}

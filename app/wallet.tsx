@@ -31,7 +31,7 @@ export function useWallet(userId: string, view: string) {
     return () => { active = false; window.removeEventListener('focus', read); };
   }, [userId, view, revision]);
   return { balance: data ? naira(data.balance_kobo) : error ? 'Unavailable' : 'Loading…',
-    entries: data?.entries, error, refresh: () => setRevision(v => v + 1) };
+    userId, entries: data?.entries, error, refresh: () => setRevision(v => v + 1) };
 }
 
 export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typeof useWallet>; full?: boolean }) {
@@ -46,6 +46,9 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const [privateMode,setPrivateMode]=useState(false);
   const [budget,setBudget]=useState('');
   const [calendarDay,setCalendarDay]=useState('');
+  const [budgetReady,setBudgetReady]=useState(false);
+  useEffect(()=>{if(!full)return;try{setBudget(localStorage.getItem('sayyeed:budget:'+wallet.userId)||'');}catch{}setBudgetReady(true);},[full,wallet.userId]);
+  function changeBudget(value:string){setBudget(value);try{if(budgetReady)localStorage.setItem('sayyeed:budget:'+wallet.userId,value);}catch{}}
   const entries = wallet.entries;
   if (!entries) return <div className="sdwalletempty" role="status">{wallet.error ?
     <><strong>Unable to load wallet activity</strong><button onClick={wallet.refresh}>Try again</button></> : 'Loading wallet activity…'}</div>;
@@ -80,7 +83,8 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const previousOut=rows.filter(e=>new Date(e.created_at)>=previousStart&&new Date(e.created_at)<monthStart&&BigInt(e.amount_kobo)<BigInt(0));
   const currentTotal=-sum(currentOut), previousTotal=-sum(previousOut);
   const complete=entries.length<25||end;
-  const comparison=complete&&previousTotal>BigInt(0)?Number((currentTotal-previousTotal)*BigInt(1000)/previousTotal)/10:null;
+  const priorComparable=-sum(previousOut.filter(e=>new Date(e.created_at).getDate()<=now.getDate()));
+  const comparison=complete&&priorComparable>BigInt(0)?Number((currentTotal-priorComparable)*BigInt(1000)/priorComparable)/10:null;
   const forecast=complete&&currentOut.length?Number(currentTotal)/100/Math.max(1,now.getDate())*new Date(now.getFullYear(),now.getMonth()+1,0).getDate():null;
   const budgetValue=Number(budget);
   const budgetPercent=budgetValue>0?Number(currentTotal)/100/budgetValue*100:0;
@@ -95,6 +99,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()-6+i);const key=d.toLocaleDateString('en-NG');const entriesForDay=scoped.filter(e=>new Date(e.created_at).toLocaleDateString('en-NG')===key);return {label:d.toLocaleDateString('en-NG',{weekday:'short'}),credit:Number(sum(entriesForDay.filter(e=>BigInt(e.amount_kobo)>BigInt(0))))/100,debit:Number(-sum(entriesForDay.filter(e=>BigInt(e.amount_kobo)<BigInt(0))))/100};});
   const peak=Math.max(1,...days.flatMap(d=>[d.credit,d.debit]));
   const line=(kind:'credit'|'debit')=>days.map((d,i)=>(i===0?'M':'L')+(36+i*44)+' '+(116-d[kind]/peak*90)).join(' ');
+  function receipt(entry:Entry){if(privateMode)return;const report=['SAYYEED SMARTDATA','Wallet ledger receipt','Description: '+entry.description,'Reference: '+entry.reference,'Date: '+new Date(entry.created_at).toLocaleString('en-NG'),'Amount: '+naira(entry.amount_kobo),'This confirms a recorded wallet entry, not provider fulfillment.'].join('\n');const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sayyeed-wallet-receipt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function exportReport(){if(privateMode)return;const safe=(v:string)=>'"'+(/^[=+@\-\t\r]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';const csv=['Description,Reference,Date,Amount (NGN)',...visible.map(e=>[e.description,e.reference,e.created_at,(Number(e.amount_kobo)/100).toFixed(2)].map(safe).join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sayyeed-transactions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   return <div className={full?'sdanalytics':undefined}>{full&&<>
     <div className="sdanalytics-hero"><small>YOUR FINANCIAL OVERVIEW</small><h2>Analytics</h2><p>Track your wallet activity and spending</p></div><div className="sdanalytics-controls"><label>Period<select value={period} onChange={e=>setPeriod(e.target.value)}>{[['all','All time'],['day','Today'],['week','Last 7 days'],['month','This month'],['year','This year']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><button type="button" onClick={wallet.refresh}>Refresh ↻</button><button type="button" disabled={privateMode} onClick={exportReport}>Export ↓</button></div>
@@ -106,21 +111,21 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
     <section className="sdanalytics-chart"><h3>Transaction performance</h3><p>{scoped.length} posted wallet entries</p><small>Success rate, pending, failed and refunded counts require provider status records.</small></section>
     </>}
     {tab==='Insights'&&<div className="sd-insight-grid">
-      <section className="sdanalytics-chart"><h3>Smart spending insights</h3><p>{comparison===null?'Not enough complete historical data to compare months.':Math.abs(comparison).toFixed(1)+'% '+(comparison>=0?'increase':'decrease')+' in money out versus last month.'}</p><small>Rule-based analysis of recorded wallet debits, not AI-generated advice.</small></section>
+      <section className="sdanalytics-chart"><h3>Smart spending insights</h3><p>{comparison===null?'Not enough complete historical data to compare months.':Math.abs(comparison).toFixed(1)+'% '+(comparison>=0?'increase':'decrease')+' in money out versus the same elapsed days of last month.'}</p><small>Rule-based analysis of recorded wallet debits, not AI-generated advice.</small></section>
       <section className="sdanalytics-chart"><h3>Monthly spending forecast</h3><strong>{privateMode?'Hidden':forecast===null?'Not enough data':forecast.toLocaleString('en-NG',{style:'currency',currency:'NGN'})}</strong><small>Estimate based on average daily debits this month; not a guarantee.</small></section>
-      <section className="sdanalytics-chart"><h3>Monthly budget</h3><label>Budget limit (₦)<input type="number" min="0" step="100" value={budget} onChange={e=>setBudget(e.target.value)} placeholder="Enter monthly budget"/></label>{budgetValue>0&&!privateMode&&<><progress max={100} value={Math.min(100,budgetPercent)}/><strong>{budgetPercent.toFixed(1)}% used</strong><p>{budgetPercent>=100?'Budget limit reached.':budgetPercent>=80?'Approaching your budget limit.':'Within your budget limit.'}</p></>}<small>Session-only budget; based on loaded ledger records.</small></section>
+      <section className="sdanalytics-chart"><h3>Monthly budget</h3><label>Budget limit (₦)<input type="number" min="0" step="100" value={budget} onChange={e=>changeBudget(e.target.value)} placeholder="Enter monthly budget"/></label>{budgetValue>0&&!privateMode&&<><progress max={100} value={Math.min(100,budgetPercent)}/><strong>{budgetPercent.toFixed(1)}% used</strong><p>{budgetPercent>=100?'Budget limit reached.':budgetPercent>=80?'Approaching your budget limit.':'Within your budget limit.'}</p></>}<small>Budget saved on this device for your account; based on loaded ledger records.</small></section>
       <section className="sdanalytics-chart"><h3>Network intelligence</h3>{networkCounts.size?[...networkCounts].sort((a,b)=>b[1]-a[1]).map(([n,count])=><div key={n}><span>{n}<strong>{count} transactions</strong></span></div>):<p>No identifiable network records.</p>}</section>
       <section className="sdanalytics-chart"><h3>Savings tracker</h3><p>Unavailable until recorded discounts and eligible comparison prices are connected.</p></section>
       <section className="sdanalytics-chart"><h3>Activity calendar</h3><small>{now.toLocaleDateString('en-NG',{month:'long',year:'numeric'})} · Tap a day to view history</small><div className="sd-heatmap">{calendar.map(d=><button key={d.day} type="button" aria-label={d.key+': '+d.count+' transactions'} style={{background:d.count?'rgba(197,0,48,'+Math.min(.85,.16+d.count*.14)+')':undefined,color:d.count>=4?'white':undefined}} onClick={()=>{setCalendarDay(d.key);setPeriod('all');setTab('History')}}>{d.day}</button>)}</div></section>
     </div>}
-    {tab==='Reports'&&<section className="sdanalytics-chart"><h3>Financial reports</h3><p>Export wallet entries for your selected period. Search and direction filters also apply.</p><button type="button" className="sd-report-button" onClick={exportReport}>Download CSV statement</button><button type="button" className="sd-report-button" disabled={privateMode} onClick={()=>window.print()}>Print / Save as PDF</button><small>PDF uses your browser print dialog. Reports contain loaded records only.</small></section>}
+    {tab==='Reports'&&<section className="sdanalytics-chart"><h3>Financial reports</h3><p>Export wallet entries for your selected period. Search and direction filters also apply.</p><button type="button" className="sd-report-button" disabled={privateMode} onClick={exportReport}>Download CSV statement</button><button type="button" className="sd-report-button" disabled={privateMode} onClick={()=>window.print()}>Print / Save as PDF</button><small>PDF uses your browser print dialog. Reports contain loaded records only.</small></section>}
     <p className="sdanalytics-note">Based on loaded wallet ledger entries ({rows.length}). {rows.length>=25&&!end?'Load older transactions to extend the analysis.':''} Pending, failed and refunded status is not supplied by this ledger.</p>
     {tab==='History'&&<>{calendarDay&&<button type="button" onClick={()=>setCalendarDay('')}>Clear date: {calendarDay} ×</button>}<input className="sdanalytics-search" aria-label="Search transactions" placeholder="Search description or reference" value={query} onChange={e=>setQuery(e.target.value)}/>
     <div className="sdanalytics-tabs">{[['all','All'],['in','Money in'],['out','Money out']].map(([v,t])=><button key={v} type="button" aria-pressed={direction===v} onClick={()=>setDirection(v)}>{t}</button>)}</div>
     {!visible.length&&<div className="sdwalletempty">No matching transactions</div>}</>}
   </>}{(!full||tab==='History')&&visible.map(entry => <div className="sdwalletrow" key={entry.id}><span><strong>{entry.description}</strong>
     <small>{new Date(entry.created_at).toLocaleDateString('en-NG')} · {entry.reference}</small></span>
-    <strong>{full&&privateMode?'₦ •••••':naira(entry.amount_kobo)}</strong>{full&&<details><summary>Details</summary><p>Reference: {entry.reference}</p><p>Date: {new Date(entry.created_at).toLocaleString("en-NG")}</p><p>Direction: {BigInt(entry.amount_kobo)>BigInt(0)?"Credit":"Debit"}</p></details>}</div>)}
+    <strong>{full&&privateMode?'₦ •••••':naira(entry.amount_kobo)}</strong>{full&&<details><summary>Details</summary><p>Reference: {entry.reference}</p><p>Date: {new Date(entry.created_at).toLocaleString("en-NG")}</p><p>Direction: {BigInt(entry.amount_kobo)>BigInt(0)?"Credit":"Debit"}</p><button type="button" disabled={privateMode} onClick={()=>receipt(entry)}>Download wallet receipt</button></details>}</div>)}
     {full && rows.length >= 25 && !end && <button disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'Load older transactions'}</button>}
     {failed && <p role="status">Unable to load older transactions. Try again.</p>}</div>;
 }

@@ -617,3 +617,39 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 .shell .sdanalytics button:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:850px){.shell .sd-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.shell:has(.sdanalytics) :is(aside,header,.bottom,footer,.sd-intel-nav,.sdanalytics-controls,.sd-privacy,.sd-report-button){display:none!important}.shell:has(.sdanalytics),.shell:has(.sdanalytics)>main{background:white!important}.shell:has(.sdanalytics)>main::before{display:none}.shell:has(.sdanalytics) .content{padding:0!important}}
+
+
+/* Approved multicolor premium edition */
+.shell.refmode .smartgrid button[data-service]{--svc:#a50025;--svc-bg:#fce7ef}
+.shell.refmode .smartgrid button[data-service="Data"],.shell.refmode .smartgrid button[data-service="Developer API"],.shell.refmode .smartgrid button[data-service="Router & MiFi"],.shell.refmode .smartgrid button[data-service="eSIM"]{--svc:#2563eb;--svc-bg:#dbeafe}
+.shell.refmode .smartgrid button[data-service="Electricity"],.shell.refmode .smartgrid button[data-service="Exam PIN"],.shell.refmode .smartgrid button[data-service="Crypto Payment"]{--svc:#b77900;--svc-bg:#fff1cb}
+.shell.refmode .smartgrid button[data-service="Cable TV"],.shell.refmode .smartgrid button[data-service="Gift Cards"],.shell.refmode .smartgrid button[data-service="Bulk SMS"]{--svc:#7c3aed;--svc-bg:#ede9fe}
+.shell.refmode .smartgrid button[data-service="Airtime to Cash"],.shell.refmode .smartgrid button[data-service="Bank Transfer"]{--svc:#047857;--svc-bg:#d1fae5}
+.shell.refmode.homeview .smartgrid button[data-service]>span,.shell.refmode.innerpage .content .smartgrid button[data-service]>span{background:linear-gradient(145deg,#fff,var(--svc-bg))!important;color:var(--svc)!important;border:1px solid white!important;box-shadow:0 3px 8px #34000c12,inset 0 1px 4px #fff!important}
+.shell.refmode.homeview .smartgrid button[data-service] svg,.shell.refmode.innerpage .content .smartgrid button[data-service] svg{color:var(--svc)!important;stroke:currentColor!important}
+.shell.refmode.homeview .smarttechbanner .smartactions button+button,.shell.refmode.walletview .walletv2 .walletcta button+button{background:linear-gradient(140deg,#fff1a5,#ffd454 48%,#d69b16)!important;color:#382300!important;border:1px solid #fff1b2!important;box-shadow:0 3px 12px #34000c33!important}
+.shell.refmode.homeview .smartactions button+button svg,.shell.refmode.walletview .walletcta button+button svg{color:#382300!important;stroke:currentColor!important}
+.shell .sd-new-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shell .sd-new-shortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:66px;min-width:0;padding:8px 3px;background:linear-gradient(145deg,#fff,#f8eaf3);border:1px solid #fff;border-radius:13px;color:#a50025;box-shadow:0 4px 13px #34000c33}
+.shell .sd-new-shortcuts button svg{width:23px;height:23px}
+.shell .sd-new-shortcuts button small{font-size:10px;font-weight:700;color:#21151e;white-space:normal;text-align:center}
+.shell .sd-new-shortcuts button:nth-child(2){color:#7c3aed}
+.shell .sd-new-shortcuts button:nth-child(3){background:linear-gradient(145deg,#8b2bff,#4c078e);color:#fff;border-color:#d7b3ff}
+.shell .sd-new-shortcuts button:nth-child(4){background:linear-gradient(145deg,#d9a728,#8b5900);color:#fff;border-color:#ffe7a1}
+.shell .sd-new-shortcuts button:nth-child(n+3) small{color:#fff}
+.shell .sd-reward-banner{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:16px;gap:12px;border:1px solid #bd91ff;border-radius:18px;background:radial-gradient(ellipse at 95% 70%,#8b1bdb,transparent 55%),linear-gradient(125deg,#27043f,#55078d,#310048);color:white;box-shadow:0 5px 18px #34000c33}
+.shell .sd-reward-banner>span{display:grid;gap:7px}
+.shell .sd-reward-banner strong{font-size:20px;color:white}
+.shell .sd-reward-banner em{font-style:normal;color:#ffdf68}
+.shell .sd-reward-banner small{font-size:11px;color:#f7e9ff}
+.shell .sd-reward-banner b{justify-self:start;background:#ffdb61;color:#392400;font-size:11px;border-radius:20px;padding:8px 12px}
+.shell .sd-reward-banner>svg{width:64px;height:64px;flex-shrink:0;color:#ffdf68;filter:drop-shadow(0 3px 9px #d4af3780)}
+.shell .sdanalytics-metrics>div:nth-child(1){background:linear-gradient(145deg,#f3fffa,#d1fae5);border-color:#d1fae5}
+.shell .sdanalytics-metrics>div:nth-child(1) strong{color:#047857!important}
+.shell .sdanalytics-metrics>div:nth-child(2){background:linear-gradient(145deg,#fff7f9,#fce7ef);border-color:#fce7ef}
+.shell .sdanalytics-metrics>div:nth-child(3){background:linear-gradient(145deg,#fffdf5,#fff1cb);border-color:#fff1cb}
+.shell .sdanalytics-metrics>div:nth-child(3) strong{color:#805400!important}
+.shell .sdanalytics-metrics>div:nth-child(4){background:linear-gradient(145deg,#f5faff,#dbeafe);border-color:#dbeafe}
+.shell .sdanalytics-metrics>div:nth-child(4) strong{color:#1d4ed8!important}
+.shell .sd-insight-grid .sdanalytics-chart:first-child{background:linear-gradient(145deg,#fff,#f1e7ff);border-color:#e9d5ff}
+.shell .sd-insight-grid .sdanalytics-chart:first-child h3{color:#6d28d9!important}

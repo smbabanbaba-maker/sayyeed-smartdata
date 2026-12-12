@@ -167,7 +167,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="58" height="58" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff174b" strokeWidth="5" strokeLinecap="round"/></svg></span>
           <span>EL SAYYEED<span className="auth-subbrand">SUB</span></span>
         </div>
-        <p className="auth-tagline">{mode==='login'?'Digital Services Platform':'Data · Airtime · Bills · More'}</p>
+        <p className="auth-tagline">{mode==='login'?'Digital Services Platform · elsayyeedsub.com.ng':'Data · Airtime · Bills · More'}</p>
         {mode === 'register' && <><button type="button" className="auth-back" aria-label="Back to sign in" disabled={busy} onClick={() => switchTo('login')}>←</button><h1 id="account-heading">Create your account</h1><p className="auth-intro">Join EL SAYYEED SUB in just a few steps</p></>}
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">

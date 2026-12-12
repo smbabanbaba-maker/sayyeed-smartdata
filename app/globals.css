@@ -848,3 +848,13 @@ body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog{position:absolute!impo
 body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog .sd-receipt-actions,body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog>p{display:none!important}
 .sd-finreport-dialog::backdrop{background:transparent!important}.sd-finreport tr,.sd-finreport-metrics>div,.sd-finreport-donut{break-inside:avoid}.sd-finreport thead{display:table-header-group}.sd-finreport h3{break-after:avoid}
 }
+
+/* Remove wasted space above the service directory */
+.shell.refmode.servicesview>main>header{padding:4px 10px!important;min-height:44px!important;height:auto!important;margin:0!important}
+.shell.refmode.servicesview>main>header .directoryheader{display:flex!important;justify-content:space-between!important;align-items:center!important;background:transparent!important;width:100%!important;padding:0!important;margin:0!important;min-height:40px!important;box-shadow:none!important;border:0!important}
+.shell.refmode.servicesview>main>header .directoryheader strong{color:#fff!important;visibility:visible!important;opacity:1!important;display:block!important;font-size:16px!important}
+.shell.refmode.servicesview>main>.content{padding-top:5px!important}
+.shell.refmode.servicesview .content>.techdirectory{margin:0 auto!important;padding:6px!important;min-height:0!important;gap:4px!important}
+.shell.refmode.servicesview .techdirectory .servicesearch{margin:0 0 5px!important;min-height:38px!important;padding:6px 10px!important}
+.shell.refmode.servicesview .techdirectory>.smartservices{margin:0!important;padding:8px 4px!important;min-height:0!important;border-radius:13px!important}
+.shell.refmode.servicesview .techdirectory .smartgrid{margin:0!important;padding:4px 0 0!important;row-gap:16px!important}

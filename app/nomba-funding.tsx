@@ -19,7 +19,9 @@ export default function NombaFunding(){
  const result=await res.json();
  if(!res.ok){
  const reasons:Record<string,string>={authentication:'Could not connect to Nomba live.',lookup:'Nomba could not confirm your account.',creation:'Account creation was not confirmed. Check again before retrying.',verification:'Account details could not be verified.',storage:'Could not confirm the saved account.',session:'Sign in again.'};
- setMessage((reasons[result.stage]||'Bank funding unavailable.')+' Do not transfer money.');return
+ const status=result.providerStatus;
+ const detail=status===403?'Nomba denied virtual account access.':status===401?'Nomba rejected the account credentials.':status===429?'Too many requests. Please wait before retrying.':reasons[result.stage];
+ setMessage((detail||'Bank funding unavailable.')+(status?' ('+result.stage+' '+status+')':'')+' Do not transfer money.');return
  }
  if(signal?.aborted)return;
  if(result.missing){setMissing(true);setMessage('No live account found.');return}

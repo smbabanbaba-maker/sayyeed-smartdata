@@ -10,3 +10,17 @@ assert(!signed(e,h,'wrong'));
 assert.equal(verifiedAmount(record,t),1001);
 for(const change of [{amount:11},{amount:-1},{status:'PENDING'},{currency:'USD'},{id:'other'},{aliasAccountNumber:'1234567890'},{aliasAccountReference:'other'},{type:'withdrawal'}])assert.equal(verifiedAmount({...record,...change},t),0);
 console.log('11 checks passed');
+import {findAccount} from '../lib/nomba-lookup.ts';
+const lookup=(results,status=400,number)=>findAccount(async(path,body)=>{
+ if(!body)return new Response(null,{status});
+ assert.equal(path,'/accounts/virtual/list');
+ assert.deepEqual(body,{accountRef:'ref'});
+ return Response.json({code:'00',data:{results}});
+},'ref',number);
+assert.equal((await lookup([])).status,404);
+assert.equal(await lookup([],400,'0123456789'),null);
+assert.equal(await lookup([{accountRef:'wrong'}]),null);
+assert.equal((await lookup([],403)).status,403);
+assert.equal((await lookup([{accountRef:'ref'}])).status,200);
+assert.equal(await findAccount(async()=>new Response(null,{status:404}),'ref'),null);
+console.log('6 Nomba lookup checks passed');

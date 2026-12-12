@@ -38,6 +38,12 @@ export async function POST(req:Request){
  }else if(!lookup.ok)return reply({error:'Sandbox lookup unsuccessful',providerStatus:lookup.status},502);
  const va=result.data;
  if(result.code!=='00'||!va||va.accountRef!==ref||va.currency!=='NGN'||!/^\d{10}$/.test(String(va.bankAccountNumber)))return reply({error:'Provider account response not verified'},502);
+ const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
+ if(!serviceKey)return reply({error:'Sandbox account storage unavailable'},503);
+ const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+ if(typeof va.bankName!=='string'||typeof va.bankAccountName!=='string'||va.expired===true)return reply({error:'Account details invalid or expired'},502);
+ const {error:saveError}=await admin.from('sayyeed_nomba_sandbox_accounts').upsert({user_id:data.user.id,account_ref:ref,bank_name:va.bankName,account_name:va.bankAccountName,account_number:String(va.bankAccountNumber)},{onConflict:'user_id'});
+ if(saveError)return reply({error:'Sandbox account storage failed'},503);
  return reply({environment:'sandbox',authenticated:true,account:{reference:ref,bankName:va.bankName,accountName:va.bankAccountName,accountNumber:va.bankAccountNumber,expired:va.expired===true},liveFunding:false,walletCredited:false});
  }catch{return reply({error:'Sandbox connection unavailable'},503)}
 }

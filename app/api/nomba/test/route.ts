@@ -22,6 +22,22 @@ export async function POST(req:Request){
  if(!response.ok)return reply({error:'Nomba sandbox authentication rejected',providerStatus:response.status},502);
  const payload=await response.json();
  if(typeof payload.data?.access_token!=='string'||!payload.data.access_token)return reply({error:'Nomba did not return an access token'},502);
- return reply({environment:'sandbox',authenticated:true,liveFunding:false,walletCredited:false});
+ const raw=await req.text();if(raw.length>2048)return reply({error:'Request too large'},413);
+ const action=raw?JSON.parse(raw).action:'auth';
+ if(action==='auth'||action===undefined)return reply({environment:'sandbox',authenticated:true,liveFunding:false,walletCredited:false});
+ if(!['lookup','create'].includes(action))return reply({error:'Unsupported action'},400);
+ const ref='sayyeed-test-'+data.user.id.replace(/-/g,'');
+ const headers={Authorization:'Bearer '+payload.data.access_token,accountId:account,'Content-Type':'application/json'};
+ const base='https://sandbox.nomba.com/v1/accounts/virtual';
+ const lookup=await fetch(base+'/'+encodeURIComponent(ref),{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
+ let result=await lookup.json();
+ if(lookup.status===404&&action==='create'){
+ const created=await fetch(base,{method:'POST',headers,body:JSON.stringify({accountRef:ref,accountName:'EL SAYYEED SUB TEST'}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+ result=await created.json();
+ if(!created.ok)return reply({error:'Sandbox account creation not confirmed; look up before retrying',providerStatus:created.status},502);
+ }else if(!lookup.ok)return reply({error:'Sandbox lookup unsuccessful',providerStatus:lookup.status},502);
+ const va=result.data;
+ if(result.code!=='00'||!va||va.accountRef!==ref||va.currency!=='NGN'||!/^\d{10}$/.test(String(va.bankAccountNumber)))return reply({error:'Provider account response not verified'},502);
+ return reply({environment:'sandbox',authenticated:true,account:{reference:ref,bankName:va.bankName,accountName:va.bankAccountName,accountNumber:va.bankAccountNumber,expired:va.expired===true},liveFunding:false,walletCredited:false});
  }catch{return reply({error:'Sandbox connection unavailable'},503)}
 }

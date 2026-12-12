@@ -18,18 +18,18 @@ export default function NombaFunding(){
  if(res.status===401){setMessage('Sign in again to view your bank account.');return}
  const result=await res.json();
  if(!res.ok){
- const reasons:Record<string,string>={authentication:'Could not connect to Nomba live.',lookup:'Nomba could not confirm your account.',creation:'Account creation was not confirmed. Check again before retrying.',verification:'Account details could not be verified.',storage:'Could not confirm the saved account.',session:'Sign in again.'};
+ const reasons:Record<string,string>={authentication:'Could not connect to Nomba live.',lookup:'Account request pending verification. Check again later.',creation:'Account creation was not confirmed. Check again before retrying.',verification:'Account details could not be verified.',storage:'Could not confirm the saved account.',session:'Sign in again.'};
  const status=result.providerStatus;
  const detail=status===403?'Nomba denied virtual account access.':status===401?'Nomba rejected the account credentials.':status===429?'Too many requests. Please wait before retrying.':reasons[result.stage];
  setMessage((detail||'Bank funding unavailable.')+(status?' ('+result.stage+' '+status+')':'')+' Do not transfer money.');return
  }
  if(signal?.aborted)return;
- if(result.missing){setMissing(true);setMessage('No live account found.');return}
+ if(result.missing){setMissing(true);setMessage('No account is linked yet. Select Create to request a real bank account. Do not send money during testing.');return}
  setAccount(result);
  }catch{if(!signal?.aborted)setMessage('Bank funding is unavailable. Please do not transfer money.')}
  finally{if(!signal?.aborted)setBusy(false)}
  }
- return <section id="bank-funding" className="sdwalletgroup"><h2>Personal bank account</h2>
+ return <section id="bank-funding" className="sdwalletgroup"><h2>Personal bank account · Nomba</h2>
  {!account&&<button className="outline" disabled={busy} onClick={()=>void load(missing)}>{busy?'Checking with Nomba…':missing?'Create my live Nomba account':'Check again'}</button>}
  {account&&<div className="panel">
  {account.pilot&&<p>Operator test only. Live account. Do not share or send money until verification is complete.</p>}

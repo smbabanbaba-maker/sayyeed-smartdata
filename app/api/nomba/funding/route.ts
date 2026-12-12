@@ -13,18 +13,35 @@ async function lookup(req:Request,create:boolean){
  if(error||!user)return fail(401);
  if(!enabled(user.id))return fail(403);
  const ref='es-'+user.id.replaceAll('-','');
- stage="authentication";
- const call=await provider();
- const base='/accounts/virtual';
-
  stage='storage';
  const saved=await db.from('sayyeed_nomba_live_accounts').select('account_number').eq('user_id',user.id).maybeSingle();
  if(saved.error)return fail();
- stage='lookup';
- let res=await findAccount(call,ref,saved.data?.account_number);
+ const requests='sayyeed_nomba_requests';
+ const request=await db.from(requests).select('account_ref').eq('user_id',user.id).maybeSingle();
+ if(request.error)return fail();
+ const first=!saved.data&&!request.data;
+ if(first&&!create)return Response.json({missing:true},{headers:{'Cache-Control':'no-store'}});
+ stage='authentication';
+ const call=await provider();
+ let res:Response|null;
+ if(first&&create){
+   stage='storage';
+   const claim=await db.from(requests).insert({user_id:user.id,account_ref:ref});
+   if(claim.error)return fail(409);
+   stage='creation';
+   res=await call('/accounts/virtual',{accountRef:ref,accountName:'EL SAYYEED SUB '+ref.slice(-6)});
+   if([400,401,403,422,429].includes(res.status)){
+     await db.from(requests).delete().eq('user_id',user.id).eq('account_ref',ref);
+   }
+   if(res.status===409){
+     stage='lookup';
+     res=await findAccount(call,ref);
+   }
+ }else{
+   stage='lookup';
+   res=await findAccount(call,ref,saved.data?.account_number);
+ }
  if(!res)return fail();
- if(res.status===404&&!saved.data&&!create)return Response.json({missing:true},{headers:{'Cache-Control':'no-store'}});
- if(create&&res.status===404&&!saved.data){stage='creation';res=await call(base,{accountRef:ref,accountName:'EL SAYYEED SUB '+ref.slice(-6)});}
  if(!res.ok){
  providerStatus=res.status;
  console.warn('Nomba virtual account',stage,providerStatus);

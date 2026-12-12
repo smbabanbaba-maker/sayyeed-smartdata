@@ -15,7 +15,8 @@ let client: ReturnType<typeof createClient<WalletDatabase>> | undefined;
 export function supabase() {
   client ??= createClient<WalletDatabase>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!
+    (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!,
+    {auth:{experimental:{passkey:true}}}
   );
   return client;
 }
@@ -135,6 +136,14 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     }
   }
 
+  async function biometricLogin(){
+    if(busy)return;
+    if(!window.isSecureContext||!window.PublicKeyCredential){setProblem(true);setMessage('Open this app in Chrome or Safari over HTTPS to use a passkey.');return;}
+    setBusy(true);setMessage('');setProblem(false);
+    try{const {data,error}=await auth().signInWithPasskey();if(error||!data.session)throw Error('Passkey login unavailable. Sign in with your password and register a passkey in Settings.');}
+    catch(error){setProblem(true);setMessage(error instanceof Error?error.message:'Passkey login failed. Use your password.');}
+    finally{setBusy(false);}
+  }
   async function resend() {
     setBusy(true);
     try {
@@ -162,7 +171,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         {mode === 'register' && <><button type="button" className="auth-back" aria-label="Back to sign in" disabled={busy} onClick={() => switchTo('login')}>←</button><h1 id="account-heading">Create your account</h1><p className="auth-intro">Join EL SAYYEED SUB in just a few steps</p></>}
       </div>
       <section className="auth-panel" aria-labelledby="account-heading">
-        {(mode==="forgot"||mode==="recovery")&&<div className="auth-login-heading"><h1 id="account-heading">{mode==="forgot"?"Forgot password":"Set new password"}</h1><p>{mode==="forgot"?"Enter your registered email address.":"Use the secure link sent to your email."}</p></div>}{mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back!</h1><p>Unlock your account</p><div className="auth-biometric-preview"><button type="button" disabled aria-label="Fingerprint login not available yet"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M15 13Q32 1 49 13M8 23Q32 3 56 23M9 37Q9 17 32 17Q55 17 55 40M15 45Q19 39 19 32Q20 24 32 24Q45 24 45 36Q45 51 35 60M9 49Q27 51 27 36Q27 31 32 31Q37 31 37 38Q37 54 24 59M15 55Q30 52 32 39M48 54Q55 45 55 38"/></svg></button><strong>Login with Fingerprint</strong><small>Not available yet</small></div><div className="auth-or"><span>or</span></div></div>}
+        {(mode==="forgot"||mode==="recovery")&&<div className="auth-login-heading"><h1 id="account-heading">{mode==="forgot"?"Forgot password":"Set new password"}</h1><p>{mode==="forgot"?"Enter your registered email address.":"Use the secure link sent to your email."}</p></div>}{mode === "login" && <div className="auth-login-heading"><h1 id="account-heading">Welcome back!</h1><p>Unlock your account</p><div className="auth-biometric-preview"><button type="button" disabled={busy} onClick={biometricLogin} aria-label="Sign in with a passkey"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M15 13Q32 1 49 13M8 23Q32 3 56 23M9 37Q9 17 32 17Q55 17 55 40M15 45Q19 39 19 32Q20 24 32 24Q45 24 45 36Q45 51 35 60M9 49Q27 51 27 36Q27 31 32 31Q37 31 37 38Q37 54 24 59M15 55Q30 52 32 39M48 54Q55 45 55 38"/></svg></button><strong>Login with Fingerprint</strong><small>Fingerprint, face or device PIN · set up in Settings first</small></div><div className="auth-or"><span>or</span></div></div>}
         {!ready ? <p role="status">Opening your account…</p> :
           <form key={mode} onSubmit={submit} onInvalid={() => {if (typeof navigator.vibrate === "function") navigator.vibrate(30);}}>
             {mode === 'register' && <>

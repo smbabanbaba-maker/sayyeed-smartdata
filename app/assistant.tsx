@@ -1,0 +1,23 @@
+'use client';
+import {useState} from 'react';
+import {supabase} from './account';
+export default function Assistant({go,userId}:{go:(v:string)=>void;userId:string}){
+ const [message,setMessage]=useState(''),[chat,setChat]=useState<{role:string;text:string}[]>([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const [network,setNetwork]=useState('MTN'),[phone,setPhone]=useState(''),[size,setSize]=useState('1GB'),[frequency,setFrequency]=useState('weekly'),[budget,setBudget]=useState('2000');
+ async function send(){if(busy||!message.trim())return;const m=message.trim();setMessage('');setBusy(true);setChat(x=>[...x,{role:'You',text:m}]);try{const {data}=await supabase().auth.getSession();const token=data.session?.access_token;if(!token)throw Error('Sign in again');const res=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({message:m})});const result=await res.json();setChat(x=>[...x,{role:res.ok?'EL SAYYEED AI':'Service status',text:res.ok?result.answer:result.error||'Unavailable'}]);}catch{setChat(x=>[...x,{role:'Service status',text:'Unable to connect. Try again.'}]);}finally{setBusy(false)}}
+ return <section className="datahub compactpurchase" style={{display:'grid',gap:12}}>
+ <div style={{background:'linear-gradient(135deg,#390015,#a60036)',color:'white',borderRadius:16,padding:20}}><small>INTELLIGENT DIGITAL ASSISTANT</small><h2>✦ EL SAYYEED AI</h2><p>Hausa · English</p></div>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{[['Data','Find data plans'],['Wallet','Check wallet'],['Transactions','Find receipts'],['Support','Customer support'],['Electricity','Pay bills'],['Airtime','Buy airtime']].map(([v,t])=><button key={v} className="outline" onClick={()=>go(v)}>{t}</button>)}</div>
+ <div aria-live="polite" style={{display:'grid',gap:8,maxHeight:280,overflowY:'auto'}}>{chat.length===0&&<p>Assalamu alaikum! Ask about digital services. AI activation is subject to provider setup.</p>}{chat.map((m,i)=><div key={i} className="panel" style={{padding:10,whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{m.role}</strong><p>{m.text}</p></div>)}</div>
+ <form onSubmit={e=>{e.preventDefault();void send()}}><label htmlFor="ai-message">Ask EL SAYYEED AI</label><div className="dataphone"><input id="ai-message" value={message} onChange={e=>setMessage(e.target.value)} maxLength={1000} placeholder="How can I buy data?"/></div><button className="primary" disabled={busy||!message.trim()}>{busy?'Sending…':'Send message'}</button></form>
+ <small>Do not share PINs, OTPs, passwords or payment details. AI cannot make transactions.</small>
+ <hr/><h2>Smart Auto Recharge</h2><p>Save a local draft. Automatic purchases are not active.</p>
+ <form style={{display:'grid',gap:8}} onSubmit={e=>{e.preventDefault();try{localStorage.setItem('sayyeed:auto-draft:'+userId,JSON.stringify({network,phone,size,frequency,budget,enabled:false}));setNotice('Draft saved on this device. No purchase scheduled.')}catch{setNotice('Unable to save draft')}}}>
+ <label>Network<select value={network} onChange={e=>setNetwork(e.target.value)}>{['MTN','Airtel','Glo','T2'].map(n=><option key={n}>{n}</option>)}</select></label>
+ <label>Phone number<input className="dataphone" value={phone} onChange={e=>setPhone(e.target.value)} type="tel" pattern="0[0-9]{10}" maxLength={11} required/></label>
+ <label>Preferred data size<select value={size} onChange={e=>setSize(e.target.value)}>{['500MB','1GB','2GB','5GB','10GB'].map(n=><option key={n}>{n}</option>)}</select></label>
+ <label>Frequency<select value={frequency} onChange={e=>setFrequency(e.target.value)}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+ <label>Monthly spending limit (NGN)<input type="number" min="1" max="1000000" step="1" required value={budget} onChange={e=>setBudget(e.target.value)}/></label>
+ <button className="outline">Save draft</button><button type="button" className="outline" onClick={()=>{try{const d=JSON.parse(localStorage.getItem('sayyeed:auto-draft:'+userId)||'null');if(!d){setNotice('No saved draft');return}setNetwork(d.network);setPhone(d.phone);setSize(d.size);setFrequency(d.frequency);setBudget(d.budget);setNotice('Draft restored')}catch{setNotice('Unable to restore draft')}}}>Restore draft</button><button type="button" className="primary" disabled>Activate Auto Recharge — pending</button><small role="status">{notice}</small></form>
+ <button className="outline" onClick={()=>go('Home')}>Back to Home</button></section>
+}

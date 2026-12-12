@@ -1,0 +1,9 @@
+'use client';
+import {useState} from 'react';
+import {supabase} from './account';
+type Account={reference:string;bankName:string;accountName:string;accountNumber:string;expired:boolean};
+export default function NombaTest(){
+ const [allowed,setAllowed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[account,setAccount]=useState<Account|null>(null);
+ async function run(action:string){if(busy)return;setBusy(true);setMessage('');try{const {data}=await supabase().auth.getSession();if(!data.session)throw Error('Sign in required');const res=await fetch('/api/nomba/test',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action})});const result=await res.json();if(!res.ok){if(res.status===403)setAllowed(false);throw Error(result.error+(result.providerStatus?' ('+result.providerStatus+')':''));}setAllowed(true);if(result.account)setAccount(result.account);setMessage(action==='auth'?'Sandbox authentication successful.': 'Sandbox account returned by Nomba. No wallet credit.');}catch(e){setMessage(e instanceof Error?e.message:'Test failed');}finally{setBusy(false)}}
+ return <section className="sdwalletgroup"><h2>Nomba bank funding</h2><p>Live funding is not enabled. Do not transfer real money to sandbox accounts.</p><button className="outline" disabled={busy} onClick={()=>void run('auth')}>{busy?'Checking…':'Operator: test connection'}</button>{allowed&&<><button className="outline" disabled={busy} onClick={()=>void run('lookup')}>Look up test account</button><button className="outline" disabled={busy} onClick={()=>void run('create')}>Create sandbox account</button></>}{account&&<div className="panel"><strong>TEST ONLY — DO NOT TRANSFER</strong><p>{account.bankName}</p><p>{account.accountName}</p><p>{account.accountNumber}</p><small>{account.expired?'Expired':'Sandbox only'}</small></div>}<p role="status">{message}</p></section>
+}

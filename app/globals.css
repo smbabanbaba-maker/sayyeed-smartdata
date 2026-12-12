@@ -858,3 +858,7 @@ body:has(.sd-finreport-dialog[open]) .sd-finreport-dialog .sd-receipt-actions,bo
 .shell.refmode.servicesview .techdirectory .servicesearch{margin:0 0 5px!important;min-height:38px!important;padding:6px 10px!important}
 .shell.refmode.servicesview .techdirectory>.smartservices{margin:0!important;padding:8px 4px!important;min-height:0!important;border-radius:13px!important}
 .shell.refmode.servicesview .techdirectory .smartgrid{margin:0!important;padding:4px 0 0!important;row-gap:16px!important}
+.checkoutbox{padding:16px;overflow-wrap:anywhere}
+.checkoutbox form{display:grid;gap:12px;margin:12px 0}
+.checkoutbox input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #8994a766;border-radius:12px;background:transparent;color:inherit;font-size:16px}
+.checkoutbox p{margin:8px 0;font-size:14px;line-height:1.5}

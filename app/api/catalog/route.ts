@@ -17,8 +17,8 @@ export async function GET(request:Request){
  const body:unknown=await res.json();const list=rows(body);
  if(service!=='data')return NextResponse.json({available:false,error:'Catalog response mapping not yet verified'},{status:503});
  const plans=list.flatMap(v=>{
- if(!record(v)||v.disabled===true||v.active===false||v.is_active===false)return [];
- const id=Number(v.id??v.plan_id??v.data_plan_id);const size=v.plan??v.plan_name??v.name??v.size;const type=v.type??v.plan_type??v.planType;const validity=v.validity??v.duration;const cost=Number(v.amount??v.price??v.api_price);
+ if(!record(v)||String(v.network).toUpperCase()!==network||v.disabled===true||v.active===false||v.is_active===false)return [];
+ const id=Number(v.plan_id??v.id??v.data_plan_id);const size=v.plan??v.plan_name??v.name??v.size;const type=v.type??v.plan_type??v.planType;const validity=v.plan_day??v.validity??v.duration;const cost=Number(v.amount??v.price??v.api_price);
  if(!Number.isSafeInteger(id)||id<=0||typeof size!=='string'||typeof type!=='string'||typeof validity!=='string'||!Number.isFinite(cost)||cost<=0||cost>10000000)return [];
  const retail=Math.ceil((cost+(cost<100?20:cost<1000?50:cost<5000?100:cost*.05))/5)*5;
  return [{id,network,category:type,size,validity,price:retail}];

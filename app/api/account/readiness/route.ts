@@ -1,3 +1,4 @@
+import {enabled} from '../../../../lib/nomba';
 import {NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 export const dynamic='force-dynamic';
@@ -14,6 +15,6 @@ export async function GET(request:Request){
  if(error||!data.user)return reply({error:'Authentication required'},401);
  const ledger=await db.rpc('sayyeed_wallet_summary',{});
  const valid=!ledger.error&&typeof ledger.data?.balance_kobo==='string'&&Array.isArray(ledger.data?.entries);
- return reply({account:'verified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.BILAL_API_KEY),paymentGateway:'not enabled',livePurchases:false,refunds:false,developerSandbox:true});
+ return reply({account:'verified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.BILAL_API_KEY),paymentGateway:enabled(data.user.id)?'Nomba configured':'not enabled',livePurchases:false,refunds:false,developerSandbox:true});
  }catch{return reply({error:'Service temporarily unavailable'},503)}
 }

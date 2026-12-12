@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {signed,verifiedAmount} from '../lib/nomba.ts';
+const t={transactionId:'tx',type:'vact_transfer',time:'time',transactionAmount:10.01,aliasAccountReference:'es-'+'a'.repeat(32),aliasAccountNumber:'0123456789'};
+const record={...t,id:'tx',status:'SUCCESS',amount:'10.01'};
+const e={event_type:'payment_success',requestId:'req',data:{merchant:{userId:'user',walletId:'wallet'},transaction:t}};
+const h=new Headers({'nomba-timestamp':'stamp','nomba-signature':createHmac('sha256','key').update('payment_success:req:user:wallet:tx:vact_transfer:time::stamp').digest('base64')});
+assert(signed(e,h,'key'));
+assert(!signed(e,h,'wrong'));
+assert.equal(verifiedAmount(record,t),1001);
+for(const change of [{amount:11},{amount:-1},{status:'PENDING'},{currency:'USD'},{id:'other'},{aliasAccountNumber:'1234567890'},{aliasAccountReference:'other'},{type:'withdrawal'}])assert.equal(verifiedAmount({...record,...change},t),0);
+console.log('11 checks passed');

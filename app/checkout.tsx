@@ -13,7 +13,7 @@ const messages:Record<string,string>={
 export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string};
 export default function Checkout({order,close}:{order?:Order;close?:()=>void}){
  const [state,setState]=useState('loading'),[busy,setBusy]=useState(false);
- useEffect(()=>{let live=true;call({action:'status'}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
+ useEffect(()=>{let live=true;call({action:'status',service:order?.service}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
  async function submit(e:FormEvent<HTMLFormElement>){
  e.preventDefault();if(busy)return;
  const form=e.currentTarget,f=new FormData(form),pin=f.get('pin');

@@ -1,8 +1,8 @@
 import {NextResponse} from 'next/server';
 import {admin} from '../../../lib/nomba';
+import {providerFor} from '../../../lib/service-providers';
 export const dynamic='force-dynamic';
-const faizServices=new Set(['airtime','electricity','exam','sms','kyc','virtualcards','transfer','airtimecash','validation']);
-const bilalPaths:Record<string,string>={giftcards:'/api/giftcard/plans',esim:'/api/esim/plans',sak:'/api/sak/plans',flights:'/api/flight/search'};
+const bilalPaths:Record<string,string>={giftcards:'/api/giftcard/plans',esim:'/api/esim/plans',smile:'/api/sak/plans',alpha:'/api/sak/plans',kirani:'/api/sak/plans',flights:'/api/flight/search'};
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const arr=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
 const str=(v:unknown)=>typeof v==='string'&&v.trim()&&v.length<=200?v.trim():'';
@@ -18,7 +18,7 @@ function bilalItems(service:string,body:unknown):Item[]{
  if(!obj(body)||body.status!=='success')return [];
  const rows=arr(body.data);
  if(service==='esim')return rows.flatMap(group=>obj(group)?arr(group.plans).flatMap(p=>obj(p)&&enabled(p)?item(str(p.name),num(p.price_ngn)):[]):[]);
- if(service==='sak')return rows.flatMap(p=>obj(p)&&enabled(p)?item(str(p.plan_name),num(p.price)):[]);
+ if(['smile','alpha','kirani'].includes(service))return rows.flatMap(p=>obj(p)&&enabled(p)?item(str(p.plan_name),num(p.price)):[]);
  if(service==='giftcards')return rows.flatMap(group=>{
   if(!obj(group)||!str(group.name))return [];
   return arr(group.variants).flatMap(v=>{
@@ -38,12 +38,10 @@ function bilalItems(service:string,body:unknown):Item[]{
 export async function GET(req:Request){
  const query=new URL(req.url).searchParams;
  const service=query.get('service')||'';
- if(!faizServices.has(service)&&!Object.hasOwn(bilalPaths,service)){
-  if(['data','cable','recharge'].includes(service))return failure(503,'Tosy catalog is not configured yet');
-  return failure(400,'Unknown service');
- }
+ const provider=providerFor(service);
+ if(!provider)return failure(400,'Unknown service');
  try{
-  if(Object.hasOwn(bilalPaths,service)){
+  if(provider==='bilal'&&Object.hasOwn(bilalPaths,service)){
    const key=process.env.BILAL_API_KEY;
    if(!key)return failure(503,'Bilal credentials unavailable');
    const url=new URL(bilalPaths[service],'https://bilalsadasub.com');
@@ -56,19 +54,7 @@ export async function GET(req:Request){
     if(!/^[A-Z]{3}$/.test(origin)||!/^[A-Z]{3}$/.test(destination)||origin===destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<new Date().toISOString().slice(0,10)||!Number.isSafeInteger(adults)||adults<1||adults>9)return failure(400,'Enter valid airport codes, date and passengers');
     for(const [k,v] of Object.entries({origin,destination,departure_date:date,adults:String(adults),cabin:'economy'}))url.searchParams.set(k,v);
    }
-   if(service==='sak'){
-    // The documented provider filter can be required by an upstream implementation.
-    const parts=await Promise.allSettled(['smile','alpha','kirani'].map(async type=>{
-     const u=new URL(url);u.searchParams.set('type',type);
-     const res=await fetch(u,{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(12000),next:{revalidate:60}});
-     if(!res.ok)return [];
-     return bilalItems(service,await res.json());
-    }));
-    const items=parts.flatMap(p=>p.status==='fulfilled'?p.value:[]);
-    if(!items.length)return failure(503,'Bilal SAK catalog temporarily unavailable');
-    const unique=[...new Map(items.map(p=>[p.name+'|'+p.price,p])).values()];
-    return success(unique,'bilal',key.startsWith('sk_test_'));
-   }
+   if(['smile','alpha','kirani'].includes(service))url.searchParams.set('type',service);
    const res=await fetch(url,{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(12000),...(service==='flights'?{cache:'no-store' as const}:{next:{revalidate:60}})});
    if(!res.ok)return failure(503,'Bilal catalog temporarily unavailable');
    const body:unknown=await res.json();
@@ -77,6 +63,7 @@ export async function GET(req:Request){
    if(!items.length&&service!=='flights')return failure(503,'No compatible Bilal offers returned');
    return success(items,'bilal',key.startsWith('sk_test_'));
   }
+  if(provider!=='faiz')return failure(503,provider+' service catalog not verified yet');
   // Faiz endpoints must come from the operator's verified API documentation.
   const key=process.env.VTU_API_KEY;
   const raw=process.env.FAIZ_CATALOG_CONFIG;

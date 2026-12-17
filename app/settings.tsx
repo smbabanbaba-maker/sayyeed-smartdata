@@ -1,11 +1,37 @@
 'use client';
 import Checkout from './checkout';
-import {useState,type FormEvent} from 'react';
+import {useState,useEffect,type FormEvent} from 'react';
 import type {User} from '@supabase/supabase-js';
 import {supabase} from './account';
 type Props={user:User;dark:boolean;hidden:boolean;setDark:(v:boolean)=>void;setHidden:(v:boolean)=>void;go:(v:string)=>void;signOut:()=>Promise<void>};
 export default function SettingsPanel({user,dark,hidden,setDark,setHidden,go,signOut}:Props){
  const [pinOpen,togglePin]=useState(false);
+ const [bilal,setBilal]=useState<{configured:boolean;services:string[]}|null>(null);
+ const [bilalResults,setBilalResults]=useState<Record<string,string>>({});
+ const [bilalBusy,setBilalBusy]=useState(false);
+ useEffect(()=>{let active=true;void (async()=>{try{
+  const {data}=await supabase().auth.getSession();
+  if(!data.session)return;
+  const r=await fetch('/api/bilal-sandbox',{cache:'no-store',headers:{Authorization:'Bearer '+data.session.access_token}});
+  if(r.ok&&active){const x=await r.json();if(Array.isArray(x.services))setBilal(x)}
+ }catch{}})();return()=>{active=false}},[user.id]);
+ async function testBilal(){
+  if(!bilal?.configured||bilalBusy)return;
+  setBilalBusy(true);setBilalResults({});
+  try{
+   const {data}=await supabase().auth.getSession();
+   if(!data.session)return;
+   for(const service of bilal.services){
+    setBilalResults(v=>({...v,[service]:'Testing…'}));
+    try{
+     const r=await fetch('/api/bilal-sandbox',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({service,sandbox:true})});
+     const x=await r.json();
+     setBilalResults(v=>({...v,[service]:r.ok&&x.passed?'Sandbox passed'+(service==='airtimecash'?' (OTP only)':''):'Not verified'}));
+    }catch{setBilalResults(v=>({...v,[service]:'Unavailable'}))}
+   }
+  }finally{setBilalBusy(false)}
+ }
+ const bilalNames:Record<string,string>={smile:'Smile',alpha:'Alpha',kirani:'Kirani',esim:'eSIM',giftcards:'Gift Cards',datacard:'Data Card',recharge:'Recharge PIN',exam:'Exam PIN',bulksms:'Bulk SMS',flights:'Flight Booking',airtimecash:'Airtime to Cash'};
  const [tosyStatus,setTosyStatus]=useState('Not checked');
  const [tosyBusy,setTosyBusy]=useState(false);
  async function checkTosy(){
@@ -32,7 +58,7 @@ export default function SettingsPanel({user,dark,hidden,setDark,setHidden,go,sig
  <h3>Account &amp; security</h3><div className="sd-setting-group">{row('Personal information','Name, phone and email','♙','blue',()=>go('Personal information'))}{row('Change password','Update your login password','⌑','red',()=>{setPasswordOpen(v=>!v);setMessage('')})}{passwordOpen&&<form className="sd-setting-form" onSubmit={changePassword}><label>Current password<input name="current" type="password" autoComplete="current-password" required/></label><label>New password<input name="next" type="password" minLength={8} autoComplete="new-password" required/></label><label>Confirm new password<input name="confirm" type="password" minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Saving…':'Update password'}</button></form>}{row('Email verification',user.email_confirmed_at?'Confirmed':'Pending','✓','green',()=>go('Security'))}{row('Transaction PIN','Set or change your 6-digit PIN','•••','red',()=>togglePin(!pinOpen))}{pinOpen&&<Checkout/>}{row('Biometric authentication','Manage fingerprint and device passkeys','◎','purple',()=>{void managePasskeys()})}{passkeyOpen&&<div className="sd-setting-form"><p>Register your device passkey. Your fingerprint stays on your device.</p><button type="button" className="primary" disabled={busy} onClick={addPasskey}>Add fingerprint / passkey</button>{passkeys.map(p=><div key={p.id}><span>{p.friendly_name||'Registered passkey'}</span><button type="button" className="outline" disabled={busy} onClick={()=>void removePasskey(p.id)}>Remove</button></div>)}</div>}{row('Two-factor authentication','Not configured','◇','green')}{row('Manage devices','Session management not connected','▣','blue')}</div>
  <h3>App preferences</h3><div className="sd-setting-group">{row('Appearance',dark?'Dark preference selected':'Light preference selected','◐','purple',()=>setDark(!dark))}{row('Balance privacy',hidden?'Balance hidden':'Balance visible','◉','red',()=>setHidden(!hidden))}{row('Language','English · Hausa translation not available','文','blue')}{row('Notification preferences','Delivery integration required','♧','gold')}{row('Sound & vibration','Not connected','♪','green')}</div>
  <h3>Financial preferences</h3><div className="sd-setting-group">{row('Monthly budget','Manage in Financial Insights','₦','green',()=>go('Transactions'))}{row('Analytics preferences','Open Financial Insights','▥','purple',()=>go('Transactions'))}{row('Digital receipts','Download recorded wallet receipts','▤','blue',()=>go('Transactions'))}{row('Transaction alerts','Provider integration required','!','red')}</div>
- <h3>Provider diagnostics</h3><div className="sd-setting-group">{row('Tosy connection',tosyStatus,'✓','green',tosyBusy?undefined:()=>void checkTosy())}</div>
+ <h3>Provider diagnostics</h3><div className="sd-setting-group">{row('Tosy connection',tosyStatus,'✓','green',tosyBusy?undefined:()=>void checkTosy())}{bilal&&<div className="sd-setting-form"><strong>Bilal sandbox · 11 services</strong><p>{bilal.configured?'Test simulated purchase responses without charging any wallet.':'Add BILAL_SANDBOX_API_KEY in Vercel to run tests.'}</p><button type="button" className="primary" disabled={!bilal.configured||bilalBusy} onClick={()=>void testBilal()}>{bilalBusy?'Testing…':'Run sandbox checks'}</button>{bilal.services.map(service=><p key={service}>{bilalNames[service]||service}: {bilalResults[service]||'Not tested'}</p>)}<small>Fixture checks only; live checkout remains disabled until real pricing, delivery and settlement are verified.</small></div>}</div>
  <h3>Support &amp; information</h3><div className="sd-setting-group">{row('Help center','View support page','?','blue',()=>go('Support'))}{row('Contact support','Messaging not connected','✉','green')}{row('Terms & conditions','Official document required','▤','red')}{row('Privacy policy','Official document required','◇','purple')}{row('About EL SAYYEED SUB','Digital services and wallet activity','i','blue',()=>setMessage('EL SAYYEED SUB · Digital services and wallet activity · Nigeria'))}{row('Refresh app','Reload current version','↻','green',()=>location.reload())}</div>
  <h3>Account management</h3><div className="sd-setting-group">{row('Log out','Sign out of this account','↪','red',()=>{void signOut().catch(()=>setMessage('Unable to sign out. Try again.'))})}{row('Delete account','Secure deletion process not connected','×','red')}</div><p role="status" className="sd-setting-message">{message}</p><footer>EL SAYYEED SUB · Nigeria · <a href="https://elsayyeedsub.com.ng">elsayyeedsub.com.ng</a></footer></section>;
 }

@@ -6,6 +6,6 @@ const discoRows = [[1,"Ikeja Electric"],[2,"Eko Electric"],[3,"Abuja Electric"],
 export const tosyNetworks={MTN:1,GLO:2,T2:3,AIRTEL:4,SMILE:5} as const;
 export const tosyCableNetworks={GOTV:1,DSTV:2,STARTIMES:3} as const;
 const uiNet=(s:string)=>s==='9MOBILE'?'T2':s;
-export const tosyDataPlans = dataRows.filter(r=>r[2]!=='TOSY SME').map(([id,network,category,cost,size,validity])=>({id,network:uiNet(network),category,size,validity,cost,price:cost+80}));
+export const tosyDataPlans = dataRows.filter(r=>r[2]!=='TOSY SME').map(([id,network,category,cost,size,validity])=>({id,network:uiNet(network),category,size,validity,cost,price:cost+80})).sort((a,b)=>a.price-b.price||a.id-b.id);
 export const tosyCablePlans = cableRows.map(([id,name,cost])=>({id,name,cost}));
 export const tosyDiscos = discoRows.map(([id,name])=>({id,name}));

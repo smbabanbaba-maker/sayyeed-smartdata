@@ -1,4 +1,5 @@
 import {admin} from '../../../lib/nomba';
+import {GET as readCatalog} from '../service-catalog/route';
 import {randomUUID} from 'node:crypto';
 export const dynamic='force-dynamic';
 export const maxDuration=30;
@@ -29,7 +30,24 @@ function sandboxKey(){
 }
 export async function GET(req:Request){
  try{if(!await operator(req))return response({error:'Unauthorized'},403);
- return response({configured:!!sandboxKey(),services:Object.keys(fixtures),livePurchases:false});
+ const liveKey=process.env.BILAL_API_KEY?.trim();
+ const liveConfigured=!!liveKey&&!liveKey.startsWith('sk_test_');
+ const status={configured:!!sandboxKey(),liveConfigured,services:Object.keys(fixtures),livePurchases:false};
+ if(new URL(req.url).searchParams.get('check')!=='live')return response(status);
+ // Only read pre-existing catalogue endpoints; no money movement or provider POST.
+ const readable=['smile','alpha','kirani','esim','giftcards'];
+ const catalogs=await Promise.all(Object.keys(fixtures).map(async service=>{
+  if(!readable.includes(service))return {service,state:service==='flights'?'search_required':'catalog_not_verified',count:0};
+  if(!liveConfigured)return {service,state:'live_key_required',count:0};
+  try{
+   const url=new URL('/api/service-catalog',req.url);url.searchParams.set('service',service);
+   const r=await readCatalog(new Request(url,{method:'GET'}));
+   const body=await r.json();
+   const count=Array.isArray(body.items)?body.items.length:0;
+   return {service,state:r.ok&&body.available===true&&body.sandbox!==true&&count>0?'catalog_ready':'unavailable',count};
+  }catch{return {service,state:'unavailable',count:0}}
+ }));
+ return response({...status,catalogs});
  }catch{return response({error:'Unavailable'},503)}
 }
 export async function POST(req:Request){

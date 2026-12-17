@@ -57,3 +57,23 @@ export async function checkTosyConnection() {
   return {configured:true,authenticated:object(body)&&!('error' in body),http:r.status};
  }catch{return {configured:true,authenticated:false}}
 }
+
+// One controlled production pilot: no generic customer checkout and no fallback/retry.
+export const TOSY_PILOT_PLAN_ID=208;
+export const TOSY_PILOT_RETAIL=218;
+export function tosyPilotAllowed(userId:string) {
+ return process.env.VERCEL_ENV==='production'&&!!process.env.TOSY_API_KEY&&!!process.env.NOMBA_TEST_OPERATOR_USER_ID&&userId===process.env.NOMBA_TEST_OPERATOR_USER_ID;
+}
+export async function submitTosyPilot(phone:string,ported:boolean) {
+ const req=tosyDataRequest('MTN',phone,TOSY_PILOT_PLAN_ID,ported);
+ const key=process.env.TOSY_API_KEY;
+ if(!key)throw Error('Tosy unavailable');
+ const res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)});
+ const raw:unknown=await res.json().catch(()=>null);
+ const row=object(raw)&&object(raw.data)?raw.data:raw;
+ // Receipt data is restricted to non-secret correlation fields. Do not guess delivery/refund.
+ const providerId=object(row)&&Number.isSafeInteger(Number(row.id))&&Number(row.id)>0?Number(row.id):undefined;
+ const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status):'unknown';
+ const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
+ return {http:res.status,providerId,reportedState};
+}

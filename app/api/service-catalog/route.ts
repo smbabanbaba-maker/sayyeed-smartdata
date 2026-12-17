@@ -56,6 +56,19 @@ export async function GET(req:Request){
     if(!/^[A-Z]{3}$/.test(origin)||!/^[A-Z]{3}$/.test(destination)||origin===destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<new Date().toISOString().slice(0,10)||!Number.isSafeInteger(adults)||adults<1||adults>9)return failure(400,'Enter valid airport codes, date and passengers');
     for(const [k,v] of Object.entries({origin,destination,departure_date:date,adults:String(adults),cabin:'economy'}))url.searchParams.set(k,v);
    }
+   if(service==='sak'){
+    // The documented provider filter can be required by an upstream implementation.
+    const parts=await Promise.allSettled(['smile','alpha','kirani'].map(async type=>{
+     const u=new URL(url);u.searchParams.set('type',type);
+     const res=await fetch(u,{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(12000),next:{revalidate:60}});
+     if(!res.ok)return [];
+     return bilalItems(service,await res.json());
+    }));
+    const items=parts.flatMap(p=>p.status==='fulfilled'?p.value:[]);
+    if(!items.length)return failure(503,'Bilal SAK catalog temporarily unavailable');
+    const unique=[...new Map(items.map(p=>[p.name+'|'+p.price,p])).values()];
+    return success(unique,'bilal',key.startsWith('sk_test_'));
+   }
    const res=await fetch(url,{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(12000),...(service==='flights'?{cache:'no-store' as const}:{next:{revalidate:60}})});
    if(!res.ok)return failure(503,'Bilal catalog temporarily unavailable');
    const body:unknown=await res.json();

@@ -2,6 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 import {createHmac} from 'node:crypto';
 import {admin} from '../../../lib/nomba';
 import {providerFor,serviceIds} from '../../../lib/service-providers';
+import {tosyPilotAllowed,submitTosyPilot,TOSY_PILOT_PLAN_ID,TOSY_PILOT_RETAIL} from '../../../lib/tosy';
 const reply=(status:string,code=200)=>Response.json({status},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
  const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
@@ -15,11 +16,11 @@ export async function POST(req:Request){
  // the previous Bilal data or Faiz airtime handlers, even if old flags are set.
  const serviceId=typeof x.service==='string'&&Object.hasOwn(serviceIds,x.service)?serviceIds[x.service]:undefined;
  const provider=serviceId?providerFor(serviceId):undefined;
- const active=false;
+ const active=serviceId==='data'&&tosyPilotAllowed(user.id);
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('uid').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
- return Response.json({configured:!!pin.data,active,provider});
+ return Response.json({configured:!!pin.data,active,provider,pilot:active});
  }
  if(typeof x.pin!=='string'||!/^\d{6}$/.test(x.pin))return reply('invalid',400);
  const digest=createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('sayyeed-pin-v1:'+user.id+':'+x.pin).digest('hex');
@@ -32,7 +33,21 @@ export async function POST(req:Request){
  const saved=await db.from('sayyeed_pins').upsert({uid:user.id,digest,attempts:0,locked_until:null});
  return saved.error?reply('unavailable',503):reply('saved');
  }
- // No transaction may reserve or debit user funds before the chosen provider is verified.
- return reply('disabled',403);
+ if(!active||x.action!=='purchase')return reply('disabled',403);
+ if(x.pilot!==true||x.acceptPilot!==true||x.network!=='MTN'||x.plan!==TOSY_PILOT_PLAN_ID||x.amount!==TOSY_PILOT_RETAIL||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ported!=='boolean')return reply('invalid',400);
+ // Stable per-operator order ID ensures exactly one provider submission even across sessions.
+ // The existing reserve RPC protects balances and concurrent purchases.
+ const h=createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('tosy-operator-pilot-v1:'+user.id).digest('hex');
+ const ref=h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-8'+h.slice(17,20)+'-'+h.slice(20,32);
+ const hold=await db.rpc('sayyeed_reserve',{u:user.id,r:ref,d:digest,s:'Data',p:x.phone,n:'MTN',b:TOSY_PILOT_PLAN_ID,k:TOSY_PILOT_RETAIL*100});
+ if(hold.error)return reply('unavailable',503);
+ if(hold.data!=='reserved')return reply(hold.data==='conflict'?'duplicate':hold.data);
+ // Pilot only: no automatic settlement until the actual provider response contract is verified.
+ // Never repeat a provider submission after a timeout or unclear response.
+ try{
+  const result=await submitTosyPilot(x.phone,x.ported);
+  console.info('tosy_pilot_receipt',{ref,http:result.http,providerId:result.providerId,reportedState:result.reportedState});
+ }catch{console.info('tosy_pilot_receipt',{ref,reportedState:'unknown'})}
+ return reply('pending');
  }catch{return reply('unavailable',503)}
 }

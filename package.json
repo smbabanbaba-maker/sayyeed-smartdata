@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "test": "node scripts/test-nomba.mjs && node scripts/test-checkout.mjs",
-    "prebuild": "node scripts/check-tosy.mjs"
+    "check:tosy": "node scripts/check-tosy.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

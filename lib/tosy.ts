@@ -35,6 +35,17 @@ export function tosyQueryPath(service:'data'|'cable'|'electricity',id:number) {
  if(!Number.isSafeInteger(id)||id<=0)throw Error('Invalid order ID');
  return ({data:'/api/data/',cable:'/api/cablesub/',electricity:'/api/billpayment/'} as const)[service]+id;
 }
+export function tosySmartcardValidation(cable:string,smartcard:string) {
+ if(!Object.hasOwn(tosyCableNetworks,cable)||!digits(smartcard))throw Error('Invalid smartcard');
+ const q=new URLSearchParams({smart_card_number:smartcard,cablename:cable});
+ return {path:'/ajax/validate_iuc?'+q.toString(),method:'GET' as const};
+}
+export function tosyMeterValidation(disco:number,meter:string,type:'Prepaid'|'Postpaid') {
+ const company=tosyDiscos.find(d=>d.id===disco);
+ if(!company||!digits(meter)||!['Prepaid','Postpaid'].includes(type))throw Error('Invalid meter');
+ const q=new URLSearchParams({meternumber:meter,disconame:company.name,mtype:type});
+ return {path:'/ajax/validate_meter_number?'+q.toString(),method:'GET' as const};
+}
 // Airtime requery in the vendor docs points to the DATA route; don't guess.
 export async function checkTosyConnection() {
  const key=process.env.TOSY_API_KEY;

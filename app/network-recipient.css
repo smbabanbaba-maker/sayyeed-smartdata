@@ -41,3 +41,7 @@
 .shell.dark .nr-recipient,.shell.dark .nr-picker{color:#000}
 .shell.dark .nr-row,.shell.dark .nr-network-trigger.nr-full,.shell.dark .nr-options{background:#fff;color:#000}
 @media(max-width:350px){.shell .nr-row{gap:5px;padding:5px}.shell .nr-logo{width:27px;height:27px}.shell .nr-network-trigger.nr-compact{padding-right:4px}.shell .nr-row input{font-size:14px!important}.shell .nr-contact{width:29px}}
+
+/* User-supplied circular carrier marks retain their original artwork. */
+.shell .nr-logo.nr-logo-round{border-radius:50%;border:0;background:transparent!important}
+.shell .nr-logo.nr-logo-round img{background:transparent!important;object-fit:contain}

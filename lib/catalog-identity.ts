@@ -53,7 +53,8 @@ const logos:[RegExp,string][]=[
  [/^air france(?:\s|$)/i,'https://cdn.simpleicons.org/airfrance/002157'],
  [/^british airways(?:\s|$)/i,'https://cdn.simpleicons.org/britishairways/075AAA'],
  [/^klm(?:\s|$)/i,'https://cdn.simpleicons.org/klm/00A1DE'],
- [/^mtn(?:\s|$)/i,'https://cdn.simpleicons.org/mtn/FFCB05'],
- [/^airtel(?:\s|$)/i,'https://cdn.simpleicons.org/airtel/E40000'],
+ [/^mtn(?:\s|$)/i,'/logos/networks/mtn.svg'],
+ [/^airtel(?:\s|$)/i,'/logos/networks/airtel.svg'],
+ [/^glo(?:\s|$)/i,'/logos/networks/glo.svg'],
 ];
 export function knownBrandLogo(name?:string):string|undefined{return name?logos.find(([rule])=>rule.test(name.trim()))?.[1]:undefined}

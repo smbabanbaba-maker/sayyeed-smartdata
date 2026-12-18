@@ -7,7 +7,7 @@ function ResilientImage({src,alt,className,fallback}:{src:string;alt:string;clas
  return failed?<>{fallback}</>:<img src={src} alt={alt} className={className} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>;
 }
 export function CatalogLogo({brand,logo,fallback}:{brand?:string;logo?:string;fallback?:ReactNode}){
- const known=knownBrandLogo(brand),src=safeLogo(logo)||known;
+ const known=knownBrandLogo(brand),src=known?.startsWith('/logos/networks/')?known:safeLogo(logo)||known;
  if(!src)return <>{fallback}</>;
  return <ResilientImage key={src} src={src} alt={(brand||'Provider')+' logo'} className="catalog-logo" fallback={known&&known!==src?<ResilientImage key={known} src={known} alt={(brand||'Provider')+' logo'} className="catalog-logo" fallback={fallback}/>:fallback}/>;
 }

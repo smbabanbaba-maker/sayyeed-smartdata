@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {detectCarrier,normalizePhone,validNigerianPhone} from '../lib/phone-network';
 import './network-recipient.css';
-export const dataNetworks=[{name:'MTN',domain:'mtn.ng',logo:'https://res.cloudinary.com/dzvqoypcs/image/upload/v1732830456/Backend%20Images/New-mtn-logo_2_bvhptv.png',color:'#ffcb05'},{name:'Airtel',domain:'airtel.com.ng',logo:'https://res.cloudinary.com/dzvqoypcs/image/upload/v1732830504/Backend%20Images/airtel-logo-vector-free-11574192407sbukglczfn_2_losc4g.png',color:'#ed1c24'},{name:'Glo',domain:'gloworld.com',logo:'https://res.cloudinary.com/dzvqoypcs/image/upload/v1732830463/Backend%20Images/40dd9197247519_1_mcvlhr.png',color:'#009b3e'},{name:'9mobile',domain:'t2mobile.com.ng',logo:'https://www.google.com/s2/favicons?domain=t2mobile.com.ng&sz=128',color:'#ff5c05'},{name:'Vitel',domain:'vitelwireless.com',logo:'https://www.vitelwireless.com/favicon.ico',color:'#ffffff'}];
+export const dataNetworks=[{name:'MTN',domain:'mtn.ng',logo:'/logos/networks/mtn.svg',color:'#ffcb05'},{name:'Airtel',domain:'airtel.com.ng',logo:'/logos/networks/airtel.svg',color:'#ed1c24'},{name:'Glo',domain:'gloworld.com',logo:'/logos/networks/glo.svg',color:'#009b3e'},{name:'9mobile',domain:'t2mobile.com.ng',logo:'https://www.google.com/s2/favicons?domain=t2mobile.com.ng&sz=128',color:'#ff5c05'},{name:'Vitel',domain:'vitelwireless.com',logo:'https://www.vitelwireless.com/favicon.ico',color:'#ffffff'}];
 
 type PickerProps={network:string;onChange:(network:string)=>void;allowed?:string[]};
 type ContactApi={select:(fields:string[],options:{multiple:boolean})=>Promise<{tel?:string[]}[]>};
@@ -15,7 +15,7 @@ function Logo({name}:{name:string}){
  const n=dataNetworks.find(n=>n.name===name);
  const [failed,setFailed]=useState(false);
  useEffect(()=>setFailed(false),[name]);
- return <span className="nr-logo" style={n?{background:n.color}:undefined}>{n&&!failed?<img src={n.logo} alt={nameOf(name)} onError={()=>setFailed(true)}/>:<span>{n?nameOf(name).slice(0,2):<Glyph type="phone"/>}</span>}</span>
+ return <span className={'nr-logo'+(n?.logo.startsWith('/logos/networks/')?' nr-logo-round':'')} style={n?{background:n.color}:undefined}>{n&&!failed?<img src={n.logo} alt={nameOf(name)} onError={()=>setFailed(true)}/>:<span>{n?nameOf(name).slice(0,2):<Glyph type="phone"/>}</span>}</span>
 }
 function Options({network,onChange,allowed,close}:{close:()=>void}&PickerProps){
  return <div className="nr-options" role="group" aria-label="Available mobile networks">{dataNetworks.map(n=><button type="button" key={n.name} className={'nr-option'+(network===n.name?' nr-chosen':'')} aria-pressed={network===n.name} disabled={!!allowed&&!allowed.includes(n.name)} onClick={()=>{onChange(n.name);close()}}><Logo name={n.name}/><span className="nr-option-name">{nameOf(n.name)}{allowed&&!allowed.includes(n.name)&&<small>Unavailable</small>}</span><span className="nr-radio">{network===n.name&&<Glyph type="check"/>}</span></button>)}</div>

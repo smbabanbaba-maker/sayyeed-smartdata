@@ -10,10 +10,10 @@ const fixtures={
  kirani:{path:'/api/sak',body:{plan_id:123,account:'00000000000'}},
  esim:{path:'/api/esim/buy',body:{plan_id:123}},
  giftcards:{path:'/api/giftcard/buy',body:{plan_id:123,amount:25}},
- datacard:{path:'/api/data_card',body:{network:1,plan_type:'123',card_name:'Sandbox data card',quantity:1}},
- recharge:{path:'/api/recharge_card',body:{network:1,plan_type:'123',card_name:'Sandbox recharge card',quantity:1}},
- exam:{path:'/api/exam',body:{exam:1,quantity:1}},
- bulksms:{path:'/api/bulksms',body:{sender:'Sandbox',number:'2340000000000',message:'Sandbox test only'}},
+ datacard:{path:'/api/data_card',body:{plan_id:123,quantity:1}},
+ recharge:{path:'/api/recharge_card',body:{plan_id:123,quantity:1}},
+ exam:{path:'/api/exam',body:{exam_id:1,quantity:1}},
+ bulksms:{path:'/api/bulksms',body:{sender_id:'Sandbox',phone:'00000000000',message:'Sandbox test only'}},
  flights:{path:'/api/flight/book',body:{flight_id:'OF_SANDBOX',passengers:[{passenger_type:'adult',title:'mr',first_name:'Sandbox',last_name:'Test',dob:'1990-05-10',gender:'male',email:'sandbox@example.invalid',phone_number:'2340000000000'}],email_delivery:'account'}},
  airtimecash:{path:'/api/cash',body:{step:1,network:1,phone:'2340000000000'}}
 } as const;
@@ -35,7 +35,7 @@ export async function GET(req:Request){
  const status={configured:!!sandboxKey(),liveConfigured,services:Object.keys(fixtures),livePurchases:false};
  if(new URL(req.url).searchParams.get('check')!=='live')return response(status);
  // Only read pre-existing catalogue endpoints; no money movement or provider POST.
- const readable=['smile','alpha','kirani','esim','giftcards'];
+ const readable=['smile','alpha','kirani','esim','giftcards','exam','airtimecash'];
  const catalogs=await Promise.all(Object.keys(fixtures).map(async service=>{
   if(!readable.includes(service))return {service,state:service==='flights'?'search_required':'catalog_not_verified',count:0};
   if(!liveConfigured)return {service,state:'live_key_required',count:0};

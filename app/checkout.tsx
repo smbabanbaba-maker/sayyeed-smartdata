@@ -1,5 +1,7 @@
 'use client';
-import {useState,useEffect,type FormEvent} from 'react';
+import {useState,useEffect,useRef,type FormEvent} from 'react';
+import {createPortal} from 'react-dom';
+import './checkout-sheet.css';
 import {supabase} from './account';
 async function call(payload:object){
  const {data}=await supabase().auth.getSession();
@@ -11,7 +13,7 @@ const messages:Record<string,string>={
  saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Create your transaction PIN in Settings.',invalid:'Check the phone number, network, amount and six-digit PIN.',pending:'Pending confirmation. Check your history before trying again.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'Purchases are currently unavailable.',unavailable:'Unable to confirm. Check your history before retrying.'
 };
 export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean;accountType?:string;liveSak?:boolean};
-export default function Checkout({order,close}:{order?:Order;close?:()=>void}){
+function LegacyCheckout({order,close}:{order?:Order;close?:()=>void}){
  const [state,setState]=useState('loading'),[busy,setBusy]=useState(false);
  useEffect(()=>{let live=true;call({action:'status',service:order?.service}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
  async function submit(e:FormEvent<HTMLFormElement>){
@@ -32,4 +34,51 @@ export default function Checkout({order,close}:{order?:Order;close?:()=>void}){
  {!order&&<input required type="password" inputMode="numeric" name="confirm" pattern="[0-9]{6}" maxLength={6} placeholder="Confirm PIN" autoComplete="off"/>}
  <button disabled={busy} className="primary">{busy?'Please wait…':order?(order.pilot?'Test purchase ₦':'Pay ₦')+order.amount.toLocaleString('en-NG'):'Save PIN'}</button></form>}
  {order&&<button className="outline" disabled={busy} onClick={close}>{state==='success'||state==='pending'||state==='refunded'?'Done':'Back'}</button>}</section>
+}
+
+const readyStates=['ready','incorrect','invalid'];
+const finalStates=['success','pending','refunded','duplicate','unavailable'];
+function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:boolean)=>void;balance?:string}){
+ const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false);
+ const busyRef=useRef(false),dialog=useRef<HTMLDivElement>(null),pinInput=useRef<HTMLInputElement>(null);
+ const amount='₦'+order.amount.toLocaleString('en-NG');
+ const requiresConsent=!!(order.pilot||order.liveSak);
+ const completed=step==='pin'&&finalStates.includes(state);
+ useEffect(()=>{let live=true;call({action:'status',service:order.service}).then(v=>{if(live)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
+ useEffect(()=>{
+  const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
+  dialog.current?.focus();
+  return()=>{document.body.style.overflow=overflow;previous?.focus()};
+ },[]);
+ useEffect(()=>{if(step==='pin')pinInput.current?.focus({preventScroll:true})},[step]);
+ function dismiss(){if(!busyRef.current)close?.(completed)}
+ function digit(value:string){if(!busyRef.current)setPin(p=>value==='back'?p.slice(0,-1):(p+value).slice(0,6))}
+ async function pay(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();if(busyRef.current||pin.length!==6||!readyStates.includes(state)||(requiresConsent&&!accepted))return;
+  busyRef.current=true;setBusy(true);
+  try{const result=await call({...order,action:'purchase',pin,acceptPilot:accepted});setState(result.status||'unavailable')}
+  catch{setState('pending')}finally{setPin('');setBusy(false);busyRef.current=false}
+ }
+ const content=<div className="pay-sheet-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)dismiss()}}>
+ <div className="pay-sheet" role="dialog" aria-modal="true" aria-labelledby="pay-sheet-title" tabIndex={-1} ref={dialog} onKeyDown={e=>{
+  if(e.key==='Escape'){e.preventDefault();dismiss()}
+  if(e.key==='Tab'){const nodes=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),[href],[tabindex="0"]')||[]);const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}
+ }}>
+ <div className="pay-sheet-grip"/><header className="pay-sheet-header"><button type="button" className="pay-sheet-close" aria-label={step==='pin'&&!completed?'Back':'Close'} disabled={busy} onClick={()=>{if(step==='pin'&&!completed){setStep('review');setPin('')}else dismiss()}}>{step==='pin'&&!completed?'‹':'×'}</button><h2 id="pay-sheet-title">{completed?'Payment status':step==='pin'?'Authorize payment':'Confirm payment'}</h2><span className="pay-sheet-secure">Secure</span></header>
+ {completed?<div className="pay-sheet-result"><div className={'pay-sheet-result-icon '+(state==='success'?'ok':state==='refunded'?'fail':'wait')}>{state==='success'?'✓':state==='refunded'?'×':'…'}</div><h3>{state==='success'?'Payment successful':state==='refunded'?'Payment refunded':state==='pending'?'Payment pending':'Check transaction status'}</h3><strong>{amount}</strong><p role="status">{messages[state]}</p><button type="button" className="primary" onClick={dismiss}>Done</button></div>:
+ step==='review'?<>
+ <div className="pay-sheet-total"><small>Total payable</small><strong>{amount}</strong></div>
+ <dl className="pay-sheet-details"><div><dt>Service</dt><dd>{order.service}</dd></div><div><dt>Network / provider</dt><dd>{order.network}</dd></div>{order.bundle&&<div><dt>Plan</dt><dd>{order.bundle}</dd></div>}<div><dt>{order.accountType==='AccountNumber'?'Account number':'Recipient'}</dt><dd>{order.phone}</dd></div></dl>
+ <div className="pay-sheet-wallet"><span className="pay-sheet-wallet-icon">₦</span><div><strong>EL SAYYEED Wallet</strong><small>{balance?'Available balance: '+balance:'Pay from your wallet'}</small></div><span aria-hidden="true" className="pay-sheet-tick">✓</span></div>
+ {requiresConsent&&<label className="pay-sheet-consent"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>{order.pilot?'Operator test only: reserve ₦218 for a single Tosy purchase. Do not retry before reconciliation.':'I agree to this live purchase. If confirmation is delayed, check history before retrying.'}</span></label>}
+ {state!=='ready'&&<p className="pay-sheet-status" role="status">{state==='loading'?'Checking account…':messages[state]||'Unable to confirm payment.'}</p>}
+ <button type="button" className="primary pay-sheet-pay" disabled={!readyStates.includes(state)||(requiresConsent&&!accepted)} onClick={()=>setStep('pin')}>Pay {amount}</button>
+ </>:<form className="pay-sheet-pin" onSubmit={pay}><div className="pay-sheet-total compact"><small>Authorizing payment of</small><strong>{amount}</strong></div><label htmlFor="pay-pin">Enter your 6-digit transaction PIN</label><div className="pay-sheet-pin-wrap"><input ref={pinInput} id="pay-pin" type="password" inputMode="none" autoComplete="off" value={pin} maxLength={6} pattern="[0-9]{6}" required onChange={e=>setPin(e.target.value.replace(/\D/g,'').slice(0,6))} disabled={busy}/><div className="pay-sheet-dots" aria-hidden="true">{Array.from({length:6},(_,i)=><span key={i} className={i===pin.length?'active':''}>{i<pin.length?'●':''}</span>)}</div></div>
+ {state!=='ready'&&<p className="pay-sheet-status" role="status">{messages[state]||'Unable to confirm payment.'}</p>}
+ <div className="pay-sheet-keypad">{['1','2','3','4','5','6','7','8','9','','0','back'].map((v,i)=>v?<button type="button" key={i} disabled={busy} aria-label={v==='back'?'Delete last digit':v} onClick={()=>digit(v)}>{v==='back'?'⌫':v}</button>:<span key={i}/>)}</div><button type="submit" className="primary pay-sheet-pay" disabled={busy||pin.length!==6||!readyStates.includes(state)}>{busy?'Processing…':'Confirm payment'}</button><p className="pay-sheet-foot">Your transaction PIN protects every payment.</p></form>}
+ </div></div>;
+ return typeof document!=='undefined'?createPortal(content,document.body):null;
+}
+export default function Checkout({order,close,balance}:{order?:Order;close?:(completed?:boolean)=>void;balance?:string}){
+ return order?<PurchaseSheet key={order.ref} order={order} close={close} balance={balance}/>:<LegacyCheckout/>;
 }

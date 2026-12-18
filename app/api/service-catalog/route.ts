@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {admin} from '../../../lib/nomba';
 import {providerFor} from '../../../lib/service-providers';
+import {countryCode,safeLogo,type CatalogBranding} from '../../../lib/catalog-identity';
 import {isSak,sakItems} from '../../../lib/bilal-sak';
 export const dynamic='force-dynamic';
 const bilalPaths:Record<string,string>={giftcards:'/api/giftcard/plans',esim:'/api/esim/plans',smile:'/api/sak/plans',alpha:'/api/sak/plans',kirani:'/api/sak/plans',flights:'/api/flight/search',exam:'/api/v1/plans/exams',airtimecash:'/api/v1/plans/networks'};
@@ -10,22 +11,28 @@ const str=(v:unknown)=>typeof v==='string'&&v.trim()&&v.length<=200?v.trim():'';
 const num=(v:unknown)=>typeof v==='number'||(typeof v==='string'&&v.trim())?Number(v):NaN;
 const validCost=(n:number)=>Number.isFinite(n)&&n>0&&n<=10000000;
 const retail=(n:number)=>Math.ceil((n+(n<100?20:n<1000?50:n<5000?100:n*.05))/5)*5;
-type Item={name:string;price:number;currency:'NGN'|'PCT';planId?:number};
-const item=(name:string,cost:number):Item[]=>name&&validCost(cost)?[{name:name.slice(0,200),price:retail(cost),currency:'NGN'}]:[];
+type Item=CatalogBranding&{name:string;price:number;currency:'NGN'|'PCT';planId?:number};
+const item=(name:string,cost:number,identity:CatalogBranding={}):Item[]=>name&&validCost(cost)?[{...identity,name:name.slice(0,200),price:retail(cost),currency:'NGN'}]:[];
+const logo=(...rows:Record<string,unknown>[])=>rows.flatMap(r=>['logo_url','logo','brand_logo','airline_logo','image_url','image','icon_url','brand_image','logoUrl','imageUrl'].map(k=>safeLogo(r[k]))).find(Boolean);
+function identity(row:Record<string,unknown>,group:Record<string,unknown>={},brand?:string,face?:string):CatalogBranding{
+ const country=str(row.country)||str(row.country_name)||str(group.country)||str(group.country_name);
+ const code=countryCode(row.country_code)||countryCode(row.countryCode)||countryCode(group.country_code)||countryCode(group.countryCode)||countryCode(country);
+ return {brand:brand||str(row.brand)||str(group.brand)||undefined,face,country:country||undefined,countryCode:code,logo:logo(row,group)};
+}
 const failure=(status:number,message:string)=>NextResponse.json({available:false,message,items:[],purchasable:false},{status,headers:{'Cache-Control':'no-store'}});
 const success=(items:Item[],source:string,sandbox=false)=>NextResponse.json({available:true,items:items.slice(0,300),source,sandbox,purchasable:false},{headers:{'Cache-Control':'no-store'}});
 const enabled=(r:Record<string,unknown>)=>r.active!==false&&r.disabled!==true&&r.is_active!==false;
 function bilalItems(service:string,body:unknown):Item[]{
  if(!obj(body)||body.status!=='success')return [];
  const rows=arr(body.data);
- if(service==='exam')return rows.flatMap(p=>obj(p)&&enabled(p)?item(str(p.exam_name),num(p.amount)):[]);
+ if(service==='exam')return rows.flatMap(p=>obj(p)&&enabled(p)?item(str(p.exam_name),num(p.amount),identity(p,{},str(p.exam_name))):[]);
  if(service==='airtimecash')return rows.flatMap<Item>(p=>{
   if(!obj(p)||!enabled(p))return [];
   const rate=num(p.buyback_pct),name=str(p.network);
-  return name&&Number.isFinite(rate)&&rate>0&&rate<=100?[{name,price:rate,currency:'PCT'}]:[];
+  return name&&Number.isFinite(rate)&&rate>0&&rate<=100?[{...identity(p,{},name),name,price:rate,currency:'PCT'}]:[];
  });
- if(service==='esim')return rows.flatMap(group=>obj(group)?arr(group.plans).flatMap(p=>obj(p)&&enabled(p)?item(str(p.name),num(p.price_ngn)):[]):[]);
- if(isSak(service))return sakItems(body);
+ if(service==='esim')return rows.flatMap(group=>obj(group)?arr(group.plans).flatMap(p=>obj(p)&&enabled(p)?item(str(p.name),num(p.price_ngn),identity(p,{...group,country:group.country||group.country_name||group.region||(countryCode(group.name)?group.name:undefined)},str(p.operator)||str(group.operator))):[]):[]);
+ if(isSak(service))return sakItems(body).map(p=>({...p,...(service==='smile'?{brand:'Smile'}:{})}));
  if(service==='giftcards')return rows.flatMap(group=>{
   if(!obj(group)||!str(group.name))return [];
   return arr(group.variants).flatMap(v=>{
@@ -36,10 +43,10 @@ function bilalItems(service:string,body:unknown):Item[]{
    const range=v.is_range===true;
    const face=range?'From '+min+' '+currency:max+' '+currency;
    const price=range?min*rate:validCost(fixed)?fixed:max*rate;
-   return item([str(group.name),country,face].filter(Boolean).join(' · '),price);
+   return item([str(group.name),country,face].filter(Boolean).join(' · '),price,identity(v,group,str(group.name),face));
   });
  });
- if(service==='flights')return rows.flatMap(p=>obj(p)&&p.currency==='NGN'&&str(p.airline)&&str(p.flight_id)?item([str(p.airline),str(p.departure),str(p.arrival),str(p.cabin)].filter(Boolean).join(' · '),num(p.price)):[]);
+ if(service==='flights')return rows.flatMap(p=>obj(p)&&p.currency==='NGN'&&str(p.airline)&&str(p.flight_id)?item([str(p.airline),str(p.departure),str(p.arrival),str(p.cabin)].filter(Boolean).join(' · '),num(p.price),identity(p,{},str(p.airline))):[]);
  return [];
 }
 export async function GET(req:Request){
@@ -84,7 +91,7 @@ export async function GET(req:Request){
   if(!res.ok)return failure(503,'Faiz catalog temporarily unavailable');
   let list:unknown=await res.json();
   if(c.items!=='$')for(const segment of c.items.split('.'))list=obj(list)?list[segment]:undefined;
-  const items=arr(list).slice(0,1000).flatMap(v=>obj(v)&&enabled(v)?item(str(v[c.name as string]),num(v[c.price as string])):[]);
+  const items=arr(list).slice(0,1000).flatMap(v=>obj(v)&&enabled(v)?item(str(v[c.name as string]),num(v[c.price as string]),identity(v)):[]);
   if(!items.length)return failure(503,'No compatible Faiz offers returned');
   return success(items,'faiz');
  }catch{return failure(503,'Provider catalog temporarily unavailable')}

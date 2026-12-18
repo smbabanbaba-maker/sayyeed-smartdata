@@ -1,0 +1,94 @@
+/* Unified EL SAYYEED service surfaces, based on the redesigned Mobile Data page. */
+.shell.servicepremium.refmode.innerpage:not(.walletview) .content>.datahub.svc-deck{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-items:stretch!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;width:100%!important;max-width:780px!important}
+.shell.servicepremium .svc-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:14px!important;margin:0!important;min-width:0;width:100%!important;background:#fff!important;color:#000!important;border:1px solid #f0e4e8!important;border-radius:19px!important;box-shadow:0 5px 18px #25000c10!important}
+.shell.servicepremium .svc-card>*,.shell.servicepremium .svc-offers>*{min-width:0;max-width:100%;box-sizing:border-box}
+.shell.servicepremium .svc-card .sp-intro,.shell.servicepremium .svc-card .panelintro,.shell.servicepremium .content>.datahub:not(.data-shop) .sp-intro{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;padding:0 0 10px!important;margin:0 0 1px!important;border-bottom:1px solid #f1e7eb!important;text-align:left!important}
+.shell.servicepremium .svc-card .sp-intro-icon,.shell.servicepremium .svc-card .panelicon,.shell.servicepremium .content>.datahub:not(.data-shop) .sp-intro-icon{display:grid!important;place-items:center!important;flex:none!important;width:40px!important;height:40px!important;border:1px solid #f3dce5!important;border-radius:12px!important;background:#fff1f5!important;color:#ac002d!important;margin:0!important}
+.shell.servicepremium .svc-card :is(.sp-intro-icon,.panelicon)>svg{width:21px!important;height:21px!important}
+.shell.servicepremium .svc-card .sp-intro h2,.shell.servicepremium .svc-card .panelintro h2,.shell.servicepremium .content>.datahub:not(.data-shop) .sp-intro h2{margin:0!important;font-size:19px!important;font-weight:800!important;letter-spacing:-.04em!important;color:#000!important;line-height:1.2!important}
+.shell.servicepremium .svc-card .sp-intro p,.shell.servicepremium .svc-card .panelintro p,.shell.servicepremium .content>.datahub:not(.data-shop) .sp-intro p{margin:4px 0 0!important;color:#6a5a63!important;font-size:12px!important;font-weight:400!important;line-height:1.35!important}
+.shell.servicepremium .svc-card>.datafieldlabel,.shell.servicepremium .svc-card>label{color:#000!important;font-size:12px!important;font-weight:750!important;line-height:1.35!important;margin:2px 0 0!important;padding:0!important}
+.shell.servicepremium .svc-card .nr-recipient,.shell.servicepremium .svc-card .nr-picker{margin:0!important}
+.shell.servicepremium .svc-card .dataphone,.shell.servicepremium .svc-card .phoneentryrow{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;min-height:46px!important;border:1px solid #e6dae0!important;border-radius:12px!important;background:#fbf8f9!important;padding:0 11px!important;box-shadow:none!important;margin:0!important}
+.shell.servicepremium .svc-card .dataphone>svg{width:18px!important;height:18px!important;flex:none!important;color:#af0030!important}
+.shell.servicepremium .svc-card .dataphone :is(input,select){min-width:0!important;min-height:44px!important;height:auto!important;width:100%!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#000!important;padding:9px 0!important;font-size:14px!important;margin:0!important}
+.shell.servicepremium .svc-card .dataphone input[type=date]{min-width:0!important;width:100%!important;max-width:100%!important;appearance:none}
+.shell.servicepremium .svc-card .dataphone:focus-within{border-color:#b00030!important;box-shadow:0 0 0 2px #b0003012!important}
+.shell.servicepremium .svc-card>select,.shell.servicepremium .svc-card>input:not([type=radio]):not([type=checkbox]),.shell.servicepremium .svc-card>label>select,.shell.servicepremium .svc-card>label>input:not([type=radio]):not([type=checkbox]){width:100%!important;min-width:0!important;min-height:46px!important;margin:0!important;padding:10px 11px!important;background:#fbf8f9!important;border:1px solid #e6dae0!important;border-radius:12px!important;color:#000!important;font-family:inherit!important;font-weight:500!important;font-size:14px!important;line-height:1.35!important;box-shadow:none!important;outline:0}
+.shell.servicepremium .svc-card>label>select,.shell.servicepremium .svc-card>label>input:not([type=radio]):not([type=checkbox]){display:block;margin-top:5px!important}
+.shell.servicepremium .svc-card textarea{width:100%!important;min-width:0!important;border:1px solid #e6dae0!important;background:#fbf8f9!important;color:#000!important;border-radius:12px!important;font:inherit!important;font-size:14px!important;padding:10px 11px!important;resize:vertical}
+.shell.servicepremium .svc-card :is(select,input,textarea):focus-visible{outline:2px solid #b0003040!important;outline-offset:1px}
+.shell.servicepremium .svc-card :is(.amountgrid,.cablegrid,.insurancecategories,.esimcountries,.metertypes,.sp-disco-grid){width:100%!important;min-width:0!important;gap:7px!important;margin:0!important;align-items:stretch!important}
+.shell.servicepremium .svc-card .amountgrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.shell.servicepremium .svc-card :is(.amountgrid,.cablegrid,.metertypes)>button{min-width:0!important;min-height:51px!important;line-height:1.3!important;background:#f9f6f8!important;color:#000!important;border:1px solid #f1e7ec!important;box-shadow:none!important;border-radius:12px!important;padding:8px 4px!important;margin:0!important;font-weight:730!important}
+.shell.servicepremium .svc-card .amountgrid>button{font-size:17px!important;min-height:59px!important;letter-spacing:-.3px}
+.shell.servicepremium .svc-card :is(.amountgrid,.cablegrid,.metertypes)>button:is(.selected,[aria-pressed=true]){border-color:#b00030!important;background:#fff0f4!important;color:#a5002d!important}
+.shell.servicepremium .svc-card .cablegrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.shell.servicepremium .svc-card .cablegrid>button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:70px!important;font-size:12px!important}
+.shell.servicepremium .svc-card .cablemark{width:38px!important;height:34px!important;min-width:0!important;margin:0!important}
+.shell.servicepremium .svc-card .cablemark img{max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.shell.servicepremium .svc-card :is(.insuranceoption,.giftoption,.upgradeoption){border:1px solid #f0e4e9!important;border-radius:12px!important;background:#faf7f9!important;color:#000!important;min-width:0!important;padding:9px!important;box-shadow:none!important}
+.shell.servicepremium .svc-card :is(.insuranceoption,.giftoption,.upgradeoption):has(input:checked){border-color:#b00030!important;background:#fff0f4!important}
+.shell.servicepremium .svc-card .insuranceoption strong,.shell.servicepremium .svc-card .giftoption strong{color:#000!important;overflow-wrap:anywhere}
+.shell.servicepremium .svc-card :is(.cashsummary,.datareview,.sp-preview-summary,.eduempty,.smileplans,.transferstatus,.sp-info,.sp-sms-preview,.sp-flight-class){background:#f9f6f8!important;color:#000!important;border:1px solid #f0e4e9!important;border-radius:12px!important;padding:11px!important;margin:0!important;min-width:0!important;box-shadow:none!important}
+.shell.servicepremium .svc-card :is(.cashsummary,.datareview,.sp-preview-summary) h3{font-size:15px!important;font-weight:800!important;margin:0 0 4px!important}
+.shell.servicepremium .svc-card :is(.cashsummary,.datareview,.sp-preview-summary) strong{overflow-wrap:anywhere;color:#000!important}
+.shell.servicepremium .svc-card .carddisclaimer,.shell.servicepremium .svc-card .sp-info p{font-size:11px!important;line-height:1.45!important;margin:0!important;color:#5b4651!important}
+.shell.servicepremium .svc-card .eduempty{min-height:80px!important;gap:5px!important}
+.shell.servicepremium .svc-card .primary,.shell.servicepremium .svc-card .compactpay,.shell.servicepremium .svc-card .outline{width:100%!important;min-height:45px!important;border-radius:12px!important;margin:0!important;font-size:14px!important;line-height:1.25!important;padding:10px!important}
+.shell.servicepremium .svc-card .primary:not(:disabled),.shell.servicepremium .svc-card .compactpay:not(:disabled){background:linear-gradient(105deg,#df0036,#930026)!important;color:white!important;box-shadow:0 4px 12px #a5002622!important;font-weight:750!important}
+.shell.servicepremium .svc-card .primary:disabled,.shell.servicepremium .svc-card .compactpay:disabled{opacity:.55!important;cursor:not-allowed!important}
+.shell.servicepremium .svc-card .outline{background:#fff!important;border:1px solid #e8dce2!important;color:#000!important;box-shadow:none!important}
+.shell.servicepremium .svc-card .sp-flight-route{display:grid!important;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)!important;gap:7px!important;align-items:end!important;padding:9px!important;width:100%!important;border:1px solid #f0e4e9!important;border-radius:12px!important;background:#faf7f9!important;box-sizing:border-box}
+.shell.servicepremium .svc-card .sp-flight-route>div{min-width:0!important;display:grid!important;gap:4px}
+.shell.servicepremium .svc-card .sp-flight-route .sp-flight-arrow{margin:0 0 12px!important;width:20px!important;text-align:center!important;color:#b00030!important}
+.shell.servicepremium .svc-card .sp-flight-route .sp-flight-hint{grid-column:1/-1!important;color:#685b62!important;font-size:10px!important}
+.shell.servicepremium .svc-card .sp-flight-meta{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important;gap:8px!important;width:100%!important}
+.shell.servicepremium .svc-card .sp-flight-meta>div{min-width:0!important;display:grid!important;gap:4px}
+.shell.servicepremium .svc-card .sp-flight-meta label{font-size:12px!important;margin:0!important}
+.shell.servicepremium .svc-card .sp-flight-feedback:empty{display:none!important}
+.shell.servicepremium .svc-card .svc-hero-photo{display:flex;align-items:center;min-height:86px;aspect-ratio:3.15/1;padding:12px 15px;overflow:hidden;color:#fff!important;border-radius:13px;background:#760020 url('/data-promo.webp') center center/cover no-repeat}
+.shell.servicepremium .svc-card .svc-hero-photo>div{max-width:56%}
+.shell.servicepremium .svc-card .svc-hero-photo strong{display:block;font-size:clamp(16px,4.3vw,23px);color:#fff!important;line-height:1.12;font-weight:800;letter-spacing:-.4px}
+.shell.servicepremium .svc-card .svc-hero-photo p{margin:4px 0 0!important;color:white!important;font-size:11px!important;line-height:1.3!important}
+.shell.servicepremium .svc-catalog .pc-heading{display:flex!important;align-items:center!important;flex-direction:row!important;gap:9px!important;margin:0!important;padding:14px!important}
+.shell.servicepremium .svc-catalog .pc-service-icon{width:40px!important;height:40px!important;border-radius:12px!important;background:#fff1f5!important;color:#a9002b!important}
+.shell.servicepremium .svc-catalog .pc-title h2{font-size:19px!important;font-weight:800!important;color:#000!important}
+.shell.servicepremium .svc-catalog .pc-title p{font-size:11px!important;color:#6a5a63!important;margin:3px 0 0!important}
+.shell.servicepremium .svc-catalog .pc-form{display:flex!important;flex-direction:column!important;gap:12px!important;margin:0!important;min-width:0!important}
+.shell.servicepremium .svc-catalog .pc-recipient{display:flex!important;flex-direction:column!important;gap:9px!important;margin:0!important}
+.shell.servicepremium .svc-catalog .pc-list-heading{margin:0!important}
+.shell.servicepremium .svc-catalog .pc-list-heading h3{font-size:18px!important;font-weight:800!important;color:#000!important}
+.shell.servicepremium .svc-catalog .pc-list-heading>span{font-size:11px!important;color:#70636a!important}
+.shell.servicepremium .svc-catalog .pc-input{min-height:46px!important;border-radius:12px!important;background:#fbf8f9!important}
+.shell.servicepremium .svc-catalog .pc-input input{min-height:44px!important;font-size:14px!important;padding:8px 0!important}
+.shell.servicepremium .svc-catalog .pc-grid,.shell.servicepremium .svc-catalog .pc-grid.pc-readonly{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0!important;width:100%!important}
+.shell.servicepremium .svc-catalog .pc-grid.svc-sak-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.shell.servicepremium .svc-catalog .pc-grid .pc-plan,.shell.servicepremium .svc-catalog .pc-grid.pc-readonly .pc-plan{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:5px!important;width:100%!important;min-width:0!important;min-height:94px!important;padding:9px 5px!important;background:#f9f6f8!important;border:1px solid #f0e4e9!important;border-radius:13px!important;box-shadow:none!important}
+.shell.servicepremium .svc-catalog .pc-plan-top{width:100%!important;justify-content:flex-end!important;position:absolute!important;top:5px!important;right:6px!important;gap:3px!important}
+.shell.servicepremium .svc-catalog .pc-plan-icon{display:none!important}
+.shell.servicepremium .svc-catalog .pc-radio{width:15px!important;height:15px!important}
+.shell.servicepremium .svc-catalog .pc-radio svg{width:12px!important;height:12px!important}
+.shell.servicepremium .svc-catalog .pc-plan-name,.shell.servicepremium .svc-catalog .pc-grid.pc-readonly .pc-plan-name{font-size:13px!important;line-height:1.3!important;font-weight:800!important;color:#000!important;overflow-wrap:anywhere!important;text-align:center!important;padding:4px 0 0!important}
+.shell.servicepremium .svc-catalog .pc-plan-price,.shell.servicepremium .svc-catalog .pc-grid.pc-readonly .pc-plan-price{font-size:16px!important;line-height:1.2!important;color:#a9002e!important;font-weight:800!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.shell.servicepremium .svc-catalog .pc-plan.pc-selected{border-color:#b00030!important;background:#fff0f4!important}
+.shell.servicepremium .svc-catalog .pc-unavailable{font-size:9px!important;color:#66565e!important}
+.shell.servicepremium .svc-catalog .pc-empty,.shell.servicepremium .svc-catalog .pc-skeleton{margin:0!important;background:white!important;border-radius:19px!important;padding:16px!important}
+.shell.servicepremium .svc-catalog .pc-summary{border-radius:12px!important;padding:10px!important;margin:0!important}
+.shell.servicepremium .svc-catalog .pc-more{min-height:40px!important;border-radius:11px!important}
+.shell.servicepremium .svc-catalog .pc-note{font-size:11px!important;line-height:1.4!important;margin:0!important}
+.shell.servicepremium .content>.datahub:not(.data-shop):not(.svc-deck){border-radius:19px!important;box-shadow:0 5px 18px #25000c10!important;gap:10px!important;padding:14px!important;color:#000!important}
+.shell.servicepremium .content>.datahub:not(.data-shop):not(.svc-deck) :is(.sp-option-row,.cardoptions button){border-radius:12px!important;background:#faf7f9!important;border-color:#f0e4e9!important}
+.shell.fundingservice .walletv2 .sdwalletgroup{border-radius:19px!important;border:1px solid #f0e4e8!important;box-shadow:0 5px 18px #25000c10!important}
+@media(max-width:350px){.shell.servicepremium .svc-card{padding:10px!important;gap:8px!important}.shell.servicepremium .svc-catalog .pc-grid.svc-sak-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.shell.servicepremium .svc-card .amountgrid>button{font-size:15px!important}.shell.servicepremium .svc-card .sp-flight-route{grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr)!important;padding:6px!important;gap:4px!important}.shell.servicepremium .svc-card .sp-flight-route .dataphone{padding:0 6px!important}.shell.servicepremium .svc-card .sp-flight-route .dataphone>svg{display:none!important}}
+@media(min-width:700px){.shell.servicepremium .svc-catalog .pc-grid.pc-readonly:not(.svc-sak-grid){grid-template-columns:repeat(3,minmax(0,1fr))!important}.shell.servicepremium .svc-card .svc-hero-photo{max-height:160px;aspect-ratio:3.7/1}}
+
+/* Carry the same corner radius and compact rhythm into the account and navigation surfaces. */
+.shell .walletv2 .sdwalletgroup,.shell .profilepremium .profilelist,.shell .profilepremium .profilehero,.shell .sd-settings .sd-setting-group,.shell .sd-settings .sd-settings-hero,.shell .content>.transactionhub,.shell .content>.allservices.techdirectory{border-radius:19px!important}
+.shell .sd-settings .sd-setting-group,.shell .walletv2 .sdwalletgroup{padding:13px!important;gap:8px!important}
+.shell .sd-settings .sd-setting-row,.shell .walletv2 .sdwalletrow,.shell .profilepremium .profilelist>button{min-height:48px!important;padding:9px 10px!important}
+.shell .sd-settings .sd-setting-form input{min-height:44px!important;border-radius:12px!important;max-width:100%!important}
+.shell .smartdash .smartbalance,.shell .smartdash .sd-reward-banner,.shell .walletv2 .sdwalletcard{border-radius:19px!important}
+.shell .content>.transactionhub{padding:14px!important;gap:10px!important}
+.shell .content>.transactionhub>h2{font-size:19px!important;line-height:1.2!important;margin:0!important;font-weight:800!important}
+.shell .svc-card>button:focus-visible,.shell .svc-card .pc-plan:focus-visible{outline:2px solid #b00030!important;outline-offset:2px}

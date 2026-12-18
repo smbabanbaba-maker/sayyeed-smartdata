@@ -113,3 +113,49 @@
  .pay-sheet-wallet small{overflow-wrap:anywhere}
 }
 @media(max-width:599px) and (max-height:650px){.pay-sheet-header{margin-bottom:6px}.pay-sheet-total{padding:4px 0 9px}.pay-sheet-pin{gap:7px}.pay-sheet-keypad{gap:5px}.pay-sheet-wallet{margin:8px 0;padding:9px}.pay-sheet-details{padding:5px 0}}
+
+/* Bulk SMS: single composer, compact fields and one honest rate summary. */
+.shell.refmode.innerpage.servicepremium:has(.sms-composer)>main>header{background:linear-gradient(110deg,#a50029,#650015)!important;position:sticky!important;top:0!important;z-index:12!important;isolation:isolate}
+.shell.refmode.innerpage.servicepremium:has(.sms-composer)>main>header .mobilebrand{color:#fff!important;visibility:visible!important;opacity:1!important}
+.shell.refmode.innerpage.servicepremium:has(.sms-composer)>main>.content{padding-top:9px!important}
+.shell.refmode.servicepremium .content>.sms-composer{gap:10px!important;margin:0 auto!important}
+.shell.refmode.servicepremium .sms-composer .sms-compose-card,.shell.refmode.servicepremium .sms-composer .sms-review-card{padding:14px!important;gap:13px!important}
+.sms-composer .sms-heading{display:flex;align-items:center;gap:12px;border-bottom:1px solid #f1e7eb;padding:0 0 12px;margin:0!important}
+.sms-composer .sms-heading>div:last-child{flex:1;min-width:0}
+.sms-composer .sms-brand-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;background:#fff0f4;border:1px solid #f6dbe3;color:#a60030;border-radius:14px}
+.sms-composer .sms-brand-icon svg{width:23px;height:23px}
+.shell.servicepremium .sms-composer .sms-heading h2{color:#000!important;font-size:20px!important;font-weight:800!important;letter-spacing:-.45px;line-height:1.2!important;margin:0!important}
+.shell.servicepremium .sms-composer .sms-heading p{font-size:12px!important;line-height:1.4!important;margin:4px 0 0!important;color:#62545c!important}
+.sms-composer .sms-field{display:grid;gap:6px;min-width:0;width:100%}
+.sms-composer .sms-field-head,.sms-composer .sms-field-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.shell.servicepremium .sms-composer .sms-field-head label{font-size:13px!important;line-height:1.35!important;font-weight:750!important;margin:0!important;color:#000!important}
+.shell.servicepremium .sms-composer :is(.sms-field-head small,.sms-hint,.sms-field-foot small){font-size:11px!important;line-height:1.4!important;color:#63565d!important;font-weight:500!important;overflow-wrap:anywhere}
+.sms-composer .sms-count{display:block;background:#eaf7ef;border-radius:999px;color:#146840;font-size:11px;font-weight:700;padding:4px 8px;white-space:nowrap}
+.shell.servicepremium .content>.sms-composer .sms-sender{min-height:48px!important;max-width:100%!important;padding:0 12px!important;gap:9px!important}
+.shell.servicepremium .content>.sms-composer .sms-sender input{min-height:46px!important;font-size:16px!important;font-weight:500!important}
+.shell.servicepremium .content>.sms-composer .sms-field textarea{min-height:68px!important;height:auto!important;max-height:240px;resize:vertical;padding:10px 12px!important;line-height:1.5!important;font-weight:450!important;font-size:16px!important;margin:0!important}
+.shell.servicepremium .content>.sms-composer #sms-message{min-height:104px!important}
+.shell.servicepremium .sms-composer :is(input,textarea)::placeholder{color:#8a7d84!important;opacity:1!important;font-weight:400!important}
+.shell.servicepremium .sms-composer .sms-invalid{font-size:11px!important;color:#a5002b!important;line-height:1.4}
+.sms-composer .sms-preview{background:#f8f4f6;border:1px solid #eee4e9;border-radius:13px;padding:10px;display:grid;gap:7px;min-width:0}
+.sms-composer .sms-preview-label{font-size:11px;color:#665961;font-weight:700}
+.sms-composer .sms-preview-bubble{background:#fff;border:1px solid #efe5ea;border-radius:4px 12px 12px 12px;padding:10px;max-width:100%;overflow-wrap:anywhere}
+.shell.servicepremium .sms-composer .sms-preview-bubble strong{font-size:11px!important;color:#a5002b!important}
+.shell.servicepremium .sms-composer .sms-preview-bubble p{margin:4px 0 0!important;white-space:pre-wrap;font-size:13px!important;color:#000!important;line-height:1.45!important}
+.sms-composer .sms-review-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shell.servicepremium .sms-composer .sms-review-title h3{font-size:15px!important;font-weight:800!important;color:#000!important;margin:0!important}
+.sms-composer .sms-review-title svg{width:18px;height:18px;color:#a60030}
+.sms-composer .sms-summary{padding:10px 12px;background:#faf7f9;border:1px solid #efe5ea;border-radius:12px;display:grid;gap:8px;margin:0}
+.sms-composer .sms-summary>div{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12px;line-height:1.4}
+.sms-composer .sms-summary dt{color:#5f5059}
+.sms-composer .sms-summary dd{font-weight:750;color:#000;margin:0;text-align:right}
+.sms-composer .sms-summary .sms-total{border-top:1px solid #eadde3;padding-top:9px}
+.sms-composer .sms-summary .sms-total dt{color:#000;font-weight:800}
+.sms-composer .sms-summary .sms-total dd{color:#a60030;font-size:16px}
+.sms-composer .sms-status{display:flex;align-items:flex-start;gap:8px;border:1px solid #f0e2cd;background:#fff9ee;border-radius:11px;padding:9px 10px;color:#76521a}
+.sms-composer .sms-status svg{width:17px;height:17px;flex:none;color:#a46816}
+.shell.servicepremium .sms-composer .sms-status p{margin:0!important;font-size:11px!important;color:#604513!important;line-height:1.45!important}
+.shell.refmode.servicepremium .sms-composer .sms-send{display:flex!important;justify-content:center;align-items:center;gap:8px}
+.shell.refmode.servicepremium .sms-composer .sms-send:disabled{opacity:.56!important}
+.shell.refmode.servicepremium .sms-composer .sms-back{min-height:44px!important;color:#000!important}
+@media(max-width:359px){.shell.refmode.servicepremium .sms-composer .sms-compose-card,.shell.refmode.servicepremium .sms-composer .sms-review-card{padding:11px!important;gap:11px!important}.sms-composer .sms-field-foot{flex-wrap:wrap}.sms-composer .sms-heading{gap:9px}.sms-composer .sms-brand-icon{width:40px;height:40px}}

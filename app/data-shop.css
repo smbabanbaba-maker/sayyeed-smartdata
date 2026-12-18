@@ -1,0 +1,45 @@
+/* EL SAYYEED mobile data dashboard. Styles are limited to the Data service. */
+.shell.servicepremium .content>.data-shop.buydatareference{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
+.shell.servicepremium .data-shop .ds-recipient-card,.shell.servicepremium .data-shop .ds-plans-card{width:100%;min-width:0;background:#fff!important;color:#000!important;border-radius:19px;padding:14px!important;margin:0!important;box-sizing:border-box;box-shadow:0 5px 18px #25000c10;border:1px solid #f0e4e8;display:flex;flex-direction:column;gap:12px}
+.shell.servicepremium .data-shop .ds-title,.shell.servicepremium .data-shop .ds-plans-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
+.shell.servicepremium .data-shop .ds-title h2{font-size:19px!important;font-weight:800!important;letter-spacing:-.45px;line-height:1.2;margin:0!important;color:#000!important}
+.shell.servicepremium .data-shop .ds-title button{display:flex;align-items:center;gap:4px;background:transparent!important;border:0!important;color:#aa002d!important;font-size:13px!important;font-weight:700!important;padding:5px 0!important;margin:0!important;box-shadow:none!important}
+.shell.servicepremium .data-shop .ds-title button svg{width:16px;height:16px}
+.shell.servicepremium .data-shop .ds-promo{display:flex;align-items:center;min-height:88px;aspect-ratio:3.15/1;padding:12px 14px;overflow:hidden;position:relative;color:#fff;border-radius:13px;background:#760020 url('/data-promo.webp') center center/cover no-repeat}
+.shell.servicepremium .data-shop .ds-promo>div{max-width:56%;position:relative;z-index:1}
+.shell.servicepremium .data-shop .ds-promo strong{display:block;color:white!important;font-size:clamp(16px,4.3vw,23px);letter-spacing:-.4px;line-height:1.12;font-weight:800}
+.shell.servicepremium .data-shop .ds-promo p{color:white!important;font-size:11px!important;margin:5px 0 0!important;line-height:1.35;font-weight:450;max-width:180px}
+.shell.servicepremium .data-shop .nr-recipient{margin:0!important;color:#000!important}
+.shell.servicepremium .data-shop .nr-label{font-size:12px;margin-bottom:6px}
+.shell.servicepremium .data-shop .nr-row{min-height:48px;background:#fbf7f9}
+.shell.servicepremium .data-shop .nr-hint{font-size:10px;margin-top:5px}
+.shell.servicepremium .data-shop .ds-plans-card{gap:10px;padding:14px!important}
+.shell.servicepremium .data-shop .ds-plans-heading h3{font-size:18px!important;letter-spacing:-.3px;font-weight:800;color:#000!important;margin:0!important;line-height:1.2}
+.shell.servicepremium .data-shop .ds-plans-heading small{color:#75666d!important;font-size:10px!important;display:block;margin-top:4px;line-height:1.3}
+.shell.servicepremium .data-shop .ds-grid-toggle{display:flex;align-items:center;gap:3px;padding:3px;background:#f7f0f3;border-radius:10px;flex:none}
+.shell.servicepremium .data-shop .ds-grid-toggle button{display:grid;place-items:center;background:transparent;color:#8e8187;border:0!important;padding:5px!important;box-shadow:none!important;border-radius:7px;min-height:29px;width:30px}
+.shell.servicepremium .data-shop .ds-grid-toggle button[aria-pressed=true]{background:white;color:#b20030;box-shadow:0 1px 3px #48203012!important}
+.shell.servicepremium .data-shop .ds-grid-toggle button span{display:grid;gap:2px;width:16px;height:13px}
+.shell.servicepremium .data-shop .ds-grid-toggle i{display:block;background:currentColor;border-radius:1px}
+.shell.servicepremium .data-shop .ds-duration{display:flex;align-items:center;gap:18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #f0e4e9;min-width:0;padding:0 1px}
+.shell.servicepremium .data-shop .ds-duration::-webkit-scrollbar{display:none}
+.shell.servicepremium .data-shop .ds-duration button{position:relative;background:none!important;border:0!important;box-shadow:none!important;padding:10px 1px 12px!important;color:#63565d!important;font-size:13px!important;white-space:nowrap;font-weight:600!important;flex:none;margin:0!important}
+.shell.servicepremium .data-shop .ds-duration button.ds-active{color:#ba0032!important;font-weight:800!important}
+.shell.servicepremium .data-shop .ds-duration button.ds-active:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:6px;background:#b60030}
+.shell.servicepremium .data-shop .ds-filter-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shell.servicepremium .data-shop .ds-filter-row label{font-size:12px!important;font-weight:650;color:#000!important;margin:0!important}
+.shell.servicepremium .data-shop .ds-filter-row select{height:33px!important;min-height:33px!important;width:auto!important;max-width:75%;border:1px solid #e6d8df!important;border-radius:10px!important;padding:4px 10px!important;margin:0!important;font-size:11px!important;color:#000!important;background:#fff!important}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid.dataplans{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:0!important;padding:0!important;align-items:stretch!important;width:100%!important;max-width:none!important}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid.ds-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan{width:100%!important;min-height:102px!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;border-radius:13px!important;background:#f9f6f8!important;border:1px solid #f1e9ed!important;box-shadow:none!important;padding:11px 4px 9px!important;text-align:center!important;color:#000!important;overflow:hidden!important;min-width:0!important;margin:0!important}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan.selected{border-color:#b00030!important;background:#fff0f4!important}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan>strong{font-size:20px!important;line-height:1.2!important;color:#000!important;font-weight:850!important;letter-spacing:-.6px;white-space:normal;overflow-wrap:anywhere}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan .ds-validity{font-size:11px!important;line-height:1.2;color:#625760!important;white-space:normal}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan>b{font-size:15px!important;line-height:1.2!important;color:#a9002e!important;font-weight:800!important;overflow-wrap:anywhere}
+.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan .ds-plan-category{display:block!important;font-size:9px!important;font-weight:600!important;color:#63535c!important;line-height:1.2!important;overflow-wrap:anywhere;margin:1px 0 0!important;width:100%;white-space:normal}
+.shell.servicepremium .data-shop .ds-empty{padding:15px 5px;text-align:center;font-size:12px;color:#675b61!important;margin:0!important}
+.shell.servicepremium .data-shop .datareview{margin:2px 0 0!important;padding:9px 0 0!important;border-top:1px solid #efe5ea}
+.shell.servicepremium .data-shop .ds-duration button:focus-visible,.shell.servicepremium .data-shop .ds-grid-toggle button:focus-visible,.shell.servicepremium .data-shop .ds-plan:focus-visible{outline:2px solid #b00030!important;outline-offset:2px}
+@media(max-width:350px){.shell.servicepremium .data-shop .ds-recipient-card,.shell.servicepremium .data-shop .ds-plans-card{padding:10px!important}.shell.servicepremium .data-shop .ds-duration{gap:11px}.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan>strong{font-size:17px!important}.shell.servicepremium .content>.buydatareference.data-shop .ds-grid>button.ds-plan>b{font-size:13px!important}.shell.servicepremium .data-shop .ds-promo{padding:9px 10px}}
+@media(min-width:700px){.shell.servicepremium .data-shop .ds-promo{max-height:160px;aspect-ratio:3.7/1}.shell.servicepremium .data-shop .ds-promo strong{font-size:26px}.shell.servicepremium .data-shop .ds-promo p{font-size:14px!important;max-width:240px}}
+.shell.servicepremium .data-shop>.carddisclaimer,.shell.servicepremium .data-shop>label:not(.nr-label){margin:0!important;padding:9px 12px!important;border-radius:11px;background:#fff;color:#332229!important;font-size:11px!important;line-height:1.45}.shell.servicepremium .data-shop>label>input{accent-color:#b00030;margin-right:6px}

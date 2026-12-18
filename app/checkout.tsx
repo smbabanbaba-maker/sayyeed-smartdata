@@ -10,7 +10,7 @@ async function call(payload:object){
 const messages:Record<string,string>={
  saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Create your transaction PIN in Settings.',invalid:'Check the phone number, network, amount and six-digit PIN.',pending:'Pending confirmation. Check your history before trying again.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'Purchases are currently unavailable.',unavailable:'Unable to confirm. Check your history before retrying.'
 };
-export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean};
+export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean;accountType?:string;liveSak?:boolean};
 export default function Checkout({order,close}:{order?:Order;close?:()=>void}){
  const [state,setState]=useState('loading'),[busy,setBusy]=useState(false);
  useEffect(()=>{let live=true;call({action:'status',service:order?.service}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
@@ -26,7 +26,7 @@ export default function Checkout({order,close}:{order?:Order;close?:()=>void}){
  {order&&<><p>{order.network} {order.bundle||order.service} · {order.phone}</p><strong>₦{order.amount.toLocaleString('en-NG')}</strong></>}
  <p role="status">{state==='loading'?'Checking account…':state==='mismatch'?'PINs do not match.':messages[state]}</p>
  {['ready','incorrect','password','mismatch','invalid'].includes(state)&&<form onSubmit={submit}>
- {order?.pilot&&<label><input type="checkbox" name="acceptPilot" required/> Operator test only: I agree to reserve ₦218 from my own app wallet and send one 500 MB purchase to Tosy. The order will remain pending until the provider receipt is verified. Do not retry.</label>}
+ {order?.liveSak&&<label><input type="checkbox" name="acceptPilot" required/> I agree to this real Bilal purchase from my wallet. If confirmation is delayed, check history before trying again.</label>}{order?.pilot&&<label><input type="checkbox" name="acceptPilot" required/> Operator test only: I agree to reserve ₦218 from my own app wallet and send one 500 MB purchase to Tosy. The order will remain pending until the provider receipt is verified. Do not retry.</label>}
  {!order&&<input required type="password" name="password" placeholder="Current account password" autoComplete="current-password"/>}
  <input required type="password" inputMode="numeric" name="pin" pattern="[0-9]{6}" maxLength={6} placeholder="6-digit transaction PIN" autoComplete="off"/>
  {!order&&<input required type="password" inputMode="numeric" name="confirm" pattern="[0-9]{6}" maxLength={6} placeholder="Confirm PIN" autoComplete="off"/>}

@@ -3,6 +3,8 @@ import {createHmac} from 'node:crypto';
 import {admin} from '../../../lib/nomba';
 import {providerFor,serviceIds} from '../../../lib/service-providers';
 import {tosyPilotAllowed,submitTosyPilot,TOSY_PILOT_PLAN_ID,TOSY_PILOT_RETAIL} from '../../../lib/tosy';
+import {isSak,sakAllowed,sakQuote,submitSak,validSakAccount} from '../../../lib/bilal-sak';
+export const maxDuration=45;
 const reply=(status:string,code=200)=>Response.json({status},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
  const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
@@ -16,11 +18,12 @@ export async function POST(req:Request){
  // the previous Bilal data or Faiz airtime handlers, even if old flags are set.
  const serviceId=typeof x.service==='string'&&Object.hasOwn(serviceIds,x.service)?serviceIds[x.service]:undefined;
  const provider=serviceId?providerFor(serviceId):undefined;
- const active=serviceId==='data'&&tosyPilotAllowed(user.id);
+ const sak=isSak(serviceId)&&provider==='bilal'&&sakAllowed(user.id);
+ const active=(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('uid').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
- return Response.json({configured:!!pin.data,active,provider,pilot:active});
+ return Response.json({configured:!!pin.data,active,provider,pilot:active&&!sak});
  }
  if(typeof x.pin!=='string'||!/^\d{6}$/.test(x.pin))return reply('invalid',400);
  const digest=createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('sayyeed-pin-v1:'+user.id+':'+x.pin).digest('hex');
@@ -34,6 +37,24 @@ export async function POST(req:Request){
  return saved.error?reply('unavailable',503):reply('saved');
  }
  if(!active||x.action!=='purchase')return reply('disabled',403);
+ if(sak&&isSak(serviceId)){
+  if(x.acceptPilot!==true||!validSakAccount(serviceId,x.phone,x.accountType)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||!Number.isSafeInteger(x.plan)||x.network!==x.service)return reply('invalid',400);
+  const quote=await sakQuote(serviceId,x.plan);
+  if(!quote||quote.price!==x.amount)return reply('price',409);
+  // Initial operator-only live order, capped to limit exposure until a real receipt is verified.
+  if(quote.price>5000)return reply('disabled',403);
+  const hold=await db.rpc('sayyeed_reserve',{u:user.id,r:x.ref,d:digest,s:x.service,p:x.phone,n:x.network,b:quote.planId,k:quote.price*100});
+  if(hold.error)return reply('unavailable',503);
+  if(hold.data!=='reserved')return reply(hold.data==='conflict'?'duplicate':hold.data);
+  try{
+   const result=await submitSak(serviceId,quote.planId,x.phone,x.accountType,x.ref);
+   if(result.transid){
+    const stored=await db.rpc('sayyeed_bilal_record',{r:x.ref,t:result.transid,confirmed:result.confirmed});
+    if(!stored.error&&stored.data==='success')return reply('success');
+   }
+  }catch{/* leave pending; never resubmit automatically */}
+  return reply('pending');
+ }
  if(x.pilot!==true||x.acceptPilot!==true||x.network!=='MTN'||x.plan!==TOSY_PILOT_PLAN_ID||x.amount!==TOSY_PILOT_RETAIL||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ported!=='boolean')return reply('invalid',400);
  // Stable per-operator order ID ensures exactly one provider submission even across sessions.
  // The existing reserve RPC protects balances and concurrent purchases.

@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {admin} from '../../../lib/nomba';
 import {providerFor} from '../../../lib/service-providers';
+import {isSak,sakItems} from '../../../lib/bilal-sak';
 export const dynamic='force-dynamic';
 const bilalPaths:Record<string,string>={giftcards:'/api/giftcard/plans',esim:'/api/esim/plans',smile:'/api/sak/plans',alpha:'/api/sak/plans',kirani:'/api/sak/plans',flights:'/api/flight/search',exam:'/api/v1/plans/exams',airtimecash:'/api/v1/plans/networks'};
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -9,7 +10,7 @@ const str=(v:unknown)=>typeof v==='string'&&v.trim()&&v.length<=200?v.trim():'';
 const num=(v:unknown)=>typeof v==='number'||(typeof v==='string'&&v.trim())?Number(v):NaN;
 const validCost=(n:number)=>Number.isFinite(n)&&n>0&&n<=10000000;
 const retail=(n:number)=>Math.ceil((n+(n<100?20:n<1000?50:n<5000?100:n*.05))/5)*5;
-type Item={name:string;price:number;currency:'NGN'|'PCT'};
+type Item={name:string;price:number;currency:'NGN'|'PCT';planId?:number};
 const item=(name:string,cost:number):Item[]=>name&&validCost(cost)?[{name:name.slice(0,200),price:retail(cost),currency:'NGN'}]:[];
 const failure=(status:number,message:string)=>NextResponse.json({available:false,message,items:[],purchasable:false},{status,headers:{'Cache-Control':'no-store'}});
 const success=(items:Item[],source:string,sandbox=false)=>NextResponse.json({available:true,items:items.slice(0,300),source,sandbox,purchasable:false},{headers:{'Cache-Control':'no-store'}});
@@ -24,7 +25,7 @@ function bilalItems(service:string,body:unknown):Item[]{
   return name&&Number.isFinite(rate)&&rate>0&&rate<=100?[{name,price:rate,currency:'PCT'}]:[];
  });
  if(service==='esim')return rows.flatMap(group=>obj(group)?arr(group.plans).flatMap(p=>obj(p)&&enabled(p)?item(str(p.name),num(p.price_ngn)):[]):[]);
- if(['smile','alpha','kirani'].includes(service))return rows.flatMap(p=>obj(p)&&enabled(p)?item(str(p.plan_name),num(p.price)):[]);
+ if(isSak(service))return sakItems(body);
  if(service==='giftcards')return rows.flatMap(group=>{
   if(!obj(group)||!str(group.name))return [];
   return arr(group.variants).flatMap(v=>{

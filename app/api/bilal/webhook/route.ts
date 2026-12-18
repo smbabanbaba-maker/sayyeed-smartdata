@@ -17,6 +17,11 @@ export async function POST(req:Request){
   // Persist first, acknowledge only on success. No automatic wallet credit or
   // refund until a verified provider order is linked to an internal reference.
   const {error}=await admin().from('sayyeed_bilal_events').upsert(result.row,{onConflict:'event_hash',ignoreDuplicates:true});
-  return error?reply('unavailable',503):reply('accepted');
+  if(error)return reply('unavailable',503);
+  if(result.row.provider_transid&&result.row.status==='success'){
+   const settled=await admin().rpc('sayyeed_bilal_reconcile',{t:result.row.provider_transid});
+   if(settled.error)return reply('unavailable',503);
+  }
+  return reply('accepted');
  }catch{return reply('unavailable',503)}
 }

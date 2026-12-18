@@ -21,12 +21,12 @@ export async function POST(req:Request){
  const sak=isSak(serviceId)&&provider==='bilal'&&sakAllowed(user.id);
  const active=(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
  if(x.action==='status'){
- const pin=await db.from('sayyeed_pins').select('uid').eq('uid',user.id).maybeSingle();
+ const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
- return Response.json({configured:!!pin.data,active,provider,pilot:active&&!sak});
+ return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active,provider,pilot:active&&!sak});
  }
- if(typeof x.pin!=='string'||!/^\d{6}$/.test(x.pin))return reply('invalid',400);
- const digest=createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('sayyeed-pin-v1:'+user.id+':'+x.pin).digest('hex');
+ if(typeof x.pin!=='string'||!/^\d{4}$/.test(x.pin))return reply('invalid',400);
+ const digest='v2:'+createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('sayyeed-pin-v2:'+user.id+':'+x.pin).digest('hex');
  if(x.action==='setup'){
  if(typeof x.password!=='string'||!x.password)return reply('password',400);
  const auth=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -37,6 +37,9 @@ export async function POST(req:Request){
  return saved.error?reply('unavailable',503):reply('saved');
  }
  if(!active||x.action!=='purchase')return reply('disabled',403);
+ const configured=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
+ if(configured.error)return reply('unavailable',503);
+ if(!configured.data?.digest.startsWith('v2:'))return reply('setup',409);
  if(sak&&isSak(serviceId)){
   if(x.acceptPilot!==true||!validSakAccount(serviceId,x.phone,x.accountType)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||!Number.isSafeInteger(x.plan)||x.network!==x.service)return reply('invalid',400);
   const quote=await sakQuote(serviceId,x.plan);

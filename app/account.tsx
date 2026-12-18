@@ -40,8 +40,8 @@ function PasswordField({ confirm = false, register }: { confirm?: boolean; regis
     <label htmlFor={name}>{label}</label>
     <div className="auth-password"><AuthIcon name="lock"/>
       <input id={name} name={name} type={visible ? 'text' : 'password'}
-        placeholder={confirm ? 'Re-enter your password' : register ? 'At least 8 characters' : 'Enter your password'}
-        onChange={e => setValue(e.target.value)} minLength={register ? 8 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
+        placeholder={confirm ? 'Re-enter your password' : register ? 'At least 6 characters' : 'Enter your password'}
+        onChange={e => setValue(e.target.value)} minLength={register ? 6 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
       <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
         aria-pressed={visible} onClick={() => setVisible(!visible)}><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="M3 3l18 18"/>}</svg></button>
     </div>
@@ -106,7 +106,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         setMessage('If this email belongs to an account, a password reset link will be sent.');
       }else if(mode==='recovery'){
         if(!session||!recoveryVerified)throw Error('Open a fresh password reset link from your email.');
-        if(password.length<8||password!==fields.get('confirm'))throw Error('Enter matching passwords of at least 8 characters.');
+        if(password.length<6||password!==fields.get('confirm'))throw Error('Enter matching passwords of at least 6 characters.');
         const {error}=await auth().updateUser({password});if(error)throw error;
         const result=await auth().signOut({scope:'global'});if(result.error)throw result.error;
         setRecoveryVerified(false);history.replaceState(null,'',location.pathname);switchTo('login');setMessage('Password updated. Sign in with your new password.');

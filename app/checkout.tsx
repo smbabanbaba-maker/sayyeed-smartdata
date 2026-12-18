@@ -10,7 +10,7 @@ async function call(payload:object){
  return res.json();
 }
 const messages:Record<string,string>={
- saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Create your transaction PIN in Settings.',invalid:'Check the phone number, network, amount and six-digit PIN.',pending:'Pending confirmation. Check your history before trying again.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'Purchases are currently unavailable.',unavailable:'Unable to confirm. Check your history before retrying.'
+ saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Set your new 4-digit transaction PIN in Settings. Old 6-digit PINs must be reset.',invalid:'Check the phone number, network, amount and four-digit PIN.',pending:'Pending confirmation. Check your history before trying again.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'Purchases are currently unavailable.',unavailable:'Unable to confirm. Check your history before retrying.'
 };
 export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean;accountType?:string;liveSak?:boolean};
 function LegacyCheckout({order,close}:{order?:Order;close?:()=>void}){
@@ -30,8 +30,8 @@ function LegacyCheckout({order,close}:{order?:Order;close?:()=>void}){
  {['ready','incorrect','password','mismatch','invalid'].includes(state)&&<form onSubmit={submit}>
  {order?.liveSak&&<label className="pc-consent"><input type="checkbox" name="acceptPilot" required/> I agree to this real Bilal purchase from my wallet. If confirmation is delayed, check history before trying again.</label>}{order?.pilot&&<label className="pc-consent"><input type="checkbox" name="acceptPilot" required/> Operator test only: I agree to reserve ₦218 from my own app wallet and send one 500 MB purchase to Tosy. The order will remain pending until the provider receipt is verified. Do not retry.</label>}
  {!order&&<input required type="password" name="password" placeholder="Current account password" autoComplete="current-password"/>}
- <label className="pc-pin-label">Transaction PIN<input required type="password" inputMode="numeric" name="pin" pattern="[0-9]{6}" maxLength={6} placeholder="Enter 6-digit PIN" autoComplete="off"/></label>
- {!order&&<input required type="password" inputMode="numeric" name="confirm" pattern="[0-9]{6}" maxLength={6} placeholder="Confirm PIN" autoComplete="off"/>}
+ <label className="pc-pin-label">Transaction PIN<input required type="password" inputMode="numeric" name="pin" pattern="[0-9]{4}" maxLength={4} placeholder="Enter 4-digit PIN" autoComplete="off"/></label>
+ {!order&&<input required type="password" inputMode="numeric" name="confirm" pattern="[0-9]{4}" maxLength={4} placeholder="Confirm PIN" autoComplete="off"/>}
  <button disabled={busy} className="primary">{busy?'Please wait…':order?(order.pilot?'Test purchase ₦':'Pay ₦')+order.amount.toLocaleString('en-NG'):'Save PIN'}</button></form>}
  {order&&<button className="outline" disabled={busy} onClick={close}>{state==='success'||state==='pending'||state==='refunded'?'Done':'Back'}</button>}</section>
 }
@@ -52,9 +52,9 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  },[]);
  useEffect(()=>{if(step==='pin')pinInput.current?.focus({preventScroll:true})},[step]);
  function dismiss(){if(!busyRef.current)close?.(completed)}
- function digit(value:string){if(!busyRef.current)setPin(p=>value==='back'?p.slice(0,-1):(p+value).slice(0,6))}
+ function digit(value:string){if(!busyRef.current)setPin(p=>value==='back'?p.slice(0,-1):(p+value).slice(0,4))}
  async function pay(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();if(busyRef.current||pin.length!==6||!readyStates.includes(state)||(requiresConsent&&!accepted))return;
+  e.preventDefault();if(busyRef.current||pin.length!==4||!readyStates.includes(state)||(requiresConsent&&!accepted))return;
   busyRef.current=true;setBusy(true);
   try{const result=await call({...order,action:'purchase',pin,acceptPilot:accepted});setState(result.status||'unavailable')}
   catch{setState('pending')}finally{setPin('');setBusy(false);busyRef.current=false}
@@ -73,9 +73,9 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  {requiresConsent&&<label className="pay-sheet-consent"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>{order.pilot?'Operator test only: reserve ₦218 for a single Tosy purchase. Do not retry before reconciliation.':'I agree to this live purchase. If confirmation is delayed, check history before retrying.'}</span></label>}
  {state!=='ready'&&<p className="pay-sheet-status" role="status">{state==='loading'?'Checking account…':messages[state]||'Unable to confirm payment.'}</p>}
  <button type="button" className="primary pay-sheet-pay" disabled={!readyStates.includes(state)||(requiresConsent&&!accepted)} onClick={()=>setStep('pin')}>Pay {amount}</button>
- </>:<form className="pay-sheet-pin" onSubmit={pay}><div className="pay-sheet-total compact"><small>Authorizing payment of</small><strong>{amount}</strong></div><label htmlFor="pay-pin">Enter your 6-digit transaction PIN</label><div className="pay-sheet-pin-wrap"><input ref={pinInput} id="pay-pin" type="password" inputMode="none" autoComplete="off" value={pin} maxLength={6} pattern="[0-9]{6}" required onChange={e=>setPin(e.target.value.replace(/\D/g,'').slice(0,6))} disabled={busy}/><div className="pay-sheet-dots" aria-hidden="true">{Array.from({length:6},(_,i)=><span key={i} className={i===pin.length?'active':''}>{i<pin.length?'●':''}</span>)}</div></div>
+ </>:<form className="pay-sheet-pin" onSubmit={pay}><div className="pay-sheet-total compact"><small>Authorizing payment of</small><strong>{amount}</strong></div><label htmlFor="pay-pin">Enter your 4-digit transaction PIN</label><div className="pay-sheet-pin-wrap"><input ref={pinInput} id="pay-pin" type="password" inputMode="none" autoComplete="off" value={pin} maxLength={4} pattern="[0-9]{4}" required onChange={e=>setPin(e.target.value.replace(/\D/g,'').slice(0,4))} disabled={busy}/><div className="pay-sheet-dots" aria-hidden="true">{Array.from({length:4},(_,i)=><span key={i} className={i===pin.length?'active':''}>{i<pin.length?'●':''}</span>)}</div></div>
  {state!=='ready'&&<p className="pay-sheet-status" role="status">{messages[state]||'Unable to confirm payment.'}</p>}
- <div className="pay-sheet-keypad">{['1','2','3','4','5','6','7','8','9','','0','back'].map((v,i)=>v?<button type="button" key={i} disabled={busy} aria-label={v==='back'?'Delete last digit':v} onClick={()=>digit(v)}>{v==='back'?'⌫':v}</button>:<span key={i}/>)}</div><button type="submit" className="primary pay-sheet-pay" disabled={busy||pin.length!==6||!readyStates.includes(state)}>{busy?'Processing…':'Confirm payment'}</button><p className="pay-sheet-foot">Your transaction PIN protects every payment.</p></form>}
+ <div className="pay-sheet-keypad">{['1','2','3','4','5','6','7','8','9','','0','back'].map((v,i)=>v?<button type="button" key={i} disabled={busy} aria-label={v==='back'?'Delete last digit':v} onClick={()=>digit(v)}>{v==='back'?'⌫':v}</button>:<span key={i}/>)}</div><button type="submit" className="primary pay-sheet-pay" disabled={busy||pin.length!==4||!readyStates.includes(state)}>{busy?'Processing…':'Confirm payment'}</button><p className="pay-sheet-foot">Your transaction PIN protects every payment.</p></form>}
  </div></div>;
  return typeof document!=='undefined'?createPortal(content,document.body):null;
 }

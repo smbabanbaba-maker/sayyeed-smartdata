@@ -1,6 +1,7 @@
 import {createClient} from '@supabase/supabase-js';
 import {createHmac} from 'node:crypto';
 import {admin} from '../../../lib/nomba';
+import {isTransactionPin} from '../../../lib/transaction-pin';
 import {providerFor,serviceIds} from '../../../lib/service-providers';
 import {tosyPilotAllowed,submitTosyPilot,TOSY_PILOT_PLAN_ID,TOSY_PILOT_RETAIL} from '../../../lib/tosy';
 import {isSak,sakAllowed,sakQuote,submitSak,validSakAccount} from '../../../lib/bilal-sak';
@@ -25,7 +26,7 @@ export async function POST(req:Request){
  if(pin.error)return reply('unavailable',503);
  return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active,provider,pilot:active&&!sak});
  }
- if(typeof x.pin!=='string'||!/^\d{4}$/.test(x.pin))return reply('invalid',400);
+ if(!isTransactionPin(x.pin))return reply('invalid',400);
  const digest='v2:'+createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('sayyeed-pin-v2:'+user.id+':'+x.pin).digest('hex');
  if(x.action==='setup'){
  if(typeof x.password!=='string'||!x.password)return reply('password',400);

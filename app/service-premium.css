@@ -195,3 +195,8 @@
 .shell.refmode.servicesview .sp-directory-group .entrybadge{top:-9px!important;right:-7px!important;font-size:7px!important;line-height:1.2!important;max-width:70px!important;white-space:nowrap!important}
 @media(min-width:720px){.shell.refmode.servicesview .sp-directory-group .smartgrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important}.sp-flight-route{grid-template-columns:1fr auto 1fr;align-items:center}.sp-flight-arrow{transform:rotate(-90deg)}}
 @media(max-width:360px){.shell.refmode.servicesview .sp-directory-group .smartgrid button small{font-size:10px!important}.shell.refmode.servicesview .sp-directory-group .smartgrid button{min-height:88px!important}.sp-option-row{gap:7px;padding:10px 8px}.sp-option-status{font-size:9px}.sp-intro-icon{width:42px;height:42px}.sp-flight-meta{grid-template-columns:1fr}.shell.servicepremium>main>header .mobilebrand{font-size:14px!important;gap:6px!important}}
+
+/* Compact, centered service labels; descriptive without implying live availability. */
+.shell.refmode.servicesview .sp-directory-group .smartgrid button{padding-top:18px!important;min-height:102px!important}
+.shell.refmode.servicesview .sp-directory-group .entrybadge{left:50%!important;right:auto!important;top:-12px!important;transform:translateX(-50%);max-width:none!important;font-size:8px!important;font-weight:700!important;line-height:1.2!important;padding:3px 5px!important;border-radius:6px!important;box-shadow:0 1px 3px #00000015!important}
+@media(max-width:360px){.shell.refmode.servicesview .sp-directory-group .entrybadge{font-size:7px!important;padding:3px 3px!important}.shell.refmode.servicesview .sp-directory-group .smartgrid button{min-height:96px!important}}

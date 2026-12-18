@@ -22,14 +22,14 @@ export default function Checkout({order,close}:{order?:Order;close?:()=>void}){
  try{const result=await call({...order,action:order?'purchase':'setup',password:f.get('password'),pin,acceptPilot:f.get('acceptPilot')==='on'});setState(result.status||'unavailable')}
  catch{setState(order?'pending':'unavailable')}finally{form.reset();setBusy(false)}
  }
- return <section className="sdwalletgroup checkoutbox"><h3>{order?'Review purchase':'Set or change transaction PIN'}</h3>
- {order&&<><p>{order.network} {order.bundle||order.service} · {order.phone}</p><strong>₦{order.amount.toLocaleString('en-NG')}</strong></>}
- <p role="status">{state==='loading'?'Checking account…':state==='mismatch'?'PINs do not match.':messages[state]}</p>
+ return <section className="sdwalletgroup checkoutbox premium-checkout"><div className="pc-checkout-heading"><span className="pc-checkout-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><div><h3>{order?'Review purchase':'Transaction PIN'}</h3><p>{order?'Confirm the amount and recipient':'Set or change your secure PIN'}</p></div></div>
+ {order&&<div className="pc-checkout-receipt"><small>Total payable</small><strong className="pc-checkout-amount">₦{order.amount.toLocaleString('en-NG')}</strong><dl><div><dt>Service</dt><dd>{order.service}</dd></div><div><dt>Plan</dt><dd>{order.bundle||order.network}</dd></div><div><dt>Recipient</dt><dd>{order.phone}</dd></div></dl></div>}
+ <p role="status" className={'pc-checkout-status pc-state-'+state}>{state==='loading'?'Checking account…':state==='mismatch'?'PINs do not match.':messages[state]}</p>
  {['ready','incorrect','password','mismatch','invalid'].includes(state)&&<form onSubmit={submit}>
- {order?.liveSak&&<label><input type="checkbox" name="acceptPilot" required/> I agree to this real Bilal purchase from my wallet. If confirmation is delayed, check history before trying again.</label>}{order?.pilot&&<label><input type="checkbox" name="acceptPilot" required/> Operator test only: I agree to reserve ₦218 from my own app wallet and send one 500 MB purchase to Tosy. The order will remain pending until the provider receipt is verified. Do not retry.</label>}
+ {order?.liveSak&&<label className="pc-consent"><input type="checkbox" name="acceptPilot" required/> I agree to this real Bilal purchase from my wallet. If confirmation is delayed, check history before trying again.</label>}{order?.pilot&&<label className="pc-consent"><input type="checkbox" name="acceptPilot" required/> Operator test only: I agree to reserve ₦218 from my own app wallet and send one 500 MB purchase to Tosy. The order will remain pending until the provider receipt is verified. Do not retry.</label>}
  {!order&&<input required type="password" name="password" placeholder="Current account password" autoComplete="current-password"/>}
- <input required type="password" inputMode="numeric" name="pin" pattern="[0-9]{6}" maxLength={6} placeholder="6-digit transaction PIN" autoComplete="off"/>
+ <label className="pc-pin-label">Transaction PIN<input required type="password" inputMode="numeric" name="pin" pattern="[0-9]{6}" maxLength={6} placeholder="Enter 6-digit PIN" autoComplete="off"/></label>
  {!order&&<input required type="password" inputMode="numeric" name="confirm" pattern="[0-9]{6}" maxLength={6} placeholder="Confirm PIN" autoComplete="off"/>}
  <button disabled={busy} className="primary">{busy?'Please wait…':order?(order.pilot?'Test purchase ₦':'Pay ₦')+order.amount.toLocaleString('en-NG'):'Save PIN'}</button></form>}
- {order&&<button className="outline" disabled={busy} onClick={close}>Close</button>}</section>
+ {order&&<button className="outline" disabled={busy} onClick={close}>{state==='success'||state==='pending'||state==='refunded'?'Done':'Back'}</button>}</section>
 }

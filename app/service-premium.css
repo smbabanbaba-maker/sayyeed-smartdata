@@ -200,3 +200,94 @@
 .shell.refmode.servicesview .sp-directory-group .smartgrid button{padding-top:18px!important;min-height:102px!important}
 .shell.refmode.servicesview .sp-directory-group .entrybadge{left:50%!important;right:auto!important;top:-12px!important;transform:translateX(-50%);max-width:none!important;font-size:8px!important;font-weight:700!important;line-height:1.2!important;padding:3px 5px!important;border-radius:6px!important;box-shadow:0 1px 3px #00000015!important}
 @media(max-width:360px){.shell.refmode.servicesview .sp-directory-group .entrybadge{font-size:7px!important;padding:3px 3px!important}.shell.refmode.servicesview .sp-directory-group .smartgrid button{min-height:96px!important}}
+
+/* Compact service density: avoid accumulated form gaps and margins. */
+.shell.servicepremium.refmode.innerpage:not(.walletview)>main>.content{padding:7px 10px 105px!important;gap:8px!important;align-content:start!important}
+.shell.servicepremium.refmode.innerpage:not(.walletview) .content>:is(.datahub:not(.cryptozen),.panel){padding:14px!important;margin:0 auto 9px!important;gap:7px!important;min-height:0!important;align-content:start!important;justify-content:flex-start!important;border-radius:20px!important}
+.shell.servicepremium .content>.datahub>:is(.datafieldlabel,label),.shell.servicepremium .content>.panel>label{margin:5px 0 0!important;line-height:1.35!important}
+.shell.servicepremium .content>.datahub>:is(.providergrid,.buydatanetworks,.edunetworks,.amountgrid,.cablegrid,.discogrid,.metertypes,.insurancecategories,.esimcountries,.datatabs,.dataplans){margin:0!important;gap:6px!important;padding-top:0!important}
+.shell.servicepremium .content>.datahub :is(.panelintro,.buydatatitle,.sp-intro){padding-bottom:9px!important;margin:0 0 3px!important;gap:9px!important}
+.shell.servicepremium .content>.datahub :is(.panelintro,.buydatatitle,.sp-intro) :is(h2,p){margin-top:0!important;margin-bottom:2px!important}
+.shell.servicepremium .content>.datahub :is(.sp-intro-icon,.panelicon){width:40px!important;height:40px!important}
+.shell.servicepremium .content>.datahub :is(.dataphone,.phoneentryrow),.shell.servicepremium .content>.panel .dataphone{min-height:46px!important;padding:0 11px!important;border-radius:11px!important}
+.shell.servicepremium .content>.datahub :is(.dataphone,.phoneentryrow) :is(input,select){min-height:44px!important;padding:6px 0!important}
+.shell.servicepremium .content>.datahub>select,.shell.servicepremium .content>.datahub>input:not([type=checkbox]):not([type=radio]),.shell.servicepremium .content>.datahub>label>input:not([type=checkbox]):not([type=radio]),.shell.servicepremium .content>.datahub>label>select{min-height:46px!important;padding:9px 11px!important;margin-top:4px!important}
+.shell.servicepremium.refmode.innerpage:not(.walletview) .content :is(.primary,.compactpay){min-height:46px!important;margin:3px 0 0!important;padding:10px 12px!important}
+.shell.servicepremium .content .outline{min-height:44px!important;margin:3px 0 0!important;padding:9px 12px!important}
+.shell.servicepremium .content>.datahub :is(.providergrid,.buydatanetworks,.edunetworks)>button{min-height:55px!important;padding:5px 2px!important;gap:3px!important}
+.shell.servicepremium .content>.datahub :is(.cablegrid,.discogrid)>button{min-height:63px!important;padding:5px 3px!important;gap:4px!important}
+.shell.servicepremium .content>.datahub :is(.providergrid,.buydatanetworks,.edunetworks)>button img{width:23px!important;height:23px!important}
+.shell.servicepremium .content>.datahub .amountgrid>button{min-height:43px!important;padding:7px 4px!important}
+.shell.servicepremium .content>.datahub .insuranceoption>span{min-height:64px!important;padding:7px 4px!important;gap:4px!important}
+.shell.servicepremium .content>.datahub .cashsummary,.shell.servicepremium .content>.datahub .datareview{margin:2px 0!important;padding:10px!important}
+.shell.servicepremium .content>.datahub .cashsummary>div{padding:6px 0!important}
+.shell.servicepremium .content>.datahub .cashsummary .cashreceive{padding:8px 0 2px!important}
+.shell.servicepremium .content>.datahub .cashsummary small{margin-top:5px!important}
+.shell.servicepremium .content>.datahub .carddisclaimer,.shell.servicepremium .content>.datahub .sp-info{margin:3px 0!important;padding:9px 10px!important;line-height:1.45!important}
+.shell.servicepremium .content>.datahub .eduempty{padding:10px!important;gap:5px!important;margin:2px 0!important}
+.shell.servicepremium .content>.datahub .transferstatus{margin:3px 0!important;padding:8px!important}
+.shell.servicepremium .content>.datahub .sp-option-list,.shell.servicepremium .content>.datahub .sp-flight-results{gap:6px!important;margin:4px 0!important}
+.shell.servicepremium .sp-option-row{padding:9px 10px;gap:8px}
+.shell.servicepremium .sp-option-icon{width:34px;height:34px}
+.shell.servicepremium .sp-flight-route{gap:6px;padding:9px;margin-bottom:4px}
+.shell.servicepremium .sp-flight-class{margin:5px 0}
+.shell.servicepremium .sp-counter{margin:1px 0 3px!important}
+.shell.servicepremium .content>.sp-sms textarea{padding:9px 10px!important}
+.shell.servicepremium .content>.sp-unavailable{padding:20px 14px!important;gap:8px!important}
+.shell.servicepremium .sp-unavailable-icon{width:60px;height:60px;border-radius:18px}
+.shell.servicepremium .sp-unavailable-icon svg{width:30px;height:30px}
+/* Buy Data: no stacked label/grid/field margins; show more plans on a phone. */
+.shell.servicepremium .content>.buydatareference{display:flex!important;flex-direction:column!important;gap:7px!important;justify-content:flex-start!important}
+.shell.servicepremium .content>.buydatareference .buydatatitle{margin:0 0 2px!important;padding-bottom:9px!important}
+.shell.servicepremium .content>.buydatareference .buydatatitle p{font-size:12px!important;line-height:1.3!important}
+.shell.servicepremium .content>.buydatareference .buydatatitle button{padding:7px 11px!important;min-height:36px!important}
+.shell.servicepremium .content>.buydatareference .phoneentry{margin:3px 0 0!important;gap:4px!important}
+.shell.servicepremium .content>.buydatareference .phoneentry label{margin:0 0 5px!important;font-size:13px!important;font-weight:700!important}
+.shell.servicepremium .content>.buydatareference .phoneentry .phoneentryrow{min-height:46px!important;height:46px!important;padding:0 11px!important}
+.shell.servicepremium .content>.buydatareference .phoneentry .phoneentryrow input#data-phone{height:44px!important;min-height:44px!important;padding:0!important;font-size:15px!important}
+.shell.servicepremium .content>.buydatareference .datatabs{margin:0!important;padding:0 0 2px!important;gap:5px!important;scrollbar-width:thin}
+.shell.servicepremium .content>.buydatareference .datatabs button{min-height:34px!important;padding:7px 9px!important;font-size:10px!important}
+.shell.servicepremium .content>.buydatareference .dataplanheading{margin:4px 0 0!important;gap:6px!important;align-items:center!important}
+.shell.servicepremium .content>.buydatareference .dataplanheading .datafieldlabel{margin:0!important}
+.shell.servicepremium .content>.buydatareference .dataplanheading small{font-size:10px!important;line-height:1.3!important;text-align:right}
+.shell.servicepremium .content>.buydatareference .dataplans{gap:6px!important;margin:0!important}
+.shell.servicepremium .content>.buydatareference .dataplans>button{min-height:75px!important;height:auto!important;padding:8px 5px!important;gap:5px!important;align-items:center!important;justify-content:center!important;border-radius:11px!important;text-align:center!important}
+.shell.servicepremium .content>.buydatareference .dataplans>button>strong{font-size:16px!important;line-height:1.18!important}
+.shell.servicepremium .content>.buydatareference .dataplans>button>span{gap:3px!important;justify-content:center!important;align-items:center!important}
+.shell.servicepremium .content>.buydatareference .dataplans>button>span small{font-size:9px!important;line-height:1.2!important}
+.shell.servicepremium .content>.buydatareference .dataplans>button>span b{font-size:14px!important;line-height:1.2!important}
+/* Live catalog and checkout remain readable with a smaller vertical rhythm. */
+.shell.servicepremium .premium-catalog .pc-heading{gap:9px;padding-bottom:10px;margin-bottom:10px}
+.shell.servicepremium .premium-catalog .pc-service-icon{width:40px;height:40px;border-radius:12px}
+.shell.servicepremium .premium-catalog .pc-form{gap:7px}
+.shell.servicepremium .premium-catalog .pc-recipient{gap:5px;margin-bottom:2px}
+.shell.servicepremium .premium-catalog .pc-input{min-height:46px;padding:0 10px}
+.shell.servicepremium .content .premium-catalog .pc-input input{min-height:44px!important;padding:6px 0!important}
+.shell.servicepremium .content .premium-catalog .pc-search input{min-height:40px!important}
+.shell.servicepremium .premium-catalog .pc-grid{gap:6px}
+.shell.servicepremium .premium-catalog .pc-plan{min-height:86px!important;padding:9px!important;gap:5px!important;border-radius:12px!important}
+.shell.servicepremium .premium-catalog .pc-plan-icon{width:25px;height:25px}
+.shell.servicepremium .premium-catalog .pc-plan-price{font-size:18px!important}
+.shell.servicepremium .premium-catalog .pc-summary{padding:10px;gap:7px;margin-top:2px}
+.shell.servicepremium .premium-catalog .pc-empty{padding:14px 10px;gap:5px}
+.shell.servicepremium .premium-catalog .pc-skeleton{gap:6px}
+.shell.servicepremium .premium-catalog .pc-skeleton i{height:86px}
+.shell.servicepremium .premium-checkout{padding:12px!important}
+.shell.servicepremium .premium-catalog .premium-checkout{padding:0!important}
+.shell.servicepremium .premium-checkout .pc-checkout-heading{padding-bottom:8px;gap:8px}
+.shell.servicepremium .premium-checkout .pc-checkout-receipt{padding:12px;gap:5px;margin-bottom:8px}
+.shell.servicepremium .premium-checkout .pc-checkout-receipt dl{padding-top:8px;gap:6px}
+.shell.servicepremium .premium-checkout form{gap:8px;margin:8px 0}
+.shell.servicepremium .premium-checkout .pc-consent{padding:9px}
+.shell.servicepremium .premium-checkout .pc-checkout-status{padding:8px;margin:5px 0}
+.shell.refmode.servicesview .sp-directory-groups{gap:8px}
+.shell.refmode.servicesview .sp-directory-group{padding:10px 8px 8px!important}
+.shell.refmode.servicesview .sp-directory-group h2{margin:0 0 8px!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid{gap:5px!important;row-gap:7px!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid button{min-height:87px!important;padding:15px 2px 5px!important;gap:5px!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid button>.service-entry-icon{width:35px!important;height:35px!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid button>.service-entry-icon svg{width:21px!important;height:21px!important}
+.shell.fundingservice .walletv2>#bank-funding{padding:13px!important}
+.shell.fundingservice #bank-funding .panel{padding:10px!important}
+@media(min-width:768px){.shell.servicepremium.refmode.innerpage:not(.walletview) .content>:is(.datahub:not(.cryptozen),.panel){padding:18px!important;gap:9px!important}.shell.servicepremium .content>.buydatareference{gap:9px!important}.shell.servicepremium .premium-catalog .pc-grid{gap:8px}.shell.servicepremium .premium-catalog .pc-plan{min-height:100px!important}}
+@media(max-width:360px){.shell.servicepremium.refmode.innerpage:not(.walletview) .content>:is(.datahub:not(.cryptozen),.panel){padding:11px!important}.shell.servicepremium .content>.buydatareference .dataplans>button>strong{font-size:14px!important}.shell.servicepremium .content>.buydatareference .dataplans>button>span b{font-size:13px!important}.shell.servicepremium .content>.buydatareference .dataplanheading small{font-size:9px!important}}

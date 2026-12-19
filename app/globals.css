@@ -959,3 +959,27 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 .shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-disclosure>summary{width:max-content;max-width:100%;cursor:pointer;text-decoration:underline;list-style:none;font-size:11px;color:white;}
 .shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-disclosure>summary::-webkit-details-marker{display:none;}
 .shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-disclosure[open]>small{display:block;margin-top:4px!important;}
+
+
+/* Recent wallet activity: short, tappable rows; full reference is in receipt. */
+.shell.refmode.walletview .walletv2 .wallet-recent-list{display:grid;gap:0;min-width:0;}
+.shell.refmode.walletview .walletv2 .wallet-recent-transaction{
+  display:grid!important;grid-template-columns:36px minmax(0,1fr) auto!important;align-items:center!important;gap:9px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;min-height:53px!important;height:auto!important;
+  border:0!important;border-top:1px solid #ede2e7!important;border-radius:0!important;padding:9px 0!important;margin:0!important;
+  background:transparent!important;box-shadow:none!important;text-align:left!important;color:#000!important;cursor:pointer;
+}
+.shell.refmode.walletview .walletv2 .wallet-recent-transaction:hover{background:#fbe9ef!important;}
+.shell.refmode.walletview .walletv2 .wallet-recent-icon{display:grid!important;place-items:center;width:36px;height:36px;min-width:36px;font-size:22px;font-weight:700;border-radius:11px;background:#fce3ea;color:#b00029!important;}
+.shell.refmode.walletview .walletv2 .wallet-recent-credit .wallet-recent-icon{background:#e4f5eb!important;color:#197449!important;}
+.shell.refmode.walletview .walletv2 .wallet-recent-meta,.shell.refmode.walletview .walletv2 .wallet-recent-amount{display:grid!important;gap:3px!important;min-width:0;line-height:1.2;}
+.shell.refmode.walletview .walletv2 .wallet-recent-meta strong{font-size:13px!important;font-weight:700;color:#000!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.shell.refmode.walletview .walletv2 .wallet-recent-meta small,.shell.refmode.walletview .walletv2 .wallet-recent-amount small{font-size:10px!important;line-height:1.3;color:#6b5a62!important;}
+.shell.refmode.walletview .walletv2 .wallet-recent-amount{text-align:right;white-space:nowrap;}
+.shell.refmode.walletview .walletv2 .wallet-recent-amount strong{font-size:13px!important;font-weight:750;color:#000!important;font-variant-numeric:tabular-nums;}
+.shell.refmode.walletview .walletv2 .wallet-recent-credit .wallet-recent-amount strong{color:#197449!important;}
+.shell.refmode.walletview .walletv2 .wallet-fee-toggle{font-size:11px!important;font-weight:650!important;width:auto!important;min-height:0!important;height:auto!important;padding:4px 0!important;white-space:nowrap;background:transparent!important;border:0!important;}
+.shell.refmode.walletview .walletv2 .wallet-fee-information{border-top:1px solid #eee0e5;padding:8px 0;display:grid;gap:5px;color:#000!important;}
+.shell.refmode.walletview .walletv2 .wallet-fee-information p{font-size:11px!important;line-height:1.4!important;margin:0!important;color:#000!important;}
+.shell.refmode.walletview .walletv2 .wallet-fee-information button{width:max-content!important;min-height:0!important;height:auto!important;padding:4px 0!important;background:transparent!important;color:#a50025!important;text-decoration:underline;border:0!important;font-size:11px!important;}
+@media(max-width:370px){.shell.refmode.walletview .walletv2 .wallet-recent-transaction{grid-template-columns:30px minmax(0,1fr) auto!important;gap:6px!important;}.shell.refmode.walletview .walletv2 .wallet-recent-icon{width:30px;height:30px;min-width:30px;font-size:19px;}.shell.refmode.walletview .walletv2 .wallet-recent-meta strong,.shell.refmode.walletview .walletv2 .wallet-recent-amount strong{font-size:12px!important;}}

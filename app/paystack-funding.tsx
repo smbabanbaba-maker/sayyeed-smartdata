@@ -90,7 +90,7 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
   </div>;
 }
 
-export default function PaystackFunding({ funding, onRefresh }: { funding: Funding; onRefresh: () => void }) {
+export default function PaystackFunding({ funding }: { funding: Funding }) {
   const {result,busy,message}=funding;
   const [consent,setConsent]=useState(false);
   if (result.state === 'disabled') return <NombaFunding/>;
@@ -108,11 +108,7 @@ export default function PaystackFunding({ funding, onRefresh }: { funding: Fundi
         <button className="wallet-bank-button" onClick={()=>void funding.copy()} aria-label="Copy bank account number">Copy</button>
       </div>
       <small className="wallet-bank-holder">{result.name}</small>
-      <details className="wallet-bank-disclosure"><summary>Details</summary>
-        <small className="wallet-bank-note">{result.creditPolicy==='net'?'Paystack fees deducted.':'Verified transfer credited.'} Max {money(result.maxKobo||0)}/transfer · {money(result.dailyKobo||0)}/day. Excess transfers require review.</small>
-        {result.pilot&&<small className="wallet-bank-note">Pilot only · Do not share.</small>}
-        <button className="wallet-bank-refresh" onClick={onRefresh}>Refresh balance</button>
-      </details>
+
     </> : <>
       <strong className="wallet-bank-caption">Personal bank account</strong>
       <small role="status">{result.state==='ready'?'Account created. Do not send money yet.':statuses[result.state]||'Unable to confirm your account.'}</small>
@@ -120,4 +116,19 @@ export default function PaystackFunding({ funding, onRefresh }: { funding: Fundi
     </>}
     {!!message&&<small className="wallet-bank-note" role="status">{message}</small>}
   </section>;
+}
+
+export function WalletFundingHeading({ funding, onRefresh }: { funding: Funding; onRefresh:()=>void }) {
+  const [open,setOpen]=useState(false);
+  const {result}=funding;
+  const available=result.state==='ready' && result.canTransfer;
+  return <>
+    <div className="sdwalletheading"><h2>Funding methods</h2>{available&&<button className="wallet-fee-toggle" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Fees &amp; limits {open?'−':'›'}</button>}</div>
+    {available&&open&&<div className="wallet-fee-information">
+      <p>{result.creditPolicy==='net'?'Paystack fees are deducted before wallet credit.':'Your wallet receives the verified transfer amount.'}</p>
+      <p>Maximum {money(result.maxKobo||0)} per transfer · {money(result.dailyKobo||0)} per day. Excess transfers require review.</p>
+      {result.pilot&&<p>Operator pilot only. Do not share this account.</p>}
+      <button type="button" onClick={onRefresh}>Refresh balance</button>
+    </div>}
+  </>;
 }

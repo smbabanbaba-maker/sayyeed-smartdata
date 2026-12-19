@@ -30,7 +30,10 @@ export function useWallet(userId: string, view: string) {
     };
     void read();
     window.addEventListener('focus', read);
-    return () => { active = false; window.removeEventListener('focus', read); };
+    const timer = ['Wallet','Fund Wallet'].includes(view) ? window.setInterval(() => {
+      if (document.visibilityState === 'visible') void read();
+    }, 15000) : undefined;
+    return () => { active = false; window.removeEventListener('focus', read); if(timer!==undefined)window.clearInterval(timer); };
   }, [userId, view, revision]);
   return { balance: data ? naira(data.balance_kobo) : error ? 'Unavailable' : 'Loading…',
     userId, entries: data?.entries, error, refresh: () => setRevision(v => v + 1) };

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node scripts/test-nomba.mjs && node scripts/test-checkout.mjs",
+    "test": "node scripts/test-nomba.mjs && node scripts/test-checkout.mjs && node scripts/test-paystack.mjs",
     "check:tosy": "node scripts/check-tosy.mjs"
   },
   "dependencies": {

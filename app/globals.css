@@ -921,3 +921,27 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
   .shell.homeview .smarttechbanner .home-bank-account{padding-left:6px;gap:3px;}
   .shell.homeview .smarttechbanner .home-bank-account>button{padding:5px 6px;}
 }
+
+/* Add money reveals bank details inside the existing wallet hero, not a second card. */
+.shell .walletv2 .sdwalletcard .wallet-hero-summary{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 8px;align-items:center;}
+.shell .walletv2 .sdwalletcard .wallet-hero-summary.funding-open{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;align-items:start;}
+.shell .walletv2 .sdwalletcard .wallet-hero-balance{min-width:0;}
+.shell .walletv2 .sdwalletcard .wallet-hero-balance h2{margin:3px 0 0!important;line-height:1.2!important;overflow-wrap:anywhere;}
+.shell .walletv2 .sdwalletcard .wallet-bank-funding{display:grid;gap:3px;min-width:0;border:0;border-left:1px solid #ffffff50;padding:0 0 0 12px;margin:0;background:transparent;box-shadow:none;color:white;align-content:start;}
+.shell .walletv2 .sdwalletcard .wallet-bank-accountline{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;}
+.shell .walletv2 .sdwalletcard .wallet-bank-name-and-number,.shell .walletv2 .sdwalletcard .wallet-bank-nomba{display:grid;gap:2px;min-width:0;}
+.shell .walletv2 .sdwalletcard .wallet-bank-caption{font-size:11px!important;line-height:1.2!important;font-weight:650;color:white;}
+.shell .walletv2 .sdwalletcard .wallet-bank-number{font-size:clamp(16px,4vw,23px)!important;font-weight:750;letter-spacing:.2px;line-height:1.2!important;overflow-wrap:anywhere;color:white;}
+.shell .walletv2 .sdwalletcard .wallet-bank-holder{font-size:11px!important;font-weight:650;line-height:1.25;overflow-wrap:anywhere;}
+.shell .walletv2 .sdwalletcard .wallet-bank-note,.shell .walletv2 .sdwalletcard .wallet-bank-funding>small{font-size:10px!important;line-height:1.35;opacity:.92;overflow-wrap:anywhere;}
+.shell .walletv2 .sdwalletcard .wallet-bank-button{width:max-content;max-width:100%;border:1px solid #ffffffbf!important;border-radius:7px!important;padding:6px 9px!important;min-height:32px;background:#ffffff16!important;color:white!important;font-size:11px!important;font-weight:700;line-height:1.15;cursor:pointer;}
+.shell .walletv2 .sdwalletcard .wallet-bank-button:disabled{opacity:.5;cursor:default;}
+.shell .walletv2 .sdwalletcard .wallet-bank-refresh{width:max-content;max-width:100%;padding:2px 0;border:0;background:transparent;color:#fff!important;text-decoration:underline;font-size:10px;line-height:1.4;}
+.shell .walletv2 .sdwalletcard .wallet-bank-consent{display:flex;align-items:flex-start;gap:6px;font-size:11px;line-height:1.35;}
+.shell .walletv2 .sdwalletcard .wallet-bank-consent input{width:16px;flex:0 0 16px;margin:2px 0 0;}
+@media(max-width:370px){
+  .shell .walletv2 .sdwalletcard .wallet-hero-summary.funding-open{grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);gap:6px;}
+  .shell .walletv2 .sdwalletcard .wallet-bank-funding{padding-left:7px;}
+  .shell .walletv2 .sdwalletcard .wallet-bank-button{padding:5px 6px!important;}
+  .shell .walletv2 .sdwalletcard .wallet-bank-number{font-size:15px!important;}
+}

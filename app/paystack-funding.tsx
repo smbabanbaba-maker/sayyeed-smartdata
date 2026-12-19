@@ -94,31 +94,28 @@ export default function PaystackFunding({ funding, onRefresh }: { funding: Fundi
   const {result,busy,message}=funding;
   const [consent,setConsent]=useState(false);
   if (result.state === 'disabled') return <NombaFunding/>;
-  return <section id="bank-funding" className="sdwalletgroup">
-    <h2>Personal bank account · Paystack</h2>
-    {result.state === 'missing' ? <div className="panel">
-      <p>Your bank is assigned automatically when a provider is available.</p>
-      <label style={{display:'flex',gap:8,alignItems:'flex-start'}}>
-        <input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} style={{width:'auto',flexShrink:0}}/>
+  return <section id="bank-funding" className="wallet-bank-funding" aria-label="Wallet bank account">
+    {result.state==='missing' ? <>
+      <strong className="wallet-bank-caption">Enable bank deposits</strong>
+      <label className="wallet-bank-consent">
+        <input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
         <span>{DVA_CONSENT_TEXT}</span>
       </label>
-      <button className="primary" disabled={busy||!consent} onClick={funding.consent}>{busy?'Submitting…':'Enable my bank account'}</button>
-    </div> : result.state === 'ready' ? <div className="panel">
-      {result.pilot&&<p>Operator pilot only. Do not share this account.</p>}
-      <p>{result.bank}</p>
-      {result.canTransfer ? <>
-        <strong style={{fontSize:'1.5rem',letterSpacing:1}}>{result.number}</strong>
-        <p>{result.name}</p>
-        <button className="outline" onClick={()=>void funding.copy()}>Copy account number</button>
-        <p>{result.creditPolicy==='net'?'Paystack fees are deducted before wallet credit.':'Your wallet receives the verified transfer amount.'}</p>
-        <p>Maximum transfer: {money(result.maxKobo||0)} · Daily limit: {money(result.dailyKobo||0)}. Transfers above limits require review.</p>
-        <p>Wallet updates after Paystack confirms your transfer.</p>
-        <button className="outline" onClick={onRefresh}>Refresh wallet balance</button>
-      </> : <p>Account created. Transfers are not enabled yet. Do not send money.</p>}
-    </div> : <>
-      <p role="status">{statuses[result.state]||'Unable to confirm your account.'}</p>
-      <button className="outline" disabled={busy} onClick={funding.refresh}>{busy?'Checking…':'Check again'}</button>
+      <button className="wallet-bank-button" disabled={busy||!consent} onClick={funding.consent}>{busy?'Submitting…':'Enable bank account'}</button>
+    </> : result.state==='ready' && result.canTransfer && result.number ? <>
+      <div className="wallet-bank-accountline">
+        <div className="wallet-bank-name-and-number"><span className="wallet-bank-caption">{result.bank}</span><strong className="wallet-bank-number">{result.number}</strong></div>
+        <button className="wallet-bank-button" onClick={()=>void funding.copy()} aria-label="Copy bank account number">Copy</button>
+      </div>
+      <small className="wallet-bank-holder">{result.name}</small>
+      <small className="wallet-bank-note">{result.creditPolicy==='net'?'Paystack fees deducted.':'Verified transfer credited.'} Max {money(result.maxKobo||0)}/transfer · {money(result.dailyKobo||0)}/day. Excess transfers require review.</small>
+      {result.pilot&&<small className="wallet-bank-note">Pilot only · Do not share.</small>}
+      <button className="wallet-bank-refresh" onClick={onRefresh}>Refresh balance</button>
+    </> : <>
+      <strong className="wallet-bank-caption">Personal bank account</strong>
+      <small role="status">{result.state==='ready'?'Account created. Do not send money yet.':statuses[result.state]||'Unable to confirm your account.'}</small>
+      {result.state!=='ready'&&<button className="wallet-bank-button" disabled={busy} onClick={funding.refresh}>{busy?'Checking…':'Check again'}</button>}
     </>}
-    {!!message&&<p role="status">{message}</p>}
+    {!!message&&<small className="wallet-bank-note" role="status">{message}</small>}
   </section>;
 }

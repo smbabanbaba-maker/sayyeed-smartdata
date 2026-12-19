@@ -29,12 +29,12 @@ export default function NombaFunding(){
  }catch{if(!signal?.aborted)setMessage('Bank funding is unavailable. Please do not transfer money.')}
  finally{if(!signal?.aborted)setBusy(false)}
  }
- return <section id="bank-funding" className="sdwalletgroup"><h2>Personal bank account · Nomba</h2>
- {!account&&<button className="outline" disabled={busy} onClick={()=>void load(missing)}>{busy?'Checking with Nomba…':missing?'Create my live Nomba account':'Check again'}</button>}
- {account&&<div className="panel">
+ return <section id="bank-funding" className="wallet-bank-funding"><strong className="wallet-bank-caption">Personal bank account · Nomba</strong>
+ {!account&&<button className="wallet-bank-button" disabled={busy} onClick={()=>void load(missing)}>{busy?'Checking with Nomba…':missing?'Create my live Nomba account':'Check again'}</button>}
+ {account&&<div className="wallet-bank-nomba">
  {account.pilot&&<p>Operator test only. Live account. Do not share or send money until verification is complete.</p>}
- <p>{account.bank}</p><strong>{account.number}</strong><p>{account.name}</p>
- {!account.pilot&&<button className="outline" onClick={async()=>{try{await navigator.clipboard.writeText(account.number);setMessage('Account number copied.')}catch{setMessage('Select the number to copy it.')}}}>Copy account number</button>}
+ <span className="wallet-bank-caption">{account.bank}</span><strong className="wallet-bank-number">{account.number}</strong><small>{account.name}</small>
+ {!account.pilot&&<button className="wallet-bank-button" onClick={async()=>{try{await navigator.clipboard.writeText(account.number);setMessage('Account number copied.')}catch{setMessage('Select the number to copy it.')}}}>Copy account number</button>}
  <p>Refresh your wallet after the bank confirms payment.</p></div>}
- <p role="status">{message}</p></section>
+ {!!message&&<small role="status">{message}</small>}</section>
 }

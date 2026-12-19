@@ -878,3 +878,46 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 .home-bank-account small{font-size:11px;line-height:1.4}
 .home-bank-account>small{flex-basis:100%}
 .home-bank-account>button{font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:8px;padding:8px 12px;color:inherit;background:transparent;flex-shrink:0;cursor:pointer}
+
+
+/* Compact Home header: balance and deposit account share one row. */
+.shell.homeview.refmode .smartdash>.smarttechbanner,
+.shell.homeview .smartdash>.smarttechbanner{
+  padding:9px 12px!important;border-radius:14px!important;min-height:0!important;
+}
+.shell.homeview.refmode .smarttechbanner .smartgreet,
+.shell.homeview .smarttechbanner .smartgreet{
+  padding:0 0 5px!important;margin:0 0 5px!important;border-bottom:1px solid #ffffff38;min-height:0!important;
+}
+.shell.homeview.refmode .smarttechbanner .smartgreet h2,
+.shell.homeview .smarttechbanner .smartgreet h2{
+  font-size:14px!important;line-height:1.25!important;margin:0!important;
+}
+.home-wallet-summary{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:10px;margin:0 0 7px;}
+.home-wallet-summary:not(:has(.home-bank-account)){grid-template-columns:minmax(0,1fr);}
+.home-balance-value{min-width:0}
+.shell.homeview .smarttechbanner .home-balance-value .smartbalhead{justify-content:flex-start;gap:5px;}
+.shell.homeview.refmode .smarttechbanner .home-balance-value .smartbalhead span,
+.shell.homeview .smarttechbanner .home-balance-value .smartbalhead span{font-size:11px!important;line-height:1.2!important;}
+.shell.homeview.refmode .smarttechbanner .home-balance-value .smartbalhead button,
+.shell.homeview .smarttechbanner .home-balance-value .smartbalhead button{width:23px!important;height:23px!important;min-width:23px!important;padding:3px!important;}
+.shell.homeview .smarttechbanner .home-balance-value h2{font-size:clamp(18px,4.5vw,25px)!important;line-height:1.2!important;margin:2px 0 0!important;overflow-wrap:anywhere;}
+.shell.homeview .smarttechbanner .home-bank-account{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center;
+  padding:3px 0 3px 10px;margin:0;border:0;border-left:1px solid #ffffff45;min-width:0;
+}
+.shell.homeview .smarttechbanner .home-bank-account>div{gap:3px;min-width:0;}
+.shell.homeview .smarttechbanner .home-bank-account>div>span{font-size:11px;line-height:1.2;letter-spacing:0;}
+.shell.homeview .smarttechbanner .home-bank-account strong{font-size:clamp(14px,3.8vw,21px);line-height:1.2;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;}
+.shell.homeview .smarttechbanner .home-bank-account>button{font-size:11px!important;line-height:1.15;padding:6px 8px;min-height:32px;border-radius:7px;}
+.shell.homeview .smarttechbanner .home-bank-account>small{grid-column:1/-1;font-size:10px;}
+.shell.homeview.refmode .smarttechbanner .smartactions,
+.shell.homeview .smarttechbanner .smartactions{gap:6px!important;margin:0!important;}
+.shell.homeview.refmode .smarttechbanner .smartactions button,
+.shell.homeview .smarttechbanner .smartactions button{min-height:34px!important;padding:4px 7px!important;font-size:11px!important;}
+@media(max-width:370px){
+  .shell.homeview.refmode .smartdash>.smarttechbanner,.shell.homeview .smartdash>.smarttechbanner{padding:8px!important;}
+  .home-wallet-summary{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5px;}
+  .shell.homeview .smarttechbanner .home-bank-account{padding-left:6px;gap:3px;}
+  .shell.homeview .smarttechbanner .home-bank-account>button{padding:5px 6px;}
+}

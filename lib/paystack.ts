@@ -34,6 +34,30 @@ export function creditPolicy(env = process.env) {
   return { policy, max, daily };
 }
 
+// Account level is server-controlled. Never accept tier or KYC claims from
+// editable user_metadata, localStorage, a deposit event, or a checkout body.
+// Every verified registration starts at Tier 1; higher tiers require a real
+// provider-backed identity workflow before they may be assigned.
+export const accountTier = 1 as const;
+export const publicTierOneLimits = Object.freeze({ max: 1_000_000, daily: 5_000_000 });
+export const plannedHigherTierLimits = Object.freeze({
+  tier2: Object.freeze({ max: 5_000_000, daily: 20_000_000 }),
+  tier3: Object.freeze({ max: 20_000_000, daily: 100_000_000 })
+});
+export function depositPolicy(userId: string, env = process.env) {
+  const pilot = creditPolicy(env);
+  if (!pilot) return null;
+  const operator = !!env.PAYSTACK_OPERATOR_USER_ID && env.PAYSTACK_OPERATOR_USER_ID === userId;
+  // Keep the existing pilot exposure limits until public readiness is
+  // confirmed. Public customers receive only the server-owned Tier 1 caps.
+  // Once a public DVA is issued, continue to apply its tier cap to actual
+  // incoming transfers even if new account enrollment is later paused.
+  if (!operator && env.PAYSTACK_IDENTITY_MODE === 'basic-approved')
+    return { policy: pilot.policy, ...publicTierOneLimits };
+  return pilot;
+}
+
+
 export function verifySignature(raw: string | Buffer, signature: string | null, secret: string) {
   if (!secret || !signature || !/^[a-f0-9]{128}$/i.test(signature)) return false;
   const expected = createHmac('sha512', secret).update(raw).digest();

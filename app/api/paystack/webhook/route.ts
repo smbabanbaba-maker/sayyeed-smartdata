@@ -1,5 +1,5 @@
 import { admin } from '../../../../lib/nomba';
-import { creditPolicy, isCustomer, isReference, liveConfigured, verifiedDeposit, verifyWebhook } from '../../../../lib/paystack';
+import { depositPolicy, isCustomer, isReference, liveConfigured, verifiedDeposit, verifyWebhook } from '../../../../lib/paystack';
 import { accountTable, claimColumns, paystack, reconcile, type Claim } from '../../../../lib/paystack-provider';
 
 export const runtime = 'nodejs';
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       claim = await reconcile(db, saved.data as Claim);
     }
     if (!claim || claim.customer_code !== payment.customer || claim.account_number !== payment.account) return reply(503);
-    const policy = creditPolicy();
+    const policy = depositPolicy(claim.user_id);
     if (!policy) return reply(503);
     const result = await db.rpc('sayyeed_credit_paystack', {
       customer: payment.customer, acct: payment.account, tx: payment.id, ref: payment.reference,

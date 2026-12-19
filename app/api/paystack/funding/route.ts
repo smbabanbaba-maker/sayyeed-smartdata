@@ -1,5 +1,5 @@
 import { admin } from '../../../../lib/nomba';
-import { creditPolicy, fundingEnabled, isBank, profileDetails, defaultBank } from '../../../../lib/paystack';
+import { depositPolicy, fundingEnabled, isBank, profileDetails, defaultBank } from '../../../../lib/paystack';
 import { hasEnrollmentConsent } from '../../../../lib/paystack-enrollment';
 import { accountTable, availableBanks, claimColumns, paystack, reconcile, type Claim } from '../../../../lib/paystack-provider';
 
@@ -72,7 +72,7 @@ async function funding(req: Request, create: boolean) {
     const publicFunding = process.env.PAYSTACK_PUBLIC_FUNDING_ENABLED === 'true' &&
       process.env.PAYSTACK_IDENTITY_MODE === 'basic-approved';
     const pilotFunding = process.env.PAYSTACK_PILOT_TRANSFERS_ENABLED === 'true';
-    const policy = creditPolicy()!;
+    const policy = depositPolicy(user.id)!;
     return reply({ state: 'ready', ...(publicFunding || pilotFunding ? { name: claim.account_name, number: claim.account_number } : {}),
       bank: claim.bank_name, canTransfer: publicFunding || pilotFunding, pilot: !publicFunding, creditPolicy: policy.policy,
       maxKobo: policy.max, dailyKobo: policy.daily });

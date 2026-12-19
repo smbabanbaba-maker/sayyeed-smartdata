@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { accountDetails, defaultBank, creditPolicy, fundingEnabled, liveConfigured, profileDetails, verifiedDeposit, verifySignature, verifyWebhook } from '../lib/paystack.ts';
+import { accountDetails, defaultBank, creditPolicy, depositPolicy, publicTierOneLimits, accountTier, fundingEnabled, liveConfigured, profileDetails, verifiedDeposit, verifySignature, verifyWebhook } from '../lib/paystack.ts';
 
 // Synthetic credentials and records. No network or live provider calls.
 import { DVA_CONSENT_VERSION, hasEnrollmentConsent } from '../lib/paystack-enrollment.ts';
@@ -44,6 +44,13 @@ assert.equal(fundingEnabled('operator',{...env,PAYSTACK_IDENTITY_MODE:'unknown'}
 assert.equal(fundingEnabled('operator',{...env,PAYSTACK_IDENTITY_MODE:'basic-pilot'}),true);
 assert.equal(fundingEnabled('other',{...env,PAYSTACK_IDENTITY_MODE:'basic-pilot',PAYSTACK_PUBLIC_FUNDING_ENABLED:'true'}),false);
 assert.equal(creditPolicy({...env,PAYSTACK_CREDIT_POLICY:''}),null);
+assert.equal(accountTier,1);
+assert.deepEqual(publicTierOneLimits,{max:1_000_000,daily:5_000_000});
+assert.deepEqual(depositPolicy('operator',env),{policy:'net',max:50000,daily:100000});
+assert.deepEqual(depositPolicy('other',{...env,PAYSTACK_IDENTITY_MODE:'basic-pilot'}),{policy:'net',max:50000,daily:100000});
+assert.deepEqual(depositPolicy('other',{...env,PAYSTACK_PUBLIC_FUNDING_ENABLED:'true'}),{policy:'net',max:1_000_000,daily:5_000_000});
+assert.equal(depositPolicy('other',{...env,PAYSTACK_CREDIT_POLICY:''}),null);
+
 const customer={domain:'live',email:'test@example.invalid',customer_code:'CUS_synthetic1',dedicated_account:{
   id:123,active:true,assigned:true,currency:'NGN',account_number:'0123456789',account_name:'TEST CUSTOMER',
   bank:{name:'Wema Bank',slug:'wema-bank'}}};

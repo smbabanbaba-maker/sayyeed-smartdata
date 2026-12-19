@@ -1,0 +1,17 @@
+.account-tier-panel{max-width:680px;margin:0 auto;display:grid;gap:12px;padding-bottom:10px}
+.account-tier-hero{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px;border:1px solid #ff9ab5;border-radius:20px;background:linear-gradient(135deg,#790018,#c50030);color:#fff!important;box-shadow:0 8px 20px #50001430}
+.account-tier-hero small{font-size:10px;font-weight:700;letter-spacing:.08em;color:#fff!important}
+.account-tier-hero h2{font-size:28px;margin:5px 0;color:#fff!important}
+.account-tier-hero p{margin:0;color:#fff!important;font-size:13px}
+.account-tier-mark{width:60px;height:60px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff6e;border-radius:16px;font-size:30px;font-weight:800;color:white!important}
+.account-tier-card{padding:17px;background:#fff7f9;color:#17131a;border:1px solid #ecdae1;border-radius:18px;display:grid;gap:12px}
+.account-tier-card h3,.account-tier-card p{margin:0;color:#17131a!important}
+.account-tier-card h3{font-size:15px}.account-tier-card p{font-size:13px;line-height:1.5}
+.account-tier-limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.account-tier-limits>div{padding:12px;background:#f9e7ed;border-radius:12px;display:grid;gap:5px;min-width:0}
+.account-tier-limits small,.account-tier-upgrade small{font-size:11px;color:#634a56!important}
+.account-tier-limits strong{font-size:clamp(18px,4.5vw,24px);color:#790018!important;overflow-wrap:anywhere}
+.account-tier-upgrade{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #e9d8de;padding:10px 0}
+.account-tier-upgrade>div{display:grid;gap:5px}.account-tier-upgrade>span{font-size:11px;color:#654752!important;white-space:nowrap}.account-tier-upgrade strong{color:#191019!important}
+.account-tier-card .outline{background:white;color:#790018!important;border:1px solid #c68095;padding:10px;border-radius:10px;font-weight:650}
+@media(max-width:440px){.account-tier-hero{padding:16px}.account-tier-card{padding:13px}.account-tier-mark{width:48px;height:48px}.account-tier-upgrade{flex-wrap:wrap}}

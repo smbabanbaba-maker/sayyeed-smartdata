@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {providerFor} from '../../../lib/service-providers';
-import {tosyDataPlans,tosyCablePlans,tosyDiscos,tosyNetworks} from '../../../lib/tosy-catalog';
+import {tosyDataPlans,tosyNetworks} from '../../../lib/tosy-catalog';
 import {admin} from '../../../lib/nomba';
 import {tosyPilotAllowed,TOSY_PILOT_PLAN_ID} from '../../../lib/tosy';
 export const dynamic='force-dynamic';
@@ -18,14 +18,15 @@ export async function GET(request:Request){
   if(network==='MTN'&&token){
    try{const {data:{user},error}=await admin().auth.getUser(token);pilot=!error&&!!user?.email_confirmed_at&&tosyPilotAllowed(user.id)}catch{}
   }
-  return reply({...snapshot,pilot,plans:tosyDataPlans.filter(p=>p.network===network).map(({cost,...p})=>({...p,pilot:pilot&&p.id===TOSY_PILOT_PLAN_ID}))});
+  if(!pilot)return reply({available:false,purchasable:false,error:'Live data checkout has not been verified',plans:[]},503);
+  return reply({...snapshot,pilot,plans:tosyDataPlans.filter(p=>p.network===network&&p.id===TOSY_PILOT_PLAN_ID).map(({cost,...p})=>({...p,pilot:true}))});
  }
  if(service==='networks')return reply({...snapshot,networks:Object.entries(tosyNetworks).map(([name,id])=>({id,name}))});
  if(service==='cable'){
   if(!['DSTV','GOTV','STARTIMES'].includes(cable))return reply({error:'Unsupported cable provider'},400);
-  return reply({...snapshot,plans:tosyCablePlans.filter(p=>p.name.toUpperCase().startsWith(cable)).map(({cost,...p})=>({...p,price:cost}))});
+  return reply({available:false,purchasable:false,error:'Live cable pricing has not been verified',plans:[]},503);
  }
- if(service==='discos')return reply({...snapshot,discos:tosyDiscos});
+ if(service==='discos')return reply({available:false,purchasable:false,error:'Live electricity providers have not been verified',discos:[]},503);
  if(service==='exams')return reply({available:false,source:providerFor('exam'),purchasable:false,error:'Live exam catalog not verified'},503);
  return reply({error:'Invalid catalog request'},400);
 }

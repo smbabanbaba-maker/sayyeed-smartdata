@@ -57,7 +57,7 @@ export async function GET(req:Request){
  try{
   if(provider==='bilal'&&Object.hasOwn(bilalPaths,service)){
    const key=process.env.BILAL_API_KEY;
-   if(!key)return failure(503,'Bilal credentials unavailable');
+   if(!key||key.startsWith('sk_test_'))return failure(503,'Live Bilal credentials unavailable');
    const url=new URL(bilalPaths[service],'https://bilalsadasub.com');
    if(service==='flights'){
     const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];

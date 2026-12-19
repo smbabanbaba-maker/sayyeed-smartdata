@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './account';
 import { DVA_CONSENT_TEXT } from '../lib/paystack-enrollment';
-import NombaFunding from './nomba-funding';
 
 type FundingState = { state: string; bank?: string; number?: string; name?: string; pilot?: boolean;
   autoRequested?: boolean; canTransfer?: boolean; creditPolicy?: 'gross'|'net'; maxKobo?: number; dailyKobo?: number };
@@ -85,7 +84,7 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
       {!!message&&<small role="status">{message}</small>}
     </> : <>
       <div><span>Personal bank account</span><small>{result.state==='missing'?'Enable wallet deposits':result.state==='ready'?'Deposits not enabled yet':statuses[result.state]||'Bank account unavailable'}</small></div>
-      {result.state!=='loading'&&<button type="button" onClick={openWallet}>Details</button>}
+      {result.state!=='loading'&&<button type="button" onClick={openWallet} >Check account</button>}
     </>}
   </div>;
 }
@@ -93,7 +92,7 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
 export default function PaystackFunding({ funding }: { funding: Funding }) {
   const {result,busy,message}=funding;
   const [consent,setConsent]=useState(false);
-  if (result.state === 'disabled') return <NombaFunding/>;
+  if (result.state === 'disabled') return null;
   return <section id="bank-funding" className="wallet-bank-funding" aria-label="Wallet bank account">
     {result.state==='missing' ? <>
       <strong className="wallet-bank-caption">Enable bank deposits</strong>

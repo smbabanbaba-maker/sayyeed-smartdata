@@ -1,4 +1,6 @@
-import {enabled} from '../../../../lib/nomba';
+import {fundingEnabled} from '../../../../lib/paystack';
+import {sakAllowed} from '../../../../lib/bilal-sak';
+import {tosyPilotAllowed} from '../../../../lib/tosy';
 import {NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 export const dynamic='force-dynamic';
@@ -10,11 +12,14 @@ export async function GET(request:Request){
  const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!url||!key)return reply({error:'Authentication unavailable'},503);
  try{
- const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+token}}});
- const {data,error}=await db.auth.getUser(token);
- if(error||!data.user)return reply({error:'Authentication required'},401);
- const ledger=await db.rpc('sayyeed_wallet_summary',{});
- const valid=!ledger.error&&typeof ledger.data?.balance_kobo==='string'&&Array.isArray(ledger.data?.entries);
- return reply({account:'verified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.BILAL_API_KEY),paymentGateway:enabled(data.user.id)?'Nomba configured':'not enabled',livePurchases:false,refunds:false,developerSandbox:true});
+  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+token}}});
+  const {data,error}=await db.auth.getUser(token);
+  if(error||!data.user)return reply({error:'Authentication required'},401);
+  const user=data.user;
+  const verified=!!user.email_confirmed_at;
+  // These are capabilities, not claims that checkout or account assignment has succeeded.
+  const ledger=await db.rpc('sayyeed_wallet_summary',{});
+  const valid=!ledger.error&&typeof ledger.data?.balance_kobo==='string'&&Array.isArray(ledger.data?.entries);
+  return reply({account:verified?'verified':'unverified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.BILAL_API_KEY&&!process.env.BILAL_API_KEY.trim().startsWith('sk_test_')),paymentGateway:verified&&fundingEnabled(user.id)?'Paystack enabled':'not enabled',funding:verified&&fundingEnabled(user.id),pilotData:verified&&tosyPilotAllowed(user.id),pilotSak:verified&&sakAllowed(user.id),livePurchases:false,refunds:false,developerSandbox:false});
  }catch{return reply({error:'Service temporarily unavailable'},503)}
 }

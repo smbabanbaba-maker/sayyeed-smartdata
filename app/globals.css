@@ -983,3 +983,8 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 .shell.refmode.walletview .walletv2 .wallet-fee-information p{font-size:11px!important;line-height:1.4!important;margin:0!important;color:#000!important;}
 .shell.refmode.walletview .walletv2 .wallet-fee-information button{width:max-content!important;min-height:0!important;height:auto!important;padding:4px 0!important;background:transparent!important;color:#a50025!important;text-decoration:underline;border:0!important;font-size:11px!important;}
 @media(max-width:370px){.shell.refmode.walletview .walletv2 .wallet-recent-transaction{grid-template-columns:30px minmax(0,1fr) auto!important;gap:6px!important;}.shell.refmode.walletview .walletv2 .wallet-recent-icon{width:30px;height:30px;min-width:30px;font-size:19px;}.shell.refmode.walletview .walletv2 .wallet-recent-meta strong,.shell.refmode.walletview .walletv2 .wallet-recent-amount strong{font-size:12px!important;}}
+
+/* Real-payment launch: a single available wallet action fills the hero. */
+.shell.refmode .smartactions > button:only-child,
+.shell.refmode .walletcta > button:only-child { grid-column:1 / -1; width:100%; }
+.shell.refmode .walletv2 .sdwalletactions { grid-template-columns:repeat(2,minmax(0,1fr)); }

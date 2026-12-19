@@ -37,3 +37,6 @@ Provider documentation: https://paystack.com/docs/payments/dedicated-virtual-acc
 
 ### Automatic enrollment
 Registration captures optional, explicit versioned wallet consent. After email confirmation and a successful login the Home dashboard requests assignment automatically only if the authenticated server confirms eligibility and consent. The user sees the bank and real account number with a copy control when confirmed. Existing users without consent can consent once from Fund Wallet. Pending requests poll read-only, and the unique claim still prevents duplicate assignments. The initial pilot/public switches and provider identity requirements are unchanged.
+
+### Owner's requested public deposit policy (20 December 2026)
+Approved target for the eventual public launch: NGN 10,000 per transfer (1,000,000 kobo) and NGN 50,000 per day (5,000,000 kobo), with actual Paystack fees deducted. These values do not change the existing operator-only limits. Do not enable public funding until Paystack confirms the merchant's applicable customer identity verification requirements, the account creation flow supports them, and live purchase fulfillment and reconciliation are verified. Keep webhook signature checks, account ownership checks, transaction PIN, duplicate protection, and ledger integrity protections.

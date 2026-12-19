@@ -945,3 +945,12 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
   .shell .walletv2 .sdwalletcard .wallet-bank-button{padding:5px 6px!important;}
   .shell .walletv2 .sdwalletcard .wallet-bank-number{font-size:15px!important;}
 }
+/* Override older full-width wallet button rules inside the compact account row. */
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-accountline{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:5px!important;}
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-number{font-size:clamp(14px,3.6vw,20px)!important;white-space:nowrap!important;letter-spacing:0!important;font-variant-numeric:tabular-nums;}
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-button{width:auto!important;max-width:100%!important;min-width:0!important;min-height:30px!important;height:auto!important;justify-self:start!important;flex:0 0 auto!important;padding:5px 9px!important;}
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-refresh{width:max-content!important;max-width:100%!important;min-height:0!important;height:auto!important;justify-self:start!important;margin:0!important;padding:2px 0!important;}
+.shell.refmode.walletview .walletv2 .sdwalletcard .wallet-hero-summary.funding-open{margin-bottom:5px!important;}
+.shell.refmode.walletview .walletv2 .sdwalletcard .wallet-hero-summary.funding-open #bank-funding{gap:2px!important;}
+@media(max-width:400px){.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-number{font-size:14px!important;}.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-button{padding:5px 6px!important;}}
+@media(max-width:340px){.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-accountline{grid-template-columns:minmax(0,1fr)!important;}}

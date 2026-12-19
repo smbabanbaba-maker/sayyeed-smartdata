@@ -5,6 +5,11 @@ export type Bank = typeof banks[number];
 export const isBank = (value: unknown): value is Bank =>
   typeof value === 'string' && (banks as readonly string[]).includes(value);
 
+// Bank allocation is deterministic; only use a provider returned as available.
+export function defaultBank(available: readonly string[]): Bank | undefined {
+  return banks.find(bank => available.includes(bank));
+}
+
 // Never point a preview deployment or a test key at the live wallet ledger.
 export function liveConfigured(env = process.env) {
   return env.VERCEL_ENV === 'production' && env.PAYSTACK_LIVE_WEBHOOK_ENABLED === 'true' &&

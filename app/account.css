@@ -358,3 +358,5 @@
 .auth-login-benefits svg{width:21px;height:21px;flex:none}
 @media(max-width:360px){.account-screen.auth-mode-login{padding-inline:13px}.account-screen.auth-mode-login .auth-panel input{padding-left:109px!important;font-size:13px!important}.account-screen.auth-mode-login .auth-panel :is(.auth-text-field,.auth-field)>:is(span,label){left:36px;font-size:11px}.account-screen.auth-mode-login .auth-panel .auth-icon{left:10px;width:18px;height:18px}.auth-login-benefits span{font-size:9px}}
 @media(max-height:740px){.account-screen.auth-mode-login{padding-top:15px;padding-bottom:20px}.account-screen.auth-mode-login .auth-mast{padding-bottom:12px}.auth-biometric-preview{margin:10px 0;gap:4px}.auth-or{margin:8px auto}.auth-login-benefits{margin-top:16px}.account-screen.auth-mode-login .auth-login-heading{margin-bottom:10px}}
+
+.wallet-enrollment-consent{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:12px;line-height:1.5;color:inherit;text-align:left}.wallet-enrollment-consent input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;flex:0 0 18px;accent-color:#e91b48}

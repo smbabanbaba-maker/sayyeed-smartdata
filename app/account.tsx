@@ -3,6 +3,7 @@
 import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import './account.css';
+import { DVA_CONSENT_TEXT, DVA_CONSENT_VERSION } from '../lib/paystack-enrollment';
 
 type Mode = 'login' | 'register' | 'forgot' | 'recovery';
 type WalletDatabase = {
@@ -115,7 +116,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         const fullName = String(fields.get('name') || '').trim();
         if (!fullName) throw new Error('Enter your full name.');
         const { data, error } = await auth().signUp({ email: address, password, options: {
-          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')) }
+          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), ...(fields.get('walletConsent') === 'on' ? { paystack_dva_consent: DVA_CONSENT_VERSION } : {}) }
         } });
         if (error) throw error;
         if (!data.session) {
@@ -181,6 +182,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
             {mode!=='recovery'&&<label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => {setEmail(e.target.value);setEmailValid(e.target.validity.valid);}} autoComplete="email" required/>{email && emailValid && <span className="auth-email-check" aria-label="Email format valid">✓</span>}</div></label>}
             {mode!=='forgot'&&<PasswordField register={mode==='register'||mode==='recovery'}/>}
             {(mode==='register'||mode==='recovery')&&<PasswordField register confirm/>}{mode==='login'&&<button type="button" className="account-link" disabled={busy} onClick={()=>switchTo('forgot')}>Forgot password?</button>}
+            {mode==='register'&&<label className="wallet-enrollment-consent"><input type="checkbox" name="walletConsent"/><span>{DVA_CONSENT_TEXT} Your account number will appear automatically after email verification and provider approval.</span></label>}
             <button className="auth-submit" disabled={busy || accepted || (mode==='recovery'&&!recoveryVerified)} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{title}<span aria-hidden="true">→</span></>}</button>
           </form>}
         {(mode==='forgot'||mode==='recovery')?<button className="account-link" type="button" disabled={busy} onClick={()=>{if(mode==='recovery'){void auth().signOut({scope:'local'}).then(({error})=>{if(error){setMessage('Unable to sign out. Try again.');return;}history.replaceState(null,'',location.pathname);setRecoveryVerified(false);switchTo('login')})}else switchTo('login')}}>Back to sign in</button>:ready && <p className="auth-footer">{mode === 'login' ? 'Don’t have an account?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Sign Up' : 'Sign in'}</button></p>}

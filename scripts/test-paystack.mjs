@@ -2,9 +2,15 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { accountDetails, creditPolicy, fundingEnabled, liveConfigured, profileDetails, verifiedDeposit, verifySignature, verifyWebhook } from '../lib/paystack.ts';
+import { accountDetails, defaultBank, creditPolicy, fundingEnabled, liveConfigured, profileDetails, verifiedDeposit, verifySignature, verifyWebhook } from '../lib/paystack.ts';
 
 // Synthetic credentials and records. No network or live provider calls.
+import { DVA_CONSENT_VERSION, hasEnrollmentConsent } from '../lib/paystack-enrollment.ts';
+assert.equal(hasEnrollmentConsent({paystack_dva_consent:DVA_CONSENT_VERSION}),true);
+for(const metadata of [null,{}, {paystack_dva_consent:true},{paystack_dva_consent:'old'}]) assert.equal(hasEnrollmentConsent(metadata),false);
+assert.equal(defaultBank(['titan-paystack','wema-bank']),'wema-bank');
+assert.equal(defaultBank(['titan-paystack']),'titan-paystack');
+assert.equal(defaultBank(['unrecognized-bank']),undefined);
 const secret = 'synthetic-test-secret';
 const raw = JSON.stringify({event:'charge.success', data:{id:1}});
 const sig = createHmac('sha512', secret).update(raw).digest('hex');

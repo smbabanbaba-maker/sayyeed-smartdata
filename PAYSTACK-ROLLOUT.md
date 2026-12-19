@@ -1,6 +1,6 @@
 # EL SAYYEED SUB — Paystack DVA integration
 
-This branch is for review, not an activated payment system. The existing Nomba route and wallet ledger are preserved. Paystack account numbers are not sent to clients until transfer permission is explicitly configured. DVA requests require a verified email, valid full name/phone, bank choice and customer consent. The app sends those details to Paystack, which uses the selected bank to issue the account. This implementation does not collect BVNs or identity documents.
+This branch is for review, not an activated payment system. The existing Nomba route and wallet ledger are preserved. Paystack account numbers are not sent to clients until transfer permission is explicitly configured. DVA requests require a verified email, valid full name/phone, customer consent and provider availability. The app sends those details to Paystack, which uses the automatically selected supported bank (Wema preferred, Titan fallback) to issue the account. This implementation does not collect BVNs or identity documents.
 
 ## Before enabling live deposits
 
@@ -34,3 +34,6 @@ Do not commit secrets or expose them via NEXT_PUBLIC_.
 Keep switches unset/false initially. Never use live test events or test keys against the production ledger. A bank account is issued once per user after consent; pending/ambiguous assignments are checked without resubmitting. Changed accounts, changed emails or failed assignments need operator review. Over-limit deposits are stored for review and intentionally do not automatically credit the wallet. Never retry a credit manually without checking provider transaction ID and reference.
 
 Provider documentation: https://paystack.com/docs/payments/dedicated-virtual-accounts/ and https://paystack.com/docs/payments/verify-payments/.
+
+### Automatic enrollment
+Registration captures optional, explicit versioned wallet consent. After email confirmation and a successful login the Home dashboard requests assignment automatically only if the authenticated server confirms eligibility and consent. The user sees the bank and real account number with a copy control when confirmed. Existing users without consent can consent once from Fund Wallet. Pending requests poll read-only, and the unique claim still prevents duplicate assignments. The initial pilot/public switches and provider identity requirements are unchanged.

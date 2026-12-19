@@ -869,3 +869,12 @@ body{color:#000000}
 input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 .shell.refmode>main>header input::placeholder{color:#ffffff;opacity:1}
 .shell .smartgrid button small,.shell.homeview.refmode .smartgrid button small,.shell.innerpage.refmode:not(.walletview) .content .smartgrid button small{color:#000000!important}
+
+/* Home wallet deposit details — keep the existing EL SAYYEED identity. */
+.home-bank-account{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid currentColor;padding:12px 0;margin:0 0 8px;color:inherit}
+.home-bank-account>div{display:grid;gap:4px;min-width:0;flex:1}
+.home-bank-account>div>span{font-size:11px;font-weight:650;letter-spacing:.2px}
+.home-bank-account strong{font-size:20px;letter-spacing:1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.home-bank-account small{font-size:11px;line-height:1.4}
+.home-bank-account>small{flex-basis:100%}
+.home-bank-account>button{font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:8px;padding:8px 12px;color:inherit;background:transparent;flex-shrink:0;cursor:pointer}

@@ -1,5 +1,6 @@
 import { admin } from '../../../../lib/nomba';
-import { creditPolicy, fundingEnabled, isBank, profileDetails } from '../../../../lib/paystack';
+import { creditPolicy, fundingEnabled, isBank, profileDetails, defaultBank } from '../../../../lib/paystack';
+import { hasEnrollmentConsent } from '../../../../lib/paystack-enrollment';
 import { accountTable, availableBanks, claimColumns, paystack, reconcile, type Claim } from '../../../../lib/paystack-provider';
 
 export const runtime = 'nodejs';
@@ -27,19 +28,25 @@ async function funding(req: Request, create: boolean) {
     if (saved.error) throw Error('Storage unavailable');
     let claim = saved.data as Claim | null;
     if (claim && claim.email !== email) return reply({ state: 'review' }, 409);
-    if (!claim && !create) {
-      const banks = await availableBanks();
-      return banks.length ? reply({ state: 'missing', banks }) : reply({ state: 'unavailable' }, 503);
-    }
     if (!claim) {
-      const input = await req.json().catch(() => null);
-      if (!input || input.consent !== true || !isBank(input.bank)) return reply({ state: 'invalid' }, 400);
-      if (!(await availableBanks()).includes(input.bank)) return reply({ state: 'bank-unavailable' }, 409);
       const details = profileDetails(user.user_metadata.full_name, user.user_metadata.phone);
       if (!details) return reply({ state: 'profile' }, 400);
+      const enrolled = hasEnrollmentConsent(user.user_metadata);
+      if (!create) {
+        const suggestedBank = defaultBank(await availableBanks());
+        return suggestedBank ? reply({ state: 'missing', autoRequested: enrolled }) : reply({ state: 'unavailable' }, 503);
+      }
+      const input = await req.json().catch(() => null);
+      if (!input || (input.automatic === true ? !enrolled : input.consent !== true)) return reply({ state: 'invalid' }, 400);
+      const available = await availableBanks();
+      // Old clients may still submit an explicit bank; new users use the default.
+      const selectedBank = input.automatic !== true && input.bank !== undefined
+        ? (isBank(input.bank) && available.includes(input.bank) ? input.bank : undefined)
+        : defaultBank(available);
+      if (!selectedBank) return reply({ state: 'bank-unavailable' }, 409);
       // Obtain and save an immutable claim before any external assignment request.
       const inserted = await db.from(accountTable).insert({
-        user_id: user.id, email, bank_slug: input.bank, consent_at: new Date().toISOString()
+        user_id: user.id, email, bank_slug: selectedBank, consent_at: new Date().toISOString()
       }).select(claimColumns).single();
       if (inserted.error) return reply({ state: 'pending' }, 409);
       claim = inserted.data as Claim;

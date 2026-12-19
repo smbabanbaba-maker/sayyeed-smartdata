@@ -23,7 +23,7 @@ Do not commit secrets or expose them via NEXT_PUBLIC_.
 | PAYSTACK_PREVIOUS_WEBHOOK_SECRET | Optional previous webhook-only signing secret during rotation; remove after overlap |
 | PAYSTACK_LIVE_WEBHOOK_ENABLED | true only after webhook setup and validation review |
 | PAYSTACK_DVA_ENABLED | true to expose Paystack funding instead of Nomba |
-| PAYSTACK_IDENTITY_MODE | basic-approved only when confirmed eligible without additional customer KYC |
+| PAYSTACK_IDENTITY_MODE | basic-pilot for one consenting operator to confirm provider requirements; basic-approved only when confirmed eligible without additional customer KYC |
 | PAYSTACK_OPERATOR_USER_ID | Approved operator Supabase UUID |
 | PAYSTACK_PILOT_TRANSFERS_ENABLED | true only after actual pilot transfer is authorized |
 | PAYSTACK_PUBLIC_FUNDING_ENABLED | true only after pilot and launch checks |

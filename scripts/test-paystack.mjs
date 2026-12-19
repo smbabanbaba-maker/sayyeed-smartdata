@@ -35,6 +35,8 @@ assert.equal(fundingEnabled('other',env),false);
 assert.equal(fundingEnabled('operator',{...env,VERCEL_ENV:'preview'}),false);
 assert.equal(fundingEnabled('operator',{...env,PAYSTACK_SECRET_KEY:'sk_test_synthetic'}),false);
 assert.equal(fundingEnabled('operator',{...env,PAYSTACK_IDENTITY_MODE:'unknown'}),false);
+assert.equal(fundingEnabled('operator',{...env,PAYSTACK_IDENTITY_MODE:'basic-pilot'}),true);
+assert.equal(fundingEnabled('other',{...env,PAYSTACK_IDENTITY_MODE:'basic-pilot',PAYSTACK_PUBLIC_FUNDING_ENABLED:'true'}),false);
 assert.equal(creditPolicy({...env,PAYSTACK_CREDIT_POLICY:''}),null);
 const customer={domain:'live',email:'test@example.invalid',customer_code:'CUS_synthetic1',dedicated_account:{
   id:123,active:true,assigned:true,currency:'NGN',account_number:'0123456789',account_name:'TEST CUSTOMER',

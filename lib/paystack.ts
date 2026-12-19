@@ -11,10 +11,14 @@ export function liveConfigured(env = process.env) {
     !!env.PAYSTACK_SECRET_KEY?.startsWith('sk_live_');
 }
 export function fundingEnabled(userId: string, env = process.env) {
-  return liveConfigured(env) && env.PAYSTACK_DVA_ENABLED === 'true' &&
-    env.PAYSTACK_IDENTITY_MODE === 'basic-approved' && !!creditPolicy(env) &&
-    (env.PAYSTACK_PUBLIC_FUNDING_ENABLED === 'true' ||
-      (!!env.PAYSTACK_OPERATOR_USER_ID && env.PAYSTACK_OPERATOR_USER_ID === userId));
+  if (!liveConfigured(env) || env.PAYSTACK_DVA_ENABLED !== 'true' || !creditPolicy(env)) return false;
+  const operator = !!env.PAYSTACK_OPERATOR_USER_ID && env.PAYSTACK_OPERATOR_USER_ID === userId;
+  const identityMode = env.PAYSTACK_IDENTITY_MODE;
+  // A single consenting operator can test assignment to establish the
+  // merchant-specific contract, but cannot bypass provider-required KYC.
+  // Public users remain blocked until eligibility is separately confirmed.
+  if (identityMode === 'basic-pilot') return operator;
+  return identityMode === 'basic-approved' && (env.PAYSTACK_PUBLIC_FUNDING_ENABLED === 'true' || operator);
 }
 export function creditPolicy(env = process.env) {
   const policy = env.PAYSTACK_CREDIT_POLICY;

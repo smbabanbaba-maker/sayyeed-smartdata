@@ -1,6 +1,6 @@
 import { admin } from '../../../../lib/nomba';
 import { creditPolicy, fundingEnabled, isBank, profileDetails } from '../../../../lib/paystack';
-import { accountTable, claimColumns, paystack, reconcile, type Claim } from '../../../../lib/paystack-provider';
+import { accountTable, availableBanks, claimColumns, paystack, reconcile, type Claim } from '../../../../lib/paystack-provider';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,16 +18,23 @@ async function funding(req: Request, create: boolean) {
     const db = admin();
     const { data: { user }, error } = await db.auth.getUser(token);
     if (error || !user?.email || !user.email_confirmed_at) return reply({ state: 'signin' }, 401);
-    if (!fundingEnabled(user.id)) return reply({ state: 'unavailable' }, 403);
+    if (!fundingEnabled(user.id)) {
+      return process.env.PAYSTACK_PUBLIC_FUNDING_ENABLED !== 'true' &&
+        process.env.PAYSTACK_OPERATOR_USER_ID !== user.id ? reply({ state: 'disabled' }) : reply({ state: 'unavailable' }, 403);
+    }
     const email = user.email.toLowerCase();
     const saved = await db.from(accountTable).select(claimColumns).eq('user_id', user.id).maybeSingle();
     if (saved.error) throw Error('Storage unavailable');
     let claim = saved.data as Claim | null;
     if (claim && claim.email !== email) return reply({ state: 'review' }, 409);
-    if (!claim && !create) return reply({ state: 'missing' });
+    if (!claim && !create) {
+      const banks = await availableBanks();
+      return banks.length ? reply({ state: 'missing', banks }) : reply({ state: 'unavailable' }, 503);
+    }
     if (!claim) {
       const input = await req.json().catch(() => null);
       if (!input || input.consent !== true || !isBank(input.bank)) return reply({ state: 'invalid' }, 400);
+      if (!(await availableBanks()).includes(input.bank)) return reply({ state: 'bank-unavailable' }, 409);
       const details = profileDetails(user.user_metadata.full_name, user.user_metadata.phone);
       if (!details) return reply({ state: 'profile' }, 400);
       // Obtain and save an immutable claim before any external assignment request.
@@ -55,7 +62,8 @@ async function funding(req: Request, create: boolean) {
       if (!current) return reply({ state: claim.state === 'review' || claim.state === 'ready' ? 'review' : 'pending' });
       claim = current;
     }
-    const publicFunding = process.env.PAYSTACK_PUBLIC_FUNDING_ENABLED === 'true';
+    const publicFunding = process.env.PAYSTACK_PUBLIC_FUNDING_ENABLED === 'true' &&
+      process.env.PAYSTACK_IDENTITY_MODE === 'basic-approved';
     const pilotFunding = process.env.PAYSTACK_PILOT_TRANSFERS_ENABLED === 'true';
     const policy = creditPolicy()!;
     return reply({ state: 'ready', ...(publicFunding || pilotFunding ? { name: claim.account_name, number: claim.account_number } : {}),

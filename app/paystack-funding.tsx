@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from './account';
 import NombaFunding from './nomba-funding';
 
-type FundingState = { state: string; bank?: string; number?: string; name?: string; pilot?: boolean;
+type FundingState = { state: string; bank?: string; banks?: string[]; number?: string; name?: string; pilot?: boolean;
   canTransfer?: boolean; creditPolicy?: 'gross'|'net'; maxKobo?: number; dailyKobo?: number };
 const money = (kobo: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(kobo/100);
 
@@ -40,6 +40,7 @@ export default function PaystackFunding({ onRefresh }: { onRefresh: () => void }
     signin: 'Sign in with a verified email to continue.',
     profile: 'Add your full legal name and Nigerian phone number to your profile, then check again.',
     invalid: 'Select a bank and confirm consent.',
+    'bank-unavailable': 'The selected bank is currently unavailable. Check again to refresh the available banks.',
     pending: 'Your account request is being processed by Paystack. Check again shortly.',
     review: 'Your account needs support review. Do not transfer money until it is confirmed.'
   };
@@ -50,8 +51,8 @@ export default function PaystackFunding({ onRefresh }: { onRefresh: () => void }
       <label>Choose your bank
         <select value={bank} onChange={e=>setBank(e.target.value)}>
           <option value="">Select a bank</option>
-          <option value="wema-bank">Wema Bank</option>
-          <option value="titan-paystack">Paystack-Titan</option>
+          {result.banks?.includes('wema-bank')&&<option value="wema-bank">Wema Bank</option>}
+          {result.banks?.includes('titan-paystack')&&<option value="titan-paystack">Paystack-Titan</option>}
         </select>
       </label>
       <label style={{display:'flex',gap:8,alignItems:'flex-start'}}>

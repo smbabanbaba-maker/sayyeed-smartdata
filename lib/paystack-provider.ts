@@ -1,5 +1,5 @@
 // This module is for server routes only.
-import { accountDetails, type Bank } from './paystack';
+import { accountDetails, isBank, type Bank } from './paystack';
 import { admin } from './nomba';
 
 export async function paystack(path: string, body?: object) {
@@ -13,6 +13,11 @@ export async function paystack(path: string, body?: object) {
   });
   const result = await response.json();
   return { ok: response.ok && result.status === true, http: response.status, data: result.data };
+}
+export async function availableBanks(): Promise<Bank[]> {
+  const result = await paystack('/dedicated_account/available_providers');
+  if (!result.ok || !Array.isArray(result.data)) throw Error('Provider list unavailable');
+  return [...new Set<Bank>(result.data.map((bank: any)=>bank?.provider_slug).filter(isBank))];
 }
 export type Claim = {
   user_id: string; email: string; bank_slug: Bank;

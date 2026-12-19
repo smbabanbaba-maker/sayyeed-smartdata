@@ -25,10 +25,43 @@ export function creditPolicy(env = process.env) {
   return { policy, max, daily };
 }
 
-export function verifySignature(raw: string, signature: string | null, secret: string) {
+export function verifySignature(raw: string | Buffer, signature: string | null, secret: string) {
   if (!secret || !signature || !/^[a-f0-9]{128}$/i.test(signature)) return false;
-  const expected = createHmac('sha512', secret).update(raw, 'utf8').digest();
+  const expected = createHmac('sha512', secret).update(raw).digest();
   return timingSafeEqual(expected, Buffer.from(signature, 'hex'));
+}
+
+// Paystack's current signing-secret header supports timestamped delivery and
+// two signatures during a rotation. A configured signing secret never falls
+// back to the deprecated API-key signature on a malformed request.
+export function verifyWebhook(raw: Buffer, headers: Headers, env = process.env, now = Math.floor(Date.now()/1000)) {
+  if ([env.PAYSTACK_WEBHOOK_SECRET,env.PAYSTACK_PREVIOUS_WEBHOOK_SECRET].some(secret=>secret && !secret.startsWith('whsec_'))) return false;
+  const secrets = [env.PAYSTACK_WEBHOOK_SECRET, env.PAYSTACK_PREVIOUS_WEBHOOK_SECRET].filter(
+    (secret): secret is string => typeof secret === 'string' && secret.startsWith('whsec_')
+  );
+  if (!secrets.length) return verifySignature(raw, headers.get('x-paystack-signature'), env.PAYSTACK_SECRET_KEY || '');
+  const header = headers.get('paystack-signature');
+  if (!header || header.length > 4096) return false;
+  let stamp: number | undefined;
+  const signatures: string[] = [];
+  for (const part of header.split(',')) {
+    const equals = part.indexOf('=');
+    if (equals < 0) continue;
+    const key = part.slice(0,equals).trim(), value = part.slice(equals+1).trim();
+    if (key === 't') {
+      if (stamp !== undefined || !/^\d{1,12}$/.test(value)) return false;
+      stamp = Number(value);
+    } else if (key === 'v1') {
+      const match = /^whk_[A-Za-z0-9_-]+:([a-f0-9]{128})$/.exec(value);
+      if (match) signatures.push(match[1]);
+    }
+  }
+  if (stamp === undefined || !Number.isSafeInteger(stamp) || Math.abs(now-stamp)>300 || !signatures.length) return false;
+  for (const secret of secrets) {
+    const hash = createHmac('sha512',secret).update(String(stamp)+'.').update(raw).digest();
+    if (signatures.some(hex=>timingSafeEqual(hash,Buffer.from(hex,'hex')))) return true;
+  }
+  return false;
 }
 export const isReference = (v: unknown): v is string =>
   typeof v === 'string' && /^[A-Za-z0-9_.=-]{1,150}$/.test(v);

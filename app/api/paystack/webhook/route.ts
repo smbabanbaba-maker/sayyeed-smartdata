@@ -1,5 +1,5 @@
 import { admin } from '../../../../lib/nomba';
-import { creditPolicy, isCustomer, isReference, liveConfigured, verifiedDeposit, verifySignature } from '../../../../lib/paystack';
+import { creditPolicy, isCustomer, isReference, liveConfigured, verifiedDeposit, verifyWebhook } from '../../../../lib/paystack';
 import { accountTable, claimColumns, paystack, reconcile, type Claim } from '../../../../lib/paystack-provider';
 
 export const runtime = 'nodejs';
@@ -7,14 +7,28 @@ export const maxDuration = 45;
 const reply = (status: number) => Response.json({ received: status === 200 }, { status });
 export async function POST(req: Request) {
   if (!liveConfigured()) return reply(503);
-  const raw = await req.text();
-  if (raw.length > 256000 || !verifySignature(raw, req.headers.get('x-paystack-signature'), process.env.PAYSTACK_SECRET_KEY!)) return reply(401);
+  const raw = Buffer.from(await req.arrayBuffer());
+  if (raw.length > 256000 || !verifyWebhook(raw, req.headers)) return reply(401);
   let event: any;
-  try { event = JSON.parse(raw); } catch { return reply(400); }
+  try { event = JSON.parse(raw.toString('utf8')); } catch { return reply(400); }
   if (!event?.data) return reply(400);
   const t = event.data;
   try {
     const db = admin();
+    if (event.event === 'dedicatedaccount.assign.failed' || event.event === 'customeridentification.failed') {
+      const code = t.customer?.customer_code || t.customer_code;
+      const email = t.customer?.email || t.email;
+      if (!isCustomer(code) && typeof email !== 'string') return reply(503);
+      let verifiedEmail = typeof email === 'string' ? email.toLowerCase() : null;
+      if (isCustomer(code)) {
+        const customer = await paystack('/customer/' + encodeURIComponent(code));
+        if (!customer.ok || typeof customer.data?.email !== 'string') return reply(503);
+        verifiedEmail = customer.data.email.toLowerCase();
+      }
+      if (!verifiedEmail) return reply(503);
+      const changed = await db.from(accountTable).update({state:'review'}).eq('email',verifiedEmail).eq('state','pending');
+      return reply(changed.error ? 503 : 200);
+    }
     // Assignment is asynchronous. Re-fetch the authoritative customer account before saving.
     if (event.event === 'dedicatedaccount.assign.success') {
       const code = t.customer?.customer_code || t.customer_code;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { accountDetails, creditPolicy, fundingEnabled, liveConfigured, profileDetails, verifiedDeposit, verifySignature } from '../lib/paystack.ts';
+import { accountDetails, creditPolicy, fundingEnabled, liveConfigured, profileDetails, verifiedDeposit, verifySignature, verifyWebhook } from '../lib/paystack.ts';
 
 // Synthetic credentials and records. No network or live provider calls.
 const secret = 'synthetic-test-secret';
@@ -11,6 +11,17 @@ const sig = createHmac('sha512', secret).update(raw).digest('hex');
 assert.equal(verifySignature(raw,sig,secret),true);
 for (const s of [null,'invalid','a'.repeat(128)]) assert.equal(verifySignature(raw,s,secret),false);
 assert.equal(verifySignature(raw+' ',sig,secret),false);
+const body = Buffer.from(raw);
+const time = 1760270400;
+const whsec = 'whsec_synthetic_test';
+const currentSig = createHmac('sha512',whsec).update(String(time)+'.').update(body).digest('hex');
+const modern = new Headers({'paystack-signature':'t='+time+',v1=whk_test:'+currentSig});
+assert.equal(verifyWebhook(body,modern,{PAYSTACK_WEBHOOK_SECRET:whsec},time),true);
+assert.equal(verifyWebhook(body,modern,{PAYSTACK_WEBHOOK_SECRET:whsec},time+301),false);
+assert.equal(verifyWebhook(Buffer.from(raw+' '),modern,{PAYSTACK_WEBHOOK_SECRET:whsec},time),false);
+assert.equal(verifyWebhook(body,modern,{PAYSTACK_WEBHOOK_SECRET:'whsec_other',PAYSTACK_PREVIOUS_WEBHOOK_SECRET:whsec},time),true);
+assert.equal(verifyWebhook(body,new Headers({'x-paystack-signature':sig}),{PAYSTACK_SECRET_KEY:secret},time),true);
+assert.equal(verifyWebhook(body,new Headers({'x-paystack-signature':sig}),{PAYSTACK_SECRET_KEY:secret,PAYSTACK_WEBHOOK_SECRET:whsec},time),false);
 assert.deepEqual(profileDetails('Example Customer','08012345678'),{first_name:'Example',last_name:'Customer',phone:'+2348012345678'});
 assert.equal(profileDetails('Example','08012345678'),null);
 assert.equal(profileDetails('Example Customer','not-a-phone'),null);

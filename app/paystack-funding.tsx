@@ -108,9 +108,11 @@ export default function PaystackFunding({ funding, onRefresh }: { funding: Fundi
         <button className="wallet-bank-button" onClick={()=>void funding.copy()} aria-label="Copy bank account number">Copy</button>
       </div>
       <small className="wallet-bank-holder">{result.name}</small>
-      <small className="wallet-bank-note">{result.creditPolicy==='net'?'Paystack fees deducted.':'Verified transfer credited.'} Max {money(result.maxKobo||0)}/transfer · {money(result.dailyKobo||0)}/day. Excess transfers require review.</small>
-      {result.pilot&&<small className="wallet-bank-note">Pilot only · Do not share.</small>}
-      <button className="wallet-bank-refresh" onClick={onRefresh}>Refresh balance</button>
+      <details className="wallet-bank-disclosure"><summary>Details</summary>
+        <small className="wallet-bank-note">{result.creditPolicy==='net'?'Paystack fees deducted.':'Verified transfer credited.'} Max {money(result.maxKobo||0)}/transfer · {money(result.dailyKobo||0)}/day. Excess transfers require review.</small>
+        {result.pilot&&<small className="wallet-bank-note">Pilot only · Do not share.</small>}
+        <button className="wallet-bank-refresh" onClick={onRefresh}>Refresh balance</button>
+      </details>
     </> : <>
       <strong className="wallet-bank-caption">Personal bank account</strong>
       <small role="status">{result.state==='ready'?'Account created. Do not send money yet.':statuses[result.state]||'Unable to confirm your account.'}</small>

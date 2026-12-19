@@ -954,3 +954,8 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 .shell.refmode.walletview .walletv2 .sdwalletcard .wallet-hero-summary.funding-open #bank-funding{gap:2px!important;}
 @media(max-width:400px){.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-number{font-size:14px!important;}.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-button{padding:5px 6px!important;}}
 @media(max-width:340px){.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-accountline{grid-template-columns:minmax(0,1fr)!important;}}
+
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-disclosure{margin:1px 0 0!important;padding:0!important;min-width:0;max-width:100%;font-size:11px;line-height:1.3;color:white;}
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-disclosure>summary{width:max-content;max-width:100%;cursor:pointer;text-decoration:underline;list-style:none;font-size:11px;color:white;}
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-disclosure>summary::-webkit-details-marker{display:none;}
+.shell.refmode.walletview .walletv2 .sdwalletcard #bank-funding .wallet-bank-disclosure[open]>small{display:block;margin-top:4px!important;}

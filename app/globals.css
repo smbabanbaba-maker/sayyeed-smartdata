@@ -883,17 +883,17 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 /* Compact Home header: balance and deposit account share one row. */
 .shell.homeview.refmode .smartdash>.smarttechbanner,
 .shell.homeview .smartdash>.smarttechbanner{
-  padding:9px 12px!important;border-radius:14px!important;min-height:0!important;
+  padding:14px 12px!important;border-radius:14px!important;min-height:0!important;
 }
 .shell.homeview.refmode .smarttechbanner .smartgreet,
 .shell.homeview .smarttechbanner .smartgreet{
-  padding:0 0 5px!important;margin:0 0 5px!important;border-bottom:1px solid #ffffff38;min-height:0!important;
+  padding:0 0 7px!important;margin:0 0 6px!important;border-bottom:1px solid #ffffff38;min-height:0!important;
 }
 .shell.homeview.refmode .smarttechbanner .smartgreet h2,
 .shell.homeview .smarttechbanner .smartgreet h2{
   font-size:14px!important;line-height:1.25!important;margin:0!important;
 }
-.home-wallet-summary{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:10px;margin:0 0 7px;}
+.home-wallet-summary{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:10px;margin:0 0 10px;}
 .home-wallet-summary:not(:has(.home-bank-account)){grid-template-columns:minmax(0,1fr);}
 .home-balance-value{min-width:0}
 .shell.homeview .smarttechbanner .home-balance-value .smartbalhead{justify-content:flex-start;gap:5px;}
@@ -916,7 +916,7 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 .shell.homeview.refmode .smarttechbanner .smartactions button,
 .shell.homeview .smarttechbanner .smartactions button{min-height:34px!important;padding:4px 7px!important;font-size:11px!important;}
 @media(max-width:370px){
-  .shell.homeview.refmode .smartdash>.smarttechbanner,.shell.homeview .smartdash>.smarttechbanner{padding:8px!important;}
+  .shell.homeview.refmode .smartdash>.smarttechbanner,.shell.homeview .smartdash>.smarttechbanner{padding:11px 8px!important;}
   .home-wallet-summary{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5px;}
   .shell.homeview .smarttechbanner .home-bank-account{padding-left:6px;gap:3px;}
   .shell.homeview .smarttechbanner .home-bank-account>button{padding:5px 6px;}

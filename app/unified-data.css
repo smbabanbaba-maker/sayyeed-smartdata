@@ -1,12 +1,28 @@
-.shell .data-unified .data-duration{grid-template-columns:repeat(5,minmax(0,1fr))}
-.shell .data-unified .data-duration button{font-size:11px!important;white-space:nowrap;padding:8px 3px!important}
-.data-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-.shell .data-unified .data-choice{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-width:0;padding:11px 12px!important;border:1px solid #eadfe3!important;border-radius:11px!important;background:#fff!important;box-shadow:none!important;text-align:left;color:#18181b!important}
-.shell .data-unified .data-choice.selectable{cursor:pointer}
-.shell .data-unified .data-choice.selectable[aria-pressed=true]{border-color:#a50025!important;background:#fff4f6!important;box-shadow:0 0 0 1px #a50025!important}
-.shell .data-unified .data-choice-name{min-width:0;color:#18181b!important;font-size:12px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
-.data-choice-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.shell .data-unified .data-choice-right strong{white-space:nowrap;font-size:14px;color:#18181b!important}
-.shell .data-unified .data-choice-right small{font-size:10px;color:#75656b!important;font-weight:500}
-@media(min-width:640px){.data-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
-@media(max-width:360px){.shell .data-unified .data-duration button{font-size:10px!important}.shell .data-unified .data-choice{padding:9px!important}}
+/* Reuse EL SAYYEED's existing Data Shop layout. Public catalog and checkout
+   are unified; these overrides affect only this customer data page. */
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop{padding:0!important;gap:11px!important}
+.shell.servicepremium .customer-data-shop .ds-recipient-card,.shell.servicepremium .customer-data-shop .ds-plans-card{display:flex!important;flex-direction:column!important;gap:10px!important;align-items:stretch!important}
+.shell.servicepremium .customer-data-shop .ds-promo{min-height:90px;max-height:148px;aspect-ratio:3.7/1}
+.shell.servicepremium .customer-data-shop .nr-label{font-size:11px!important}
+.shell.servicepremium .customer-data-shop .nr-hint{font-size:10px!important;margin-top:4px!important}
+.shell.servicepremium .customer-data-shop .ds-ported{display:flex!important;align-items:center;gap:6px;margin:0!important;font-size:11px!important;font-weight:500!important;color:#60565c!important}
+.shell.servicepremium .customer-data-shop .ds-ported input{min-height:0!important;width:14px!important;height:14px!important;accent-color:#a9002e;margin:0!important}
+.shell.servicepremium .customer-data-shop .ds-grid-toggle button{flex:none}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan{min-height:119px!important;gap:5px!important;position:relative;justify-content:flex-start!important;box-sizing:border-box;padding:12px 5px 9px!important}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan>strong{font-size:clamp(20px,4.3vw,27px)!important;letter-spacing:-.7px;line-height:1.05!important}
+.shell.servicepremium .customer-data-shop .ds-unit{font-size:.66em;color:inherit!important;line-height:1}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan.ds-text-size>strong{font-size:13px!important;line-height:1.2!important;letter-spacing:0}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan .ds-plan-category{min-height:0;font-size:10px!important;line-height:1.25!important;color:#51464b!important}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan.ds-unavailable{opacity:1!important;cursor:not-allowed!important;background:#f7f5f6!important}
+.shell.servicepremium .customer-data-shop .ds-unavailable-label{font-size:10px!important;color:#756970!important;line-height:1.2;margin-top:auto!important}
+.shell.servicepremium .customer-data-shop .ds-show-more,.shell.servicepremium .customer-data-shop .ds-refresh{padding:10px!important;background:#fff!important;border:1px solid #e9dbe0!important;border-radius:10px!important;color:#a7002e!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important;width:100%!important}
+.shell.servicepremium .customer-data-shop .ds-show-more:hover{border-color:#a9002e!important}
+@media(max-width:600px){
+ .shell.servicepremium .customer-data-shop .ds-promo{min-height:88px;max-height:127px;aspect-ratio:3.25/1}
+ .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan{min-height:117px!important;padding:10px 4px 8px!important;gap:4px!important}
+ .shell.servicepremium .customer-data-shop .ds-grid .ds-plan-category{font-size:9px!important}
+ .shell.servicepremium .customer-data-shop .ds-unavailable-label{font-size:9px!important}
+}
+@media(max-width:350px){
+ .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan>strong{font-size:18px!important}
+}

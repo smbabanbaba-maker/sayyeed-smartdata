@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {dataQuotes,dataProductKey,preferTosyDataOffers,dataQuotesForSelection} from '../lib/data-store.ts';
 import {parseTosyWallet,tosyDataRequest} from '../lib/tosy.ts';
-import {combineDataOptions} from '../lib/data-display.ts';
+import {combineDataOptions,describeDataPlan} from '../lib/data-display.ts';
 import {mergeDataCatalog} from '../lib/retail-catalog.ts';
 import {faizSnapshotOffers} from '../lib/faiz-catalog.ts';
 const env={VERCEL_ENV:'production',SUPABASE_SECRET_KEY:'local-test',VTU_API_KEY:'merchant-key',TOSY_API_KEY:'tosy-key'};
@@ -37,6 +37,14 @@ assert(options.every(p=>!p.enabled||(p.sku&&quoteSample.some(q=>q.sku===p.sku&&q
 assert(options.every(p=>!p.title.match(/tosy|faiz|bilal/i)));
 assert.equal(options.filter(p=>p.network==='MTN'&&p.price===218&&p.title.includes('500.0 MB')).length,1);
 assert.equal(options.find(p=>p.enabled).price,218);
+// The customer cards show the real bundle size, term and benefits.
+assert.deepEqual(describeDataPlan('MTN · CORPORATE GIFTING · 500.0 MB · 1 month','MTN'),{size:'500',unit:'MB',validity:'1 month',detail:'CORPORATE GIFTING'});
+assert.deepEqual(describeDataPlan('MTN 75MB · 1 Day','MTN'),{size:'75',unit:'MB',validity:'1 Day',detail:''});
+const bonus=describeDataPlan('MTN 1GB +1GB YOUTUBE NIGHT · 7 Days','MTN');
+assert.equal(bonus.size,'1');assert.equal(bonus.unit,'GB');assert.equal(bonus.detail,'+1GB YOUTUBE NIGHT');assert.equal(bonus.validity,'7 Days');
+assert.equal(describeDataPlan('MTN SPECIAL AWOOF · 1 Day','MTN').unit,'');
+assert.equal(describeDataPlan('MTN · GIFTING · 500.0 MB · Validity unconfirmed','MTN').validity,'Validity unconfirmed');
+
 
 
 

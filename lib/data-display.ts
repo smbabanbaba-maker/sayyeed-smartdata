@@ -26,3 +26,19 @@ export function combineDataOptions(offers:readonly PublicDataOffer[],listed:read
  }
  return [...unique.values()].sort((a,b)=>Number(b.enabled)-Number(a.enabled)||a.price-b.price||a.title.localeCompare(b.title));
 }
+
+// Display presentation only: preserve the exact quote title and SKU for checkout.
+// Do not manufacture a bundle size, validity, discount or cashback from a name.
+export function describeDataPlan(title:string,network:string){
+ const parts=title.split(/\s*·\s*/);
+ const tail=parts.length>1?parts.pop()!:'';
+ const validity=tail||'Validity unconfirmed';
+ const body=parts.join(' ').replace(/^(?:MTN|AIRTEL|GLO|9MOBILE|T2)\s+/i,'').trim();
+ const match=body.match(/(\d+(?:\.\d+)?)\s*(GB|MB|TB)\b/i);
+ if(!match)return {size:body||network,unit:'',validity,detail:''};
+ const size=String(Number(match[1]));
+ const unit=match[2].toUpperCase();
+ // Keep the actual category, bonus data, call minutes and restrictions visible.
+ const detail=(body.slice(0,match.index)+body.slice((match.index||0)+match[0].length)).replace(/\s+/g,' ').trim();
+ return {size,unit,validity,detail};
+}

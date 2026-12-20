@@ -1,5 +1,6 @@
 import {operator,pilotTable} from '../../../../lib/faiz-operator';
 import {isMerchantKind,merchantOffer,merchantRequest,merchantSend,publicOffer} from '../../../../lib/faiz-merchant';
+import {providerFor} from '../../../../lib/service-providers';
 export const dynamic='force-dynamic';
 export const maxDuration=45;
 const reply=(payload:object,status=200)=>Response.json(payload,{status,headers:{'Cache-Control':'private, no-store, max-age=0','Referrer-Policy':'no-referrer'}});
@@ -12,7 +13,7 @@ export async function GET(req:Request){
  if(existing.error)return reply({error:'Pilot unavailable.'},503);
  const offer=merchantOffer(kind);
  // Keep exam and electricity gated until secure product delivery and independent verification exist.
- const allowed=kind!=='data'&&kind!=='exam'&&kind!=='electricity';
+ const allowed=providerFor(kind)==='faiz'&&kind!=='data'&&kind!=='exam'&&kind!=='electricity';
  return reply({state:existing.data?.state||null,reference:existing.data?.vendor_reference||null,offer:offer&&allowed?publicOffer(offer):null,enabled:!existing.data&&!!offer&&allowed});
  }catch{return reply({error:'Pilot unavailable.'},503)}
 }
@@ -21,7 +22,7 @@ export async function POST(req:Request){
  const auth=await operator(req);if(!auth)return reply({error:'Operator access only.'},403);
  if(req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'Invalid request.'},400);
  const x=await req.json();
- if(!x||!isMerchantKind(x.kind)||x.kind==='data'||x.kind==='exam'||x.kind==='electricity'||x.consent!==true)return reply({error:'Pilot not available.'},409);
+ if(!x||!isMerchantKind(x.kind)||providerFor(x.kind)!=='faiz'||x.kind==='data'||x.kind==='exam'||x.kind==='electricity'||x.consent!==true)return reply({error:'Pilot not available.'},409);
  const o=merchantOffer(x.kind);
  if(!o)return reply({error:'No confirmed offer. No payment sent.'},409);
  let request:ReturnType<typeof merchantRequest>;

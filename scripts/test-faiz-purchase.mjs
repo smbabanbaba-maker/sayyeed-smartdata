@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {faizDataRequest,faizAirtimeRequest,faizRequestInit,faizPurchaseReceipt} from '../lib/faiz-purchase.ts';
-import {providerFor} from '../lib/service-providers.ts';
+import {providerFor,providerPriority} from '../lib/service-providers.ts';
 // Synthetic examples only; no fetch, credentials, or real purchases.
 const phone='08012345678';
 const data=faizDataRequest(1,10,phone);
@@ -31,5 +31,8 @@ assert.deepEqual(faizPurchaseReceipt(airtime,{status:'success',transaction_id:'T
 assert.deepEqual(faizPurchaseReceipt(airtime,{status:'success'},200),{reportedState:'unknown'});
 assert.equal(providerFor('data'),'tosy');
 assert.equal(providerFor('faizdata'),'faiz');
-assert.equal(providerFor('airtime'),'faiz');
+assert.deepEqual(providerPriority,['tosy','faiz','bilal']);
+for(const service of ['data','airtime','cable','electricity','recharge','sms','exam','airtimecash','validation'])assert.equal(providerFor(service),'tosy',service);
+for(const service of ['faizdata','transfer','kyc','virtualcards'])assert.equal(providerFor(service),'faiz',service);
+for(const service of ['giftcards','datacard','esim','smile','alpha','kirani','flights'])assert.equal(providerFor(service),'bilal',service);
 console.log('Faiz purchase: documented request bodies, Bearer auth, response parsing, invalid input and provider routing passed.');

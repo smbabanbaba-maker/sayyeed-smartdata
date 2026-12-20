@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
-import {dataQuotes} from '../lib/data-store.ts';
+import {dataQuotes,dataProductKey,preferTosyDataOffers} from '../lib/data-store.ts';
 import {parseTosyWallet,tosyDataRequest} from '../lib/tosy.ts';
 const env={VERCEL_ENV:'production',SUPABASE_SECRET_KEY:'local-test',VTU_API_KEY:'merchant-key',TOSY_API_KEY:'tosy-key'};
 const now=Date.parse('2026-12-20T13:00:00+01:00');
 const quotes=dataQuotes(env,now);
 assert(quotes.length>60);
 assert.equal(new Set(quotes.map(q=>q.sku)).size,quotes.length);
+assert.equal(dataProductKey('MTN','MTN · SME · 1.0 GB · 1 month'),dataProductKey('MTN','MTN SME 1GB MONTHLY · 30 Days'));
+assert.equal(dataProductKey('MTN','MTN SME 1GB + 100MB YOUTUBE · 30 Days'),null);
+assert.notEqual(dataProductKey('MTN','MTN SME 1GB WEEKLY · 7 Days'),dataProductKey('MTN','MTN SME 1GB MONTHLY · 30 Days'));
+const primary={...quotes.find(q=>q.processor==='tosy'),network:'MTN',title:'MTN · SME · 1.0 GB · 1 month'};
+const secondary={...quotes.find(q=>q.processor==='faiz'),network:'MTN',title:'MTN SME 1GB MONTHLY · 30 Days'};
+const unique={...secondary,title:'MTN SME 1GB WEEKLY · 7 Days'};
+assert.deepEqual(preferTosyDataOffers([secondary,unique,primary]),[unique,primary]);
+
 assert(quotes.every(q=>q.price===q.cost+80&&!q.title.match(/tosy|faiz/i)));
 assert(quotes.some(q=>q.processor==='tosy'&&q.planId===208&&q.price===218));
 assert(quotes.some(q=>q.processor==='faiz'&&q.planId===213&&q.price===165));

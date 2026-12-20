@@ -10,7 +10,7 @@ import AccountTierPanel,{type AccountTierStatus} from './account-tier';
 import {AccountGate, AccountDetails, supabase} from './account';
 import type {User} from '@supabase/supabase-js';
 import {useState,useEffect,useRef} from 'react';
-import {serviceIds} from '../lib/service-providers';
+import {serviceIds,providerFor} from '../lib/service-providers';
 import {CarrierPicker,RecipientField} from './network-recipient';
 import {dataValidityGroup} from '../lib/data-validity';
 import './data-shop.css';
@@ -80,6 +80,10 @@ function FaizServicePriceList({view,back,otherCatalog}:{view:string;back:()=>voi
  const [provider,setProvider]=useState<'faiz'|'other'>(otherCatalog?'other':'faiz');
  if(!service)return null;
  const icon=({airtime:'phone',electricity:'zap',transfer:'transfer',sms:'message',exam:'book',kyc:'identity',virtualcards:'card',validation:'check',airtimecash:'convert'} as Record<string,string>)[id||'']||'grid';
+ // Do not advertise rates or purchase options from a secondary supplier for
+ // services assigned to the primary supplier. Prices require current verification.
+ if(id&&providerFor(id)!=='faiz')return <ServiceUnavailable title={service.title} icon={icon} description="This service is not available for payment yet. Please check back for confirmed rates." back={back}/>;
+
  return <section className="datahub compactpurchase svc-deck">
   {otherCatalog&&<div className="pc-segments"><button type="button" aria-pressed={provider==='other'} onClick={()=>setProvider('other')}>Plans</button><button type="button" aria-pressed={provider==='faiz'} onClick={()=>setProvider('faiz')}>Other options</button></div>}
   {provider==='other'&&otherCatalog?otherCatalog:<>

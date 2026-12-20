@@ -1,10 +1,13 @@
 // Provider priority is product-specific, not a retry order for payments.
 // Never switch providers after a purchase may have been submitted.
-export const providerPriority = ['tosy','bilal','nomba','faiz'] as const;
+// Select Tosy for overlapping service families, including those not yet verified
+// for API checkout. Faiz supplies distinct products, then Bilal. Wallet funding
+// is independent of this ordering. A missing or stale quote is not proof of absence.
+export const providerPriority = ['tosy','faiz','bilal'] as const;
 export const serviceProviders = {
- data:'tosy', faizdata:'faiz', airtime:'faiz', cable:'tosy', electricity:'tosy', recharge:'bilal',
- sms:'bilal', exam:'bilal', giftcards:'bilal', datacard:'bilal', esim:'bilal',
- smile:'bilal', alpha:'bilal', kirani:'bilal', flights:'bilal', airtimecash:'bilal', validation:'tosy',
+ data:'tosy', faizdata:'faiz', airtime:'tosy', cable:'tosy', electricity:'tosy', recharge:'tosy',
+ sms:'tosy', exam:'tosy', giftcards:'bilal', datacard:'bilal', esim:'bilal',
+ smile:'bilal', alpha:'bilal', kirani:'bilal', flights:'bilal', airtimecash:'tosy', validation:'tosy',
  transfer:'faiz', funding:'nomba', kyc:'faiz', virtualcards:'faiz',
 } as const;
 export type ServiceId=keyof typeof serviceProviders;

@@ -16,6 +16,23 @@ const verifiedTosy=new Set([208,209,210,211,212,213,214,215,216,205,224,225,226,
 const safeRef=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const label=(s:string)=>s==='T2'?'9MOBILE':s;
+// Match only explicit category, size and validity. A bonus/night/social bundle
+// is not interchangeable with a standard bundle of the same advertised size.
+export function dataProductKey(network:string,title:string):string|null{
+ const name=title.toUpperCase().replace(/·/g,' ').replace(/\s+/g,' ').trim();
+ const match=name.match(/^(?:MTN|AIRTEL|GLO|9MOBILE|T2) (SME|CG|CORPORATE GIFTING|GIFTING) (\d+(?:\.\d+)?)\s*(MB|GB)(?: (MONTHLY|WEEKLY|DAILY))? (\d+)\s*(DAY|DAYS|MONTH|MONTHS|HOUR|HOURS)$/);
+ if(!match)return null;
+ const [,category,size,unit,period,duration,span]=match;
+ const n=Number(duration);
+ const days=span.startsWith('MONTH')?30*n:span.startsWith('HOUR')?n/24:n;
+ if(period&&days!==({MONTHLY:30,WEEKLY:7,DAILY:1} as const)[period as 'MONTHLY'|'WEEKLY'|'DAILY'])return null;
+ return [network,category==='CG'?'CORPORATE GIFTING':category,Number(size),unit,days].join('|');
+}
+export function preferTosyDataOffers(quotes:Quote[]):Quote[]{
+ const primary=new Set(quotes.filter(q=>q.processor==='tosy').map(q=>dataProductKey(q.network,q.title)).filter(Boolean));
+ return quotes.filter(q=>q.processor==='tosy'||!primary.has(dataProductKey(q.network,q.title)));
+}
+
 export function dataQuotes(env=process.env,now=Date.now()):Quote[]{
  const key=env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SECRET_KEY;
  if(!key||env.VERCEL_ENV!=='production'||env.CUSTOMER_DATA_LAUNCH_DISABLED==='true'||now>=expiry)return [];
@@ -31,7 +48,7 @@ export function dataQuotes(env=process.env,now=Date.now()):Quote[]{
   const network=label(p.network);
   q.push({sku:id('tosy',p.id,network),processor:'tosy',planId:p.id,network,title:[network,p.category,p.size,p.validity].join(' · '),cost:p.cost,price:p.price});
  }
- return q.sort((a,b)=>a.network.localeCompare(b.network)||a.price-b.price||a.title.localeCompare(b.title));
+ return preferTosyDataOffers(q).sort((a,b)=>a.network.localeCompare(b.network)||a.price-b.price||a.title.localeCompare(b.title));
 }
 export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Availability>{
  const zero={faiz:0,tosy:0};

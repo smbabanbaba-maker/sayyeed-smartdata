@@ -23,15 +23,15 @@ export default function AccountTierPanel({tier,verified,pilotData,go}:{tier:Acco
       <h3>Wallet deposit limits</h3>
       {!tier?<p role="status">Checking account limits…</p>:<>
         <div className="account-tier-limits"><div><small>{tier.activeDepositLimits?'Current per transfer':'Planned per transfer'}</small><strong>{money((tier.activeDepositLimits||tier.launchLimits).max)}</strong></div><div><small>{tier.activeDepositLimits?'Current daily limit':'Planned daily limit'}</small><strong>{money((tier.activeDepositLimits||tier.launchLimits).daily)}</strong></div></div>
-        {tier.activeDepositLimits?<p>{tier.activeDepositLimits.max!==tier.launchLimits.max?'Operator test limits are currently in effect.':'Tier 1 bank funding is enabled.'}</p>:<p>Public bank deposits are not enabled for this account yet. The planned limits apply after approval.</p>}
+        {tier.activeDepositLimits?<p>{tier.activeDepositLimits.max!==tier.launchLimits.max?'Your current account limits are shown above.':'Tier 1 bank funding is enabled.'}</p>:<p>Bank deposits are not available for this account yet.</p>}
         {tier.fundingAvailable&&<button type="button" className="outline" onClick={()=>go('Fund Wallet')}>Open bank account</button>}
       </>}
     </div>
     <div className="account-tier-card">
       <h3>Data and other services</h3>
       <p>Tier 1 is the standard level for buying data and available digital services; a higher account tier is not required for ordinary purchases.</p>
-      <p>{tier?.publicPurchases?'Service purchases are enabled.':pilotData?'A real MTN operator test is available to verify delivery.':'Purchases will open after payment and delivery checks are complete.'}</p>
-      <button type="button" className="outline" onClick={()=>go(pilotData?'Data':'Services')}>{pilotData?'Open data test':'View services'}</button>
+      <p>{tier?.publicPurchases?'Service purchases are enabled.':'Purchases will open after payment and delivery checks are complete.'}</p>
+      <button type="button" className="outline" onClick={()=>go('Services')}>View services</button>
     </div>
     {tier&&<div className="account-tier-card">
       <h3>Increase your limits</h3>

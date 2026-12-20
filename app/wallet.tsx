@@ -6,6 +6,7 @@ import Receipt from './receipt';
 import FinancialReport from './financial-report';
 
 type Entry = { id: string; description: string; reference: string; amount_kobo: string; created_at: string };
+const retailDescription=(value:string)=>value.replace(/^(?:Paystack|Nomba|Faiz|Tosy|Bilal)\s+/i,'');
 export type Snapshot = { balance_kobo: string; entries: Entry[] };
 
 function naira(kobo: string) {
@@ -25,7 +26,7 @@ export function useWallet(userId: string, view: string) {
       try {
         const result = await supabase().rpc('sayyeed_wallet_summary', {});
         if (result.error) throw result.error;
-        if (active) { setData(result.data as Snapshot); setError(false); }
+        if (active) { const snapshot=result.data as Snapshot;setData({...snapshot,entries:snapshot.entries.map(e=>({...e,description:retailDescription(e.description),reference:/^(?:paystack|nomba|faiz|tosy|bilal):/i.test(e.reference)?e.id:e.reference}))}); setError(false); }
       } catch { if (active) { setData(null); setError(true); } }
     };
     void read();
@@ -66,7 +67,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
     try {
       const result = await supabase().rpc('sayyeed_wallet_summary', { before_id: rows[rows.length - 1].id });
       if (result.error) throw result.error;
-      const next = (result.data as Snapshot).entries;
+      const next = (result.data as Snapshot).entries.map(e=>({...e,description:retailDescription(e.description),reference:/^(?:paystack|nomba|faiz|tosy|bilal):/i.test(e.reference)?e.id:e.reference}));
       setOlder(previous => [...previous, ...next]); setEnd(next.length < 25);
     } catch { setFailed(true); } finally { setBusy(false); }
   }

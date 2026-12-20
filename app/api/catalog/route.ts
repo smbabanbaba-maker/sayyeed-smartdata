@@ -10,7 +10,7 @@ export async function GET(request:Request){
  const service=q.get('service')||'data';
  const network=q.get('network')||'MTN';
  const cable=q.get('cable')||'DSTV';
- const snapshot={available:true,source:'tosy',live:false,purchasable:false,asOf:'2026-12-17'};
+ const snapshot={available:true,live:false,purchasable:false,asOf:'2026-12-17'};
  if(service==='data'){
   if(!Object.hasOwn(tosyNetworks,network))return reply({error:'Unsupported network'},400);
   let pilot=false;
@@ -27,6 +27,6 @@ export async function GET(request:Request){
   return reply({available:false,purchasable:false,error:'Live cable pricing has not been verified',plans:[]},503);
  }
  if(service==='discos')return reply({available:false,purchasable:false,error:'Live electricity providers have not been verified',discos:[]},503);
- if(service==='exams')return reply({available:false,source:providerFor('exam'),purchasable:false,error:'Live exam catalog not verified'},503);
+ if(service==='exams')return reply({available:false,purchasable:false,error:'Live exam catalog not verified'},503);
  return reply({error:'Invalid catalog request'},400);
 }

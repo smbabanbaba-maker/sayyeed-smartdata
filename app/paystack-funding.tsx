@@ -8,7 +8,7 @@ type FundingState = { state: string; bank?: string; number?: string; name?: stri
 const money = (kobo: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(kobo/100);
 const statuses: Record<string,string> = {
   loading: 'Checking your account…',
-  unavailable: 'Paystack funding is not available for your account yet.',
+  unavailable: 'Bank funding is not available for your account yet.',
   signin: 'Sign in with a verified email to continue.',
   profile: 'Add your full legal name and Nigerian phone number to your profile, then check again.',
   invalid: 'Confirm consent to create your bank account.',
@@ -124,7 +124,7 @@ export function WalletFundingHeading({ funding, onRefresh }: { funding: Funding;
   return <>
     <div className="sdwalletheading"><h2>Funding methods</h2>{available&&<button className="wallet-fee-toggle" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Fees &amp; limits {open?'−':'›'}</button>}</div>
     {available&&open&&<div className="wallet-fee-information">
-      <p>{result.creditPolicy==='net'?'Paystack fees are deducted before wallet credit.':'Your wallet receives the verified transfer amount.'}</p>
+      <p>{result.creditPolicy==='net'?'Processing fees are deducted before wallet credit.':'Your wallet receives the verified transfer amount.'}</p>
       <p>Maximum {money(result.maxKobo||0)} per transfer · {money(result.dailyKobo||0)} per day. Excess transfers require review.</p>
       {result.pilot&&<p>Operator pilot only. Do not share this account.</p>}
       <button type="button" onClick={onRefresh}>Refresh balance</button>

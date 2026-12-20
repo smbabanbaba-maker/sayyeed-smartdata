@@ -4,8 +4,8 @@ import {TRANSACTION_PIN_LENGTH} from '../lib/transaction-pin';
 import {useState,useEffect,type FormEvent} from 'react';
 import type {User} from '@supabase/supabase-js';
 import {supabase} from './account';
-type Props={user:User;dark:boolean;hidden:boolean;setDark:(v:boolean)=>void;setHidden:(v:boolean)=>void;go:(v:string)=>void;signOut:()=>Promise<void>};
-export default function SettingsPanel({user,dark,hidden,setDark,setHidden,go,signOut}:Props){
+type Props={user:User;dark:boolean;hidden:boolean;setDark:(v:boolean)=>void;setHidden:(v:boolean)=>void;go:(v:string)=>void;operator?:boolean;signOut:()=>Promise<void>};
+export default function SettingsPanel({user,dark,hidden,setDark,setHidden,go,signOut,operator}:Props){
  const [pinOpen,togglePin]=useState(false);
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[passwordOpen,setPasswordOpen]=useState(false);
  async function changePassword(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;const f=new FormData(e.currentTarget);const current=String(f.get('current')||''),next=String(f.get('next')||'');if(next.length<6||next!==String(f.get('confirm'))||next===current){setMessage('Choose a different password of at least 6 characters and confirm it.');return;}if(!user.email){setMessage('Email authentication is unavailable.');return;}setBusy(true);setMessage('');try{const a=await supabase().auth.signInWithPassword({email:user.email,password:current});if(a.error)throw a.error;const b=await supabase().auth.updateUser({password:next});if(b.error)throw b.error;setPasswordOpen(false);setMessage('Password changed successfully.');}catch{setMessage('Unable to change password. Check your current password or account security requirements.');}finally{setBusy(false);}}
@@ -19,5 +19,6 @@ export default function SettingsPanel({user,dark,hidden,setDark,setHidden,go,sig
  <h3>App preferences</h3><div className="sd-setting-group">{row('Appearance',dark?'Dark preference selected':'Light preference selected','◐','purple',()=>setDark(!dark))}{row('Balance privacy',hidden?'Balance hidden':'Balance visible','◉','red',()=>setHidden(!hidden))}</div>
  <h3>Financial preferences</h3><div className="sd-setting-group">{row('Monthly budget','Manage in Financial Insights','₦','green',()=>go('Transactions'))}{row('Analytics preferences','Open Financial Insights','▥','purple',()=>go('Transactions'))}{row('Digital receipts','Download recorded wallet receipts','▤','blue',()=>go('Transactions'))}</div>
  <h3>Support &amp; information</h3><div className="sd-setting-group">{row('Help center','View support page','?','blue',()=>go('Support'))}{row('About EL SAYYEED SUB','Digital services and wallet activity','i','blue',()=>setMessage('EL SAYYEED SUB · Digital services and wallet activity · Nigeria'))}{row('Refresh app','Reload current version','↻','green',()=>location.reload())}</div>
+ {operator&&<><h3>Business management</h3><div className="sd-setting-group">{row('Service management','Private service checks','▥','blue',()=>go('Service management'))}</div></>}
  <h3>Account management</h3><div className="sd-setting-group">{row('Log out','Sign out of this account','↪','red',()=>{void signOut().catch(()=>setMessage('Unable to sign out. Try again.'))})}</div><p role="status" className="sd-setting-message">{message}</p><footer>EL SAYYEED SUB · Nigeria · <a href="https://elsayyeedsub.com.ng">elsayyeedsub.com.ng</a></footer></section>;
 }

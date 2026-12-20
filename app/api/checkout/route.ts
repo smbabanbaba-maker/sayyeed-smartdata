@@ -24,7 +24,7 @@ export async function POST(req:Request){
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
- return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active,provider,pilot:active&&!sak});
+ return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active,pilot:active&&!sak});
  }
  if(!isTransactionPin(x.pin))return reply('invalid',400);
  const digest='v2:'+createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('sayyeed-pin-v2:'+user.id+':'+x.pin).digest('hex');

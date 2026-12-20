@@ -1,4 +1,3 @@
-import {getFaizDataCatalog} from '../../../../lib/faiz-data';
 import {fundingEnabled, depositPolicy, accountTier, publicTierOneLimits, plannedHigherTierLimits} from '../../../../lib/paystack';
 import {sakAllowed} from '../../../../lib/bilal-sak';
 import {tosyPilotAllowed} from '../../../../lib/tosy';
@@ -25,8 +24,8 @@ export async function GET(request:Request){
   const publicFunding=funding&&process.env.PAYSTACK_PUBLIC_FUNDING_ENABLED==='true'&&process.env.PAYSTACK_IDENTITY_MODE==='basic-approved';
   const operatorFunding=funding&&process.env.PAYSTACK_PILOT_TRANSFERS_ENABLED==='true'&&user.id===process.env.PAYSTACK_OPERATOR_USER_ID;
   const policy=publicFunding||operatorFunding?depositPolicy(user.id):null;
-  const faizData=verified&&(await getFaizDataCatalog()).items.length>0;
   const tier={level:accountTier,launchLimits:publicTierOneLimits,plannedHigherTierLimits,activeDepositLimits:policy?{max:policy.max,daily:policy.daily}:null,upgradeAvailable:false,fundingAvailable:!!policy,publicPurchases:false};
-  return reply({tier,faizData,account:verified?'verified':'unverified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.BILAL_API_KEY&&!process.env.BILAL_API_KEY.trim().startsWith('sk_test_')),paymentGateway:verified&&fundingEnabled(user.id)?'Paystack enabled':'not enabled',funding:verified&&fundingEnabled(user.id),pilotData:verified&&tosyPilotAllowed(user.id),pilotSak:verified&&sakAllowed(user.id),livePurchases:false,refunds:false,developerSandbox:false});
+  const operator=verified&&(user.id===process.env.PAYSTACK_OPERATOR_USER_ID||user.id===process.env.NOMBA_TEST_OPERATOR_USER_ID);
+  return reply({tier,operator,account:verified?'verified':'unverified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.BILAL_API_KEY&&!process.env.BILAL_API_KEY.trim().startsWith('sk_test_')),paymentGateway:verified&&fundingEnabled(user.id)?'Bank funding enabled':'not enabled',funding:verified&&fundingEnabled(user.id),pilotData:verified&&tosyPilotAllowed(user.id),pilotSak:verified&&sakAllowed(user.id),livePurchases:false,refunds:false,developerSandbox:false});
  }catch{return reply({error:'Service temporarily unavailable'},503)}
 }

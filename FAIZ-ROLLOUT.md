@@ -90,3 +90,19 @@ exam submission remain blocked pending actual validation and secure token/PIN
 delivery. Virtual cards and A2C still require additional issuance and
 provider-owned authorization contracts respectively. Public purchases remain
 disabled. MTN data plan is a time-limited pilot, not automatic catalog pricing.
+
+## Branded customer catalogue
+Customer service directory no longer uses upstream supplier names or pilot
+labels. Mobile Data combines the two previously selected catalogues into
+one read-only set of network-branded retail plans, using public UI ordinals,
+not upstream product IDs. Cable packages use indicative retail prices.
+Selected service pages are visible to all signed-in customers independently
+of pilot eligibility and provider configuration. Private service checks
+are accessible only through Settings > Service management for the authorized
+operator. Existing provider routing and payment controls remain intact.
+No live customer wallet order or merchant pilot was recorded at deployment
+review; therefore no unverified public checkout was enabled. Wallet
+history displays internal transaction IDs instead of supplier-specific
+reference prefixes, preserving the original ledger and reconciliation data.
+Processor/bank names are retained where necessary for explicit privacy
+consent, actual bank identity and authorized private operations.

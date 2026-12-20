@@ -26,3 +26,7 @@
 @media(max-width:350px){
  .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan>strong{font-size:18px!important}
 }
+/* Prevent unrelated legacy plan-card span rules from stacking the data unit. */
+.shell.servicepremium.refmode.innerpage:not(.walletview) .content>.customer-data-shop.buydatareference.data-shop{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.shell.servicepremium.refmode .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan:not(.ds-text-size)>strong{display:block!important;white-space:nowrap!important;overflow-wrap:normal!important}
+.shell.servicepremium.refmode .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan>strong>.ds-unit{display:inline!important;width:auto!important;min-width:0!important;max-width:none!important;font-size:.66em!important;font-weight:750!important;line-height:inherit!important;vertical-align:baseline!important;margin:0 0 0 1px!important;padding:0!important;white-space:nowrap!important;letter-spacing:0!important}

@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {parseFaizDataConfig,faizDataOffers,fetchFaizDataOffers} from '../lib/faiz-data.ts';
+// Synthetic response contract, never an assumed or actual Faiz endpoint.
+const mapping={data:{path:'/api/example-readonly',items:'data',id:'id',network:'network',name:'size',validity:'validity',category:'category',price:'api_price',priceUnit:'naira',networkMap:{'1':'MTN','2':'AIRTEL'},markupKobo:8000}};
+const config=parseFaizDataConfig(JSON.stringify(mapping));
+assert.ok(config);
+const plan={id:12,network:1,size:'500MB',validity:'30 days',category:'Corporate Gifting',api_price:'138'};
+const offers=faizDataOffers({data:[plan,{...plan},{...plan,id:13,network:2,api_price:'100.50'},{...plan,id:14,api_price:undefined},{...plan,id:15,active:false},{...plan,id:16,network:9},{...plan,id:17,validity:''}]},config);
+assert.equal(offers.length,2);
+assert.deepEqual(offers.find(v=>v.brand==='MTN'),{planId:12,brand:'MTN',name:'MTN · Corporate Gifting · 500MB · 30 days',price:218,currency:'NGN'});
+assert.equal(offers.find(v=>v.brand==='AIRTEL').price,180.5);
+assert.deepEqual(faizDataOffers({sandbox:true,data:[plan]},config),[]);
+assert.deepEqual(faizDataOffers({status:'failed',data:[plan]},config),[]);
+assert.deepEqual(faizDataOffers({data:[{...plan,api_price:'-3'}]},config),[]);
+assert.equal(parseFaizDataConfig(JSON.stringify({data:{...mapping.data,path:'https://evil.example/api/foo'}})),null);
+assert.equal(parseFaizDataConfig(JSON.stringify({data:{...mapping.data,path:'/api/../secret'}})),null);
+assert.equal(parseFaizDataConfig(JSON.stringify({data:{...mapping.data,price:'__proto__'}})),null);
+assert.equal(parseFaizDataConfig(JSON.stringify({data:{...mapping.data,markupKobo:-1}})),null);
+assert.deepEqual(await fetchFaizDataOffers({VERCEL_ENV:'production'}),[]);
+assert.deepEqual(await fetchFaizDataOffers({VERCEL_ENV:'preview',VTU_API_KEY:'synthetic',FAIZ_CATALOG_CONFIG:JSON.stringify(mapping)}),[]);
+console.log('Faiz data: mapping validation, exact retail price, unavailable plan filtering, sandbox rejection and configuration gates passed.');

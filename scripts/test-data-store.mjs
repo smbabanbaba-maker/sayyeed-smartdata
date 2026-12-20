@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
-import {dataQuotes,dataProductKey,preferTosyDataOffers} from '../lib/data-store.ts';
+import {dataQuotes,dataProductKey,preferTosyDataOffers,dataQuotesForSelection} from '../lib/data-store.ts';
 import {parseTosyWallet,tosyDataRequest} from '../lib/tosy.ts';
 const env={VERCEL_ENV:'production',SUPABASE_SECRET_KEY:'local-test',VTU_API_KEY:'merchant-key',TOSY_API_KEY:'tosy-key'};
 const now=Date.parse('2026-12-20T13:00:00+01:00');
@@ -15,6 +15,15 @@ const primary={...quotes.find(q=>q.processor==='tosy'),network:'MTN',title:'MTN 
 const secondary={...quotes.find(q=>q.processor==='faiz'),network:'MTN',title:'MTN SME 1GB MONTHLY · 30 Days'};
 const unique={...secondary,title:'MTN SME 1GB WEEKLY · 7 Days'};
 assert.deepEqual(preferTosyDataOffers([secondary,unique,primary]),[unique,primary]);
+// Explicit sections are independent, even if the two suppliers offer the same product.
+assert.deepEqual(dataQuotesForSelection([secondary,unique,primary],'1'),[primary]);
+assert.deepEqual(dataQuotesForSelection([secondary,unique,primary],'2'),[secondary,unique]);
+const first=dataQuotesForSelection(quotes,'1'),second=dataQuotesForSelection(quotes,'2');
+assert(first.length>0&&second.length>0);
+assert(first.every(q=>q.processor==='tosy')&&second.every(q=>q.processor==='faiz'));
+assert.equal(first.length+second.length,quotes.length);
+assert(!first.some(q=>second.some(p=>p.sku===q.sku)));
+
 
 assert(quotes.every(q=>q.price===q.cost+80&&!q.title.match(/tosy|faiz/i)));
 assert(quotes.some(q=>q.processor==='tosy'&&q.planId===208&&q.price===218));

@@ -1,6 +1,6 @@
 import {createHmac} from 'node:crypto';
 import {faizSnapshotPlans} from './faiz-catalog.ts';
-import {tosyDataPlans} from './tosy-catalog.ts';
+import {tosyDataPlans,verifiedTosy} from './tosy-catalog.ts';
 import {faizDataRequest,faizRequestInit,faizPurchaseReceipt} from './faiz-purchase.ts';
 import {tosyDataRequest,submitTosyData,readTosyWallet} from './tosy.ts';
 import type {admin} from './nomba.ts';
@@ -8,11 +8,15 @@ import type {admin} from './nomba.ts';
 type Processor='faiz'|'tosy';
 type Quote={sku:string;processor:Processor;planId:number;network:string;title:string;cost:number;price:number};
 type Availability={faiz:number;tosy:number};
+export type DataSelection='1'|'2';
+// Neutral customer-facing sections; keep actual provider identity server-side.
+export function dataQuotesForSelection(quotes:Quote[],selection?:DataSelection):Quote[]{
+ if(selection==='1')return quotes.filter(q=>q.processor==='tosy');
+ if(selection==='2')return quotes.filter(q=>q.processor==='faiz');
+ return preferTosyDataOffers(quotes);
+}
 const expiry=Date.parse('2026-12-22T00:00:00+01:00');
-// Only Tosy plan IDs whose size, current displayed price AND monthly validity
-// agree with the 17 Dec account catalog and the provider's 20 Dec public table.
-// Do not publish incorrect daily/weekly validity as "1 month".
-const verifiedTosy=new Set([208,209,210,211,212,213,214,215,216,205,224,225,226,227,228,182,183,184,185,186,187,188,189,190,217,218,219,220,221,222,223,336,337,338,339,281,298,299,289,300,301,302,305]);
+
 const safeRef=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const label=(s:string)=>s==='T2'?'9MOBILE':s;
@@ -48,7 +52,7 @@ export function dataQuotes(env=process.env,now=Date.now()):Quote[]{
   const network=label(p.network);
   q.push({sku:id('tosy',p.id,network),processor:'tosy',planId:p.id,network,title:[network,p.category,p.size,p.validity].join(' · '),cost:p.cost,price:p.price});
  }
- return preferTosyDataOffers(q).sort((a,b)=>a.network.localeCompare(b.network)||a.price-b.price||a.title.localeCompare(b.title));
+ return q.sort((a,b)=>a.network.localeCompare(b.network)||a.price-b.price||a.title.localeCompare(b.title));
 }
 export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Availability>{
  const zero={faiz:0,tosy:0};
@@ -65,14 +69,17 @@ export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Avai
  const balance=tosy??0;
  return {faiz:isPending('faiz')||old.data.length||oldMerchant.data.length?0:capacity('faiz'),tosy:isPending('tosy')?0:Math.min(balance,capacity('tosy')||1000000)};
 }
-export async function publicDataOffers(db:ReturnType<typeof admin>){
- const quotes=dataQuotes();
+export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
+ const quotes=dataQuotesForSelection(dataQuotes(),selection);
  if(!quotes.length)return [];
  const capacity=await dataAvailability(db);
  return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:q.cost*100<=capacity[q.processor]}));
 }
 export async function dataStoreAvailable(db:ReturnType<typeof admin>){
- return (await publicDataOffers(db)).some(p=>p.enabled);
+ const quotes=dataQuotes();
+ if(!quotes.length)return false;
+ const capacity=await dataAvailability(db);
+ return quotes.some(q=>q.cost*100<=capacity[q.processor]);
 }
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';

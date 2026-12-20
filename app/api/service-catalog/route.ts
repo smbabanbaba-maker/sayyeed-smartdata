@@ -54,9 +54,10 @@ function bilalItems(service:string,body:unknown):Item[]{
 export async function GET(req:Request){
  const query=new URL(req.url).searchParams;
  const service=query.get('service')||'';
- if(service==='data'||service==='faizdata'){
-  const list=await getFaizDataCatalog().catch(()=>({items:[]}));
-  const items=mergeDataCatalog(list.items);
+ if(service==='data'||service==='data2'||service==='faizdata'){
+  const selection=service==='data'?'1':'2';
+  const list=selection==='2'?await getFaizDataCatalog().catch(()=>({items:[]})):{items:[]};
+  const items=mergeDataCatalog(list.items,selection);
   return NextResponse.json({available:items.length>0,items,sandbox:false,purchasable:false,live:false},{headers:{'Cache-Control':'no-store'}});
  }
  if(service==='cable')return NextResponse.json({available:true,items:retailCableCatalog(),sandbox:false,purchasable:false,live:false},{headers:{'Cache-Control':'no-store'}});

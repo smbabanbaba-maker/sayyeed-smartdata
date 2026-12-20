@@ -15,4 +15,14 @@ assert(rows.some(r=>r.brand==='MTN'&&r.price===218));
 assert(rows.some(r=>r.brand==='9MOBILE'));
 assert(retailCableCatalog().length>10);
 assert(mergeDataCatalog([]).length>0);
+const first=mergeDataCatalog(faizSnapshotOffers(),'1');
+const second=mergeDataCatalog(faizSnapshotOffers(),'2');
+assert(first.length>0&&second.length>0);
+assert(first.some(r=>r.price===218)&&!first.some(r=>r.price===165&&r.brand==='MTN'));
+assert(second.some(r=>r.price===165)&&!second.some(r=>r.price===218&&r.brand==='MTN'));
+assert.deepEqual(first,mergeDataCatalog([],'1'));
+assert.equal(mergeDataCatalog([],'2').length,0);
+assert(first.some(r=>r.name.includes('Validity unconfirmed')));
+for(const r of [...first,...second])assert(!/\b(faiz|tosy|bilal)\b/i.test(r.name+' '+r.brand));
+
 console.log('Branded retail catalog: both data selections, safe public identifiers, retail prices, network brands, and fallback passed.');

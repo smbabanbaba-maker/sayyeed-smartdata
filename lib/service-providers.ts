@@ -15,7 +15,7 @@ export function providerFor(service:string) {
  return Object.hasOwn(serviceProviders,service)?serviceProviders[service as ServiceId]:undefined;
 }
 export const serviceIds:Record<string,ServiceId>={
- 'Data':'data','Faiz Data':'faizdata','Airtime':'airtime','Cable TV':'cable','Electricity':'electricity','Recharge PIN':'recharge',
+ 'Data':'data','Data 1':'data','Data 2':'faizdata','Faiz Data':'faizdata','Airtime':'airtime','Cable TV':'cable','Electricity':'electricity','Recharge PIN':'recharge',
  'Bulk SMS':'sms','Exam PIN':'exam','Gift Cards':'giftcards','Data Card':'datacard','eSIM':'esim',
  'Smile':'smile','Alpha':'alpha','Kirani':'kirani','Flight Booking':'flights','Airtime to Cash':'airtimecash','Service Validation':'validation',
  'Bank Transfer':'transfer','Fund Wallet':'funding','KYC Verification':'kyc','Virtual Cards':'virtualcards',

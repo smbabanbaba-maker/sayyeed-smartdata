@@ -1,0 +1,12 @@
+.shell .data-unified .data-duration{grid-template-columns:repeat(5,minmax(0,1fr))}
+.shell .data-unified .data-duration button{font-size:11px!important;white-space:nowrap;padding:8px 3px!important}
+.data-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.shell .data-unified .data-choice{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-width:0;padding:11px 12px!important;border:1px solid #eadfe3!important;border-radius:11px!important;background:#fff!important;box-shadow:none!important;text-align:left;color:#18181b!important}
+.shell .data-unified .data-choice.selectable{cursor:pointer}
+.shell .data-unified .data-choice.selectable[aria-pressed=true]{border-color:#a50025!important;background:#fff4f6!important;box-shadow:0 0 0 1px #a50025!important}
+.shell .data-unified .data-choice-name{min-width:0;color:#18181b!important;font-size:12px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.data-choice-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.shell .data-unified .data-choice-right strong{white-space:nowrap;font-size:14px;color:#18181b!important}
+.shell .data-unified .data-choice-right small{font-size:10px;color:#75656b!important;font-weight:500}
+@media(min-width:640px){.data-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:360px){.shell .data-unified .data-duration button{font-size:10px!important}.shell .data-unified .data-choice{padding:9px!important}}

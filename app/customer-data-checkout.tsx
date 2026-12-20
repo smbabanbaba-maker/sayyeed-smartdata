@@ -1,8 +1,11 @@
 'use client';
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useMemo,useState} from 'react';
 import Checkout,{type Order} from './checkout';
 import {supabase} from './account';
 import {CarrierPicker,RecipientField} from './network-recipient';
+import {combineDataOptions,type PublicDataOffer,type ListedDataPlan} from '../lib/data-display';
+import {dataValidityGroup} from '../lib/data-validity';
+import './unified-data.css';
 
 async function request(path:string,body?:object){
  const {data}=await supabase().auth.getSession();
@@ -12,30 +15,44 @@ async function request(path:string,body?:object){
  if(!r.ok)throw Error(json.error||'Please check again shortly.');
  return json;
 }
-type Offer={sku:string;network:string;title:string;price:number;enabled:boolean};
 const displayNetwork=(n:string)=>n.toUpperCase();
-export function CustomerDataCheckout({scope,selection='1'}:{scope:string;selection?:'1'|'2'}){
- const [offers,setOffers]=useState<Offer[]|null>(null),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false);
- const refresh=useCallback(async()=>{try{const v=await request('/api/customer-data/offers?selection='+selection);setOffers(Array.isArray(v.offers)?v.offers:[]);setError(false)}catch{setOffers([]);setError(true)}},[selection]);
+const validityFilters=['All','Daily','Weekly','Monthly','Other'] as const;
+export function CustomerDataCheckout({scope}:{scope:string}){
+ const [offers,setOffers]=useState<PublicDataOffer[]|null>(null),[listed,setListed]=useState<ListedDataPlan[]>([]),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[limit,setLimit]=useState(8);
+ const refresh=useCallback(async()=>{
+  const [buy,catalog]=await Promise.allSettled([request('/api/customer-data/offers'),fetch('/api/service-catalog?service=data',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()})]);
+  const valid=buy.status==='fulfilled'&&Array.isArray(buy.value.offers);
+  setOffers(valid?buy.value.offers:[]);
+  setError(!valid);
+  setListed(catalog.status==='fulfilled'&&Array.isArray(catalog.value.items)?catalog.value.items:[]);
+ },[]);
  useEffect(()=>{void refresh();const timer=setInterval(refresh,45000);return()=>clearInterval(timer)},[refresh]);
- const networkOffers=offers?.filter(p=>p.network===displayNetwork(network))||[],plan=networkOffers.find(p=>p.sku===chosen),valid=!!plan?.enabled&&/^0[789]\d{9}$/.test(phone);
- if(offers===null)return <p className="pc-note" role="status">Checking available purchases…</p>;
- return <section className="svc-card pc-form" aria-label={'Buy Data '+selection}>
-  <div className="pc-list-heading"><h3>Buy Data {selection}</h3><span>{networkOffers.filter(p=>p.enabled).length} available</span></div>
-  <form className="pc-form" onSubmit={e=>{e.preventDefault();if(valid&&plan)setOrder({service:'Data',network:plan.network,phone,amount:plan.price,sku:plan.sku,bundle:plan.title,ref:crypto.randomUUID(),customerData:true,ported})}}>
-   <CarrierPicker network={network} onChange={n=>{setNetwork(n);setChosen('')}}/>
+ const options=useMemo(()=>combineDataOptions(offers||[],listed),[offers,listed]);
+ const networkOffers=options.filter(p=>p.network===displayNetwork(network));
+ const filtered=networkOffers.filter(p=>validity==='All'||dataValidityGroup(p.title.split(' · ').at(-1)||p.title)===validity);
+ const plan=networkOffers.find(p=>p.sku===chosen);
+ const valid=!!plan?.enabled&&!!plan?.sku&&/^0[789]\d{9}$/.test(phone);
+ return <section className="svc-card pc-form data-unified" aria-label="Buy data">
+  <form className="pc-form" onSubmit={e=>{e.preventDefault();if(valid&&plan?.sku)setOrder({service:'Data',network:plan.network,phone,amount:plan.price,sku:plan.sku,bundle:plan.title,ref:crypto.randomUUID(),customerData:true,ported})}}>
+   <div className="pc-list-heading"><h3>Buy data</h3></div>
+   <CarrierPicker network={network} onChange={n=>{setNetwork(n);setChosen('');setValidity('All');setLimit(8)}}/>
    <RecipientField id="customer-data-recipient" scope={scope} value={phone} onValueChange={setPhone} label="Recipient phone number"/>
-   <label htmlFor="customer-bundle">Choose data plan</label>
-   <select id="customer-bundle" required value={chosen} onChange={e=>setChosen(e.target.value)}>
-    <option value="">Select a plan</option>
-    {networkOffers.map(p=><option key={p.sku} value={p.sku} disabled={!p.enabled}>{p.title} — ₦{p.price.toLocaleString('en-NG')}{p.enabled?'':' · unavailable'}</option>)}
-   </select>
    <label className="pay-sheet-consent"><input type="checkbox" checked={ported} onChange={e=>setPorted(e.target.checked)}/> Number has been moved to this network</label>
-   {error?<p role="status">Could not load purchase options. <button type="button" className="outline" onClick={refresh}>Refresh</button></p>:!networkOffers.some(p=>p.enabled)&&<p className="pc-note">Purchases for this network are temporarily unavailable.</p>}
+   <div className="pc-list-heading"><h3>Data plans</h3><span>{offers===null?'Loading…':networkOffers.filter(p=>p.enabled).length+' available'}</span></div>
+   <div className="pc-segments data-duration" aria-label="Filter plans by validity">{validityFilters.map(v=><button type="button" key={v} aria-pressed={validity===v} onClick={()=>{setValidity(v);setLimit(8);setChosen('')}}>{v}</button>)}</div>
+   {offers===null?<p className="pc-note" role="status">Checking available plans…</p>:error?<p className="pc-note" role="status">Could not confirm availability. <button type="button" className="outline" onClick={refresh}>Refresh</button></p>:!networkOffers.some(p=>p.enabled)&&<p className="pc-note" role="status">Purchases for this network are temporarily unavailable. Listed prices are shown for reference.</p>}
+   <div className="data-choices" role="group" aria-label="Select a data plan">
+   {filtered.slice(0,limit).map(p=>{
+    const selected=p.enabled&&p.sku===chosen;
+    const contents=<><span className="data-choice-name">{p.title}</span><span className="data-choice-right"><strong>₦{p.price.toLocaleString('en-NG')}</strong>{!p.enabled&&<small>Unavailable</small>}</span></>;
+    return p.enabled&&p.sku?<button type="button" className="data-choice selectable" aria-pressed={selected} key={p.id} onClick={()=>setChosen(p.sku!)}>{contents}</button>:<div className="data-choice" key={p.id}>{contents}</div>;
+   })}
+   </div>
+   {offers!==null&&!filtered.length&&<p className="pc-note">No matching plans.</p>}
+   {filtered.length>limit&&<button type="button" className="pc-more" onClick={()=>setLimit(n=>n+12)}>Show more plans ({filtered.length-limit} remaining)</button>}
    <div className="pc-summary-row"><strong>Total payable</strong><b>{plan?'₦'+plan.price.toLocaleString('en-NG'):'—'}</b></div>
    <button className="primary" disabled={!valid}>Review purchase →</button>
   </form>
-  <p className="pc-note">Pay with your wallet. Check Transactions for delivery status.</p>
   {order&&<Checkout order={order} close={()=>{setOrder(undefined);setChosen('');void refresh()}}/>}
  </section>;
 }

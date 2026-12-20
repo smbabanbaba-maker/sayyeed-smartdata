@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {dataQuotes,dataProductKey,preferTosyDataOffers,dataQuotesForSelection} from '../lib/data-store.ts';
 import {parseTosyWallet,tosyDataRequest} from '../lib/tosy.ts';
+import {combineDataOptions} from '../lib/data-display.ts';
+import {mergeDataCatalog} from '../lib/retail-catalog.ts';
+import {faizSnapshotOffers} from '../lib/faiz-catalog.ts';
 const env={VERCEL_ENV:'production',SUPABASE_SECRET_KEY:'local-test',VTU_API_KEY:'merchant-key',TOSY_API_KEY:'tosy-key'};
 const now=Date.parse('2026-12-20T13:00:00+01:00');
 const quotes=dataQuotes(env,now);
@@ -23,6 +26,18 @@ assert(first.length>0&&second.length>0);
 assert(first.every(q=>q.processor==='tosy')&&second.every(q=>q.processor==='faiz'));
 assert.equal(first.length+second.length,quotes.length);
 assert(!first.some(q=>second.some(p=>p.sku===q.sku)));
+// Unified customer list includes both providers, deduplicates reference rows
+// and only offers checkout for the exact SKU of an enabled quote.
+const quoteSample=dataQuotesForSelection(quotes).map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:q.planId===208&&q.processor==='tosy'}));
+const options=combineDataOptions(quoteSample,mergeDataCatalog(faizSnapshotOffers()));
+assert(options.some(p=>p.price===218&&p.enabled&&p.sku===first.find(q=>q.planId===208).sku));
+assert(options.some(p=>p.price===165&&!p.enabled&&p.sku===second.find(q=>q.planId===213).sku));
+assert(options.some(p=>p.network==='AIRTEL'&&!p.sku&&!p.enabled));
+assert(options.every(p=>!p.enabled||(p.sku&&quoteSample.some(q=>q.sku===p.sku&&q.price===p.price&&q.enabled))));
+assert(options.every(p=>!p.title.match(/tosy|faiz|bilal/i)));
+assert.equal(options.filter(p=>p.network==='MTN'&&p.price===218&&p.title.includes('500.0 MB')).length,1);
+assert.equal(options.find(p=>p.enabled).price,218);
+
 
 
 assert(quotes.every(q=>q.price===q.cost+80&&!q.title.match(/tosy|faiz/i)));

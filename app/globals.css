@@ -621,7 +621,7 @@ html,body{background:#fff7f9;color:#000000;color-scheme:light}.shell,.shell.dark
 
 /* Approved multicolor premium edition */
 .shell.refmode .smartgrid button[data-service]{--svc:#a50025;--svc-bg:#fce7ef}
-.shell.refmode .smartgrid button[data-service="Data"],.shell.refmode .smartgrid button[data-service="Data 2"],.shell.refmode .smartgrid button[data-service="Developer API"],.shell.refmode .smartgrid button[data-service="Router & MiFi"],.shell.refmode .smartgrid button[data-service="eSIM"]{--svc:#2563eb;--svc-bg:#dbeafe}
+.shell.refmode .smartgrid button[data-service="Data"],.shell.refmode .smartgrid button[data-service="Developer API"],.shell.refmode .smartgrid button[data-service="Router & MiFi"],.shell.refmode .smartgrid button[data-service="eSIM"]{--svc:#2563eb;--svc-bg:#dbeafe}
 .shell.refmode .smartgrid button[data-service="Electricity"],.shell.refmode .smartgrid button[data-service="Exam PIN"],.shell.refmode .smartgrid button[data-service="Crypto Payment"]{--svc:#b77900;--svc-bg:#fff1cb}
 .shell.refmode .smartgrid button[data-service="Cable TV"],.shell.refmode .smartgrid button[data-service="Gift Cards"],.shell.refmode .smartgrid button[data-service="Bulk SMS"]{--svc:#7c3aed;--svc-bg:#ede9fe}
 .shell.refmode .smartgrid button[data-service="Airtime to Cash"],.shell.refmode .smartgrid button[data-service="Bank Transfer"]{--svc:#047857;--svc-bg:#d1fae5}

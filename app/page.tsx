@@ -19,6 +19,7 @@ import './service-mobile.css';
 import {CatalogIdentity,CatalogLogo,CatalogCountry} from './catalog-identity';
 import type {CatalogItem} from '../lib/catalog-identity';
 import {faizReferenceForView,getFaizServiceReference,FAIZ_REFERENCE_DATE} from '../lib/faiz-service-reference';
+import FaizOperator from './faiz-operator';
 const serviceGroups: [string,string[][]][]=[["Internet & Airtime",[["Data","wifi","#0891b2"],["Faiz Data","wifi","#0d9488"],["Airtime","phone","#2563eb"],["eSIM","sim","#0d9488"],["Smile","smile","#65a30d"],["Alpha","sim","#0d9488"],["Kirani","sim","#0d9488"],["Data Card","datacard","#0891b2"],["Recharge PIN","ticket","#2563eb"]]],["Bills, Education & Travel",[["Electricity","zap","#d97706"],["Cable TV","tv","#9333ea"],["Exam PIN","book","#2563eb"],["Flight Booking","globe","#2563eb"]]],["Wallet & Payments",[["Bank Transfer","transfer","#2563eb"],["Virtual Cards","card","#7c3aed"],["Airtime to Cash","convert","#059669"],["Fund Wallet","fund","#16a34a"]]],["Cards & Business Services",[["Gift Cards","gift","#e11d48"],["Bulk SMS","message","#0284c7"],["KYC Verification","identity","#059669"],["Service Validation","check","#0d9488"]]],["Account & Support",[["EL SAYYEED AI","spark","#a60036"],["Referrals","users","#2563eb"],["Transactions","history","#475569"],["Developer API","code","#2563eb"],["Support","help","#475569"],["Upgrade","spark","#9333ea"]]],["More Services",[["Edu Data","graduation","#7c3aed"],["Spectranet","antenna","#ea580c"],["Router & MiFi","router","#0284c7"],["Voice & Internet","headset","#4f46e5"],["International Top-up","globe","#2563eb"],["JAMB","clipboard","#15803d"],["Insurance","shield","#0d9488"],["Withdrawal","withdraw","#dc2626"],["Wallet","wallet","#4f46e5"],["Crypto Payment","bitcoin","#d97706"],["Data Coupon","coupon","#7c3aed"],["Coupons","tag","#db2777"],["Logistics","truck","#ea580c"],["Marketplace","store","#0d9488"]]]];
 const services=serviceGroups.flatMap(([,items])=>items);
 const upcomingServices=new Set(["Water Bill Payment","School Fees Payment","Hotel Booking","Bus Ticket Booking","Train Ticket Booking","International Money Transfer","POS Services","Government Payments","Education Application Fees","Waste Bill Payment","Solar Subscription Payment"]);
@@ -80,10 +81,12 @@ function FaizServicePriceList({view,back,otherCatalog}:{view:string;back:()=>voi
   {otherCatalog&&<div className="pc-segments"><button type="button" aria-pressed={provider==='other'} onClick={()=>setProvider('other')}>Bilal prices</button><button type="button" aria-pressed={provider==='faiz'} onClick={()=>setProvider('faiz')}>Faiz prices</button></div>}
   {provider==='other'&&otherCatalog?otherCatalog:<>
    <div className="pc-heading svc-card"><div className="pc-service-icon"><Icon name={icon}/></div><div className="pc-title"><h2>{service.title}</h2><p>{service.description}</p></div></div>
+   {(id==='kyc'||id==='transfer')&&<FaizOperator key={id} kind={id}/>}
    <section className="svc-card svc-offers"><div className="pc-list-heading"><h3>Faiz listed rates</h3><span>{new Date(FAIZ_REFERENCE_DATE+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</span></div>
    {service.rates.length>0?<div className="sp-option-list">{service.rates.map(rate=><div className="sp-option-row" key={rate.name}><div><strong>{rate.name}</strong></div><strong>{rate.unit==='PCT'?rate.price+'%':'₦'+rate.price.toLocaleString('en-NG')}</strong></div>)}</div>:<p>Price not published by provider.</p>}
-   {service.options&&<div className="sp-option-list">{service.options.map(name=><div className="sp-option-row" key={name}><div><strong>{name}</strong></div><span className="sp-option-status">Not enabled</span></div>)}</div>}
-   <div className="sp-info"><Icon name="shield"/><p>{service.note}</p></div><p className="pc-note">Reference only · Payment is not enabled.</p>
+   {service.options&&id!=='kyc'&&<div className="sp-option-list">{service.options.map(name=><div className="sp-option-row" key={name}><div><strong>{name}</strong></div><span className="sp-option-status">Not enabled</span></div>)}</div>}
+   {id!=='kyc'&&id!=='transfer'&&<><div className="sp-info"><Icon name="shield"/><p>{service.note}</p></div><p className="pc-note">Reference only · Payment is not enabled.</p></>}
+   {(id==='kyc'||id==='transfer')&&<p className="pc-note">Listed rates are not confirmed API fees.</p>}
    <button className="outline" type="button" onClick={back}>Back to services</button></section>
   </>}
  </section>

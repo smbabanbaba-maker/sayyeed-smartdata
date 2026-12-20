@@ -1,0 +1,15 @@
+.faiz-op{display:grid;gap:12px;color:var(--text,#111)}
+.faiz-op-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.faiz-op-head h3{margin:0;font-size:1.04rem}
+.faiz-op-head span{font-size:.72rem;color:#946300;background:#fff4d9;border-radius:12px;padding:4px 8px;white-space:nowrap}
+.faiz-op form{display:grid;gap:10px}
+.faiz-op label{font-size:.86rem;font-weight:600}
+.faiz-op input:not([type=checkbox]),.faiz-op select{width:100%;box-sizing:border-box;min-height:44px;padding:9px 12px;border:1px solid #b9bac2;border-radius:10px;color:#111;background:#fff;font:inherit}
+.faiz-op .faiz-op-check{display:flex;align-items:flex-start;gap:9px;font-weight:400;line-height:1.45}
+.faiz-op-check input{flex:none;width:17px;height:17px;margin-top:2px;accent-color:#a60035}
+.faiz-op .primary{width:100%;min-height:42px;border-radius:10px;border:none;background:#b40035;color:white;cursor:pointer;font-weight:700}
+.faiz-op .primary:disabled{opacity:.48;cursor:not-allowed}
+.faiz-op-result{display:grid;gap:4px;padding:12px;border:1px solid #32946c;border-radius:10px}
+.faiz-op-result strong{overflow-wrap:anywhere}
+.faiz-op p{font-size:.85rem;margin:0;line-height:1.45}
+.faiz-op-message{padding:10px;border-radius:8px;background:#fff4d9;color:#523500}

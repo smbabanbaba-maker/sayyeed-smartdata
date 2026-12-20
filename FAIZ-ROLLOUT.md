@@ -50,3 +50,20 @@ and Airtime to Cash can still be browsed in the same view; Tosy data, existing
 provider routing and Paystack wallet flows are unchanged. No public payment
 button or KYC upgrade is enabled. The reference endpoint is
 GET /api/faiz/services?service=<category>.
+
+## Operator-only KYC and transfer pilot
+Migration 20261220112659 creates a private per-operator bank lookup quota and
+one-shot pilot claims. No NIN, phone, beneficiary account number or name is
+stored in those tables. Bank name resolution uses Paystack in production, not
+Faiz, with the existing PAYSTACK_OPERATOR_USER_ID. No EL SAYYEED wallet debits
+or tier upgrades are part of this pilot.
+
+Paid calls to Faiz remain disabled until confirmed with the provider:
+- FAIZ_KYC_PILOT_ENABLED=true and FAIZ_KYC_PILOT_FEE_KOBO (actual API cost).
+- FAIZ_TRANSFER_PILOT_ENABLED=true, FAIZ_TRANSFER_PILOT_FEE_KOBO (actual API
+  cost), FAIZ_TRANSFER_PILOT_BANK_CODE (one verified compatible Paystack/Faiz
+  bank code). Exact amount plus fee must not exceed 10000 kobo.
+- Only one call per kind per operator is possible; pending/review states
+  block every repeat. Provider-reported success is not independent settlement.
+  Confirm in provider dashboard. Transfer fee and NIN data-processing
+  authorization must be verified before enabling. Public use is not enabled.

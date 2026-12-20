@@ -123,3 +123,10 @@ consent, actual bank identity and authorized private operations.
 - New private order records preserve processor correlation and pending state. Owner checks exact provider receipt and actual delivery/failure in Service management before settlement/refund. Prior pilot rows are retained, first-slot reservation retired. No paid test by assistant.
 - User reported delivery, but production ledger and app both showed NGN 495 and no purchase record at time of inspection; no earlier transaction was invented, settled or refunded.
 - Local SQL tests, full npm test and build pass; live migration verified, no anon/authenticated reserve or review permission.
+
+## Business overview and price refresh (20 December 2026)
+
+- Settings → Service management now starts at a private, read-only Business overview. It reports exact account/order/review counts and sums over the latest 100 deposit/order records, clearly labeled; quoted gross margin is limited to reconciled orders with a recorded supplier quote. It is not actual net profit. No personal identity, bank account number, secret, or full recipient number is returned by this endpoint.
+- Customers see their own bank deposits awaiting review in wallet history, separate from credited balances. No new automatic funds release or refund is enabled.
+- Checkout can use fresh, documented API GET price catalogs for both suppliers. Existing FAIZ_CATALOG_CONFIG and optional TOSY_CATALOG_CONFIG use the data mapping format (see lib/faiz-data.ts). Configure only after reviewing the provider's actual contract. Each offer must match a previously verified product ID, carrier, category, bundle and validity. Conflicting duplicate rows fail closed. Keep markupKobo=8000 (the current retail policy). Checkout re-fetches with no cache to reject price changes, missing offers or incompatible response schemas. Dated snapshots still expire normally; no extension or guessed live endpoint.
+- The public DVA/KYC/transfer and other payment gates remain unchanged pending merchant-specific authorization, verified fees, successful receipt checks, and supported status/reconciliation contracts. No real payment is initiated by this release.

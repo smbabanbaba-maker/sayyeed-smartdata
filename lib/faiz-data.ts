@@ -35,8 +35,8 @@ export function faizDataOffers(body:unknown,c:Config):FaizDataOffer[]{
  if(obj(body)&&(body.success===false||body.sandbox===true||['fail','failed','error','pending'].includes(String(body.status).toLowerCase())))return [];
  const rows=value(body,c.items);
  if(!Array.isArray(rows))return [];
- const seen=new Set<string>();
- const offers:FaizDataOffer[]=[];
+ const seen=new Map<string,FaizDataOffer>();
+ const conflicts=new Set<string>();
  for(const v of rows.slice(0,2000)){
   if(!obj(v)||v.active===false||v.disabled===true||v.is_active===false)continue;
   const rawNetwork=value(v,c.network);
@@ -47,19 +47,20 @@ export function faizDataOffers(body:unknown,c:Config):FaizDataOffer[]{
   const exact=c.priceUnit==='naira'?rawCost*100:rawCost, cost=Math.round(exact);
   if(!network||!Number.isSafeInteger(id)||id<=0||!name||!validity||!category||!Number.isFinite(exact)||Math.abs(exact-cost)>1e-6||!Number.isSafeInteger(cost)||cost<=0||cost>100000000)continue;
   const key=network+':'+id;
-  if(seen.has(key))continue;
-  seen.add(key);
-  // Only customer-facing retail price is returned; never wholesale price.
-  offers.push({planId:id,brand:network,name:[network,category,name,validity].join(' · '),price:(cost+c.markupKobo)/100,currency:'NGN'});
+  // Contradictory duplicate product IDs must never be usable as quotes.
+  const offer:FaizDataOffer={planId:id,brand:network,name:[network,category,name,validity].join(' · '),price:(cost+c.markupKobo)/100,currency:'NGN'};
+  const previous=seen.get(key);
+  if(previous&&(previous.name!==offer.name||previous.price!==offer.price))conflicts.add(key);
+  else seen.set(key,offer);
  }
- return offers.sort((a,b)=>a.brand.localeCompare(b.brand)||a.price-b.price||a.planId-b.planId).slice(0,300);
+ return [...seen.entries()].filter(([key])=>!conflicts.has(key)).map(([,offer])=>offer).sort((a,b)=>a.brand.localeCompare(b.brand)||a.price-b.price||a.planId-b.planId).slice(0,300);
 }
-export async function fetchFaizDataOffers(env=process.env):Promise<FaizDataOffer[]>{
+export async function fetchFaizDataOffers(env=process.env,fresh=false):Promise<FaizDataOffer[]>{
  const key=env.VTU_API_KEY?.trim();
  const config=parseFaizDataConfig(env.FAIZ_CATALOG_CONFIG);
  if(env.VERCEL_ENV!=='production'||!key||key.startsWith('sk_test_')||!config)return [];
  const url=new URL(config.path,HOST);
- const result=await fetch(url,{method:'GET',headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000),next:{revalidate:60}} as RequestInit);
+ const result=await fetch(url,{method:'GET',headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000),...(fresh?{cache:'no-store'}:{next:{revalidate:60}})} as RequestInit);
  if(!result.ok)return [];
  const body:unknown=await result.json();
  return faizDataOffers(body,config);
@@ -71,4 +72,14 @@ export async function getFaizDataCatalog(env=process.env) {
  const liveOffers=await fetchFaizDataOffers(env).catch(()=>[]);
  if(liveOffers.length)return {items:liveOffers,live:true,asOf:undefined};
  return {items:faizSnapshotOffers(),live:false,asOf:FAIZ_CATALOG_AS_OF};
+}
+
+// The same strictly validated mapping can be used for a documented Tosy GET
+// catalogue. It is never guessed from a web page or a payment endpoint.
+export async function fetchTosyDataOffers(env=process.env,fresh=false):Promise<FaizDataOffer[]>{
+ const key=env.TOSY_API_KEY?.trim(),config=parseFaizDataConfig(env.TOSY_CATALOG_CONFIG);
+ if(env.VERCEL_ENV!=='production'||!key||!config)return [];
+ const result=await fetch(new URL(config.path,'https://tosyconcept.com'),{method:'GET',headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000),...(fresh?{cache:'no-store'}:{next:{revalidate:60}})} as RequestInit);
+ if(!result.ok)return [];
+ return faizDataOffers(await result.json(),config);
 }

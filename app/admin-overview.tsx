@@ -1,0 +1,42 @@
+'use client';
+import {useEffect,useState,useCallback} from 'react';
+import {supabase} from './account';
+import './admin-overview.css';
+type Overview={
+ updatedAt:string;accounts:number;pending:number;depositReview:number;orderCount:number;depositCount:number;
+ recent:{orders:number;deposits:number;success:number;revenue:number;tracked:number;quotedMargin:number;credited:number;fees:number};
+ recentOrders:{ref:string;service:string;state:string;cost:number;createdAt:string}[];
+ recentDeposits:{state:string;gross:number;fee:number;credit:number;createdAt:string}[];
+ funding:{operator:boolean;public:boolean;policy:{policy:string;max:number;daily:number}|null};
+ data:{processor:string;offers:number;available:number;ceiling:number;automaticPriceConfigured:boolean}[];
+ pilots:{kyc:boolean;transfer:boolean}
+};
+const money=(v:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(v/100);
+const date=(v:string)=>new Date(v).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'});
+export default function AdminOverview(){
+ const [data,setData]=useState<Overview|null>(null),[status,setStatus]=useState('Loading business overview…'),[busy,setBusy]=useState(false);
+ const refresh=useCallback(async()=>{
+  setBusy(true);
+  try{const {data:{session}}=await supabase().auth.getSession();if(!session)throw Error();const r=await fetch('/api/admin/overview',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!r.ok)throw Error();setData(await r.json());setStatus('')}
+  catch{setData(null);setStatus('Business overview unavailable. Check your sign-in and refresh.')}finally{setBusy(false)}
+ },[]);
+ useEffect(()=>{void refresh()},[refresh]);
+ const tile=(title:string,value:string|number)=><div className="ao-tile"><small>{title}</small><strong>{value}</strong></div>;
+ return <section className="svc-card ao-panel">
+  <div className="ao-head"><div><h3>Business overview</h3><small>{data?'Updated '+date(data.updatedAt):'Private owner dashboard'}</small></div><button className="outline" disabled={busy} onClick={refresh}>{busy?'Checking…':'Refresh'}</button></div>
+  {status&&<p role="status">{status}</p>}
+  {data&&<>
+   <div className="ao-grid">{tile('Assigned accounts',data.accounts)}{tile('Recorded orders',data.orderCount)}{tile('Pending orders',data.pending)}{tile('Deposits to review',data.depositReview)}</div>
+   <h4>Wallet & sales</h4><small>Latest {data.recent.orders} orders and {data.recent.deposits} deposits (up to 100 each)</small>
+   <div className="ao-grid">{tile('Credited deposits',money(data.recent.credited))}{tile('Deposit fees',money(data.recent.fees))}{tile('Successful sales',money(data.recent.revenue))}{tile('Quoted gross margin',data.recent.tracked?money(data.recent.quotedMargin):'Not recorded')}</div>
+   <small>Margin uses recorded supplier quotes on reconciled orders, not final business profit.</small>
+   <h4>Service readiness</h4>
+   <div className="ao-status"><span>Public bank funding</span><b>{data.funding.public?'Enabled':'Awaiting approval'}</b></div>
+   <div className="ao-status"><span>Operator bank funding</span><b>{data.funding.operator?'Enabled':'Unavailable'}</b></div>
+   {data.data.map(p=><div className="ao-supplier" key={p.processor}><strong>{p.processor==='tosy'?'Tosy':'Faiz'}</strong><div className="ao-status"><span>Purchasable plans</span><b>{p.available} / {p.offers}</b></div><div className="ao-status"><span>Available spending ceiling</span><b>{money(p.ceiling)}</b></div><div className="ao-status"><span>Live catalogue configuration</span><b>{p.automaticPriceConfigured?'Configured':'Not configured'}</b></div></div>)}
+   <div className="ao-status"><span>Identity verification pilot</span><b>{data.pilots.kyc?'Configured':'Not enabled'}</b></div><div className="ao-status"><span>Bank transfer pilot</span><b>{data.pilots.transfer?'Configured':'Not enabled'}</b></div>
+   <h4>Recent orders</h4>{data.recentOrders.length?data.recentOrders.map(o=><div className="ao-row" key={o.ref}><div><strong>{o.service}</strong><small>{date(o.createdAt)} · {o.ref.slice(0,8)}</small></div><div><strong>{money(o.cost)}</strong><small>{o.state}</small></div></div>):<p>No orders recorded.</p>}
+   <h4>Recent deposits</h4>{data.recentDeposits.length?data.recentDeposits.map((d,i)=><div className="ao-row" key={d.createdAt+i}><div><strong>{d.state==='credited'?'Deposit credited':'Review required'}</strong><small>{date(d.createdAt)} · fee {money(d.fee)}</small></div><div><strong>{money(d.gross)}</strong><small>{d.state==='credited'?'Net '+money(d.credit):'Not credited'}</small></div></div>):<p>No deposits recorded.</p>}
+  </>}
+ </section>
+}

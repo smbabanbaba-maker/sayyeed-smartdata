@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
-import {dataQuotes,dataProductKey,preferTosyDataOffers,dataQuotesForSelection} from '../lib/data-store.ts';
+import {dataQuotes,dataProductKey,preferTosyDataOffers,dataQuotesForSelection,applyLiveDataPrices,currentDataQuotes} from '../lib/data-store.ts';
 import {parseTosyWallet,tosyDataRequest} from '../lib/tosy.ts';
 import {combineDataOptions,describeDataPlan} from '../lib/data-display.ts';
 import {mergeDataCatalog} from '../lib/retail-catalog.ts';
@@ -65,6 +65,30 @@ assert.equal(parseTosyWallet({balance:'200',wallet_balance:'100'}),null);
 assert.equal(parseTosyWallet({error:'denied',balance:500}),null);
 assert.equal(parseTosyWallet({balance:'not a number'}),null);
 assert.deepEqual(tosyDataRequest('MTN','08012345678',208,false).body,{network:1,mobile_number:'08012345678',plan:208,Ported_number:false});
+// Live prices update only known products, and a changed product ID cannot be
+// used to buy a different bundle. Missing or malformed configuration fails closed.
+const candidate=quotes.find(q=>q.processor==='tosy'&&q.planId===208);
+const liveOffer={planId:208,brand:'MTN',name:'MTN · Corporate Gifting · 500 MB · 30 days',price:230.25,currency:'NGN'};
+assert.deepEqual(applyLiveDataPrices([candidate],[liveOffer],8000),[{...candidate,price:230.25,cost:150.25}]);
+assert.deepEqual(applyLiveDataPrices([candidate],[{...liveOffer,name:'MTN · Corporate Gifting · 500 MB · 7 days'}],8000),[]);
+assert.deepEqual(applyLiveDataPrices([candidate],[{...liveOffer,brand:'GLO'}],8000),[]);
+assert.deepEqual(applyLiveDataPrices([candidate],[liveOffer],0),[]);
+assert.deepEqual(applyLiveDataPrices([candidate],[{...liveOffer,price:80}],8000),[]);
+assert.deepEqual(await currentDataQuotes(env,Date.parse('2026-12-22T00:00:00+01:00')),[]);
+assert.equal((await currentDataQuotes({...env,TOSY_CATALOG_CONFIG:'invalid'},now)).some(q=>q.processor==='tosy'),false);
+const liveConfig=JSON.stringify({data:{path:'/api/example-readonly/',items:'data',id:'id',network:'network',name:'size',validity:'validity',category:'category',price:'api_price',priceUnit:'naira',networkMap:{'1':'MTN'},markupKobo:8000}});
+const originalFetch=globalThis.fetch;
+try{
+ globalThis.fetch=async(url,options)=>{
+  assert.equal(String(url),'https://tosyconcept.com/api/example-readonly/');
+  assert.equal(options.method,'GET');assert.equal(options.cache,'no-store');
+  return Response.json({data:[{id:208,network:1,size:'500MB',category:'Corporate Gifting',validity:'30 days',api_price:'150.25'}]});
+ };
+ const updated=await currentDataQuotes({...env,TOSY_CATALOG_CONFIG:liveConfig},Date.parse('2026-12-22T01:00:00+01:00'),true);
+ assert.equal(updated.length,1);assert.equal(updated[0].price,230.25);
+ globalThis.fetch=async()=>new Response('',{status:503});
+ assert.deepEqual(await currentDataQuotes({...env,TOSY_CATALOG_CONFIG:liveConfig},now),quotes.filter(q=>q.processor==='faiz')); // no stale Tosy fallback
+}finally{globalThis.fetch=originalFetch}
 const db=new PGlite();
 await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as 'select null::uuid';");
 for(const name of ['20261211_wallet','20261212_nomba','20261213_checkout','20261220112659_sayyeed_faiz_operator_pilots','20261220113529_sayyeed_faiz_merchant_pilots','20261220120015_customer_data_launch'])await db.exec(fs.readFileSync('supabase/migrations/'+name+'.sql','utf8'));

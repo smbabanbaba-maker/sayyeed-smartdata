@@ -7,6 +7,7 @@ assert.ok(config);
 const plan={id:12,network:1,size:'500MB',validity:'30 days',category:'Corporate Gifting',api_price:'138'};
 const offers=faizDataOffers({data:[plan,{...plan},{...plan,id:13,network:2,api_price:'100.50'},{...plan,id:14,api_price:undefined},{...plan,id:15,active:false},{...plan,id:16,network:9},{...plan,id:17,validity:''}]},config);
 assert.equal(offers.length,2);
+assert.deepEqual(faizDataOffers({data:[plan,{...plan,api_price:'170'}]},config),[]);
 assert.deepEqual(offers.find(v=>v.brand==='MTN'),{planId:12,brand:'MTN',name:'MTN · Corporate Gifting · 500MB · 30 days',price:218,currency:'NGN'});
 assert.equal(offers.find(v=>v.brand==='AIRTEL').price,180.5);
 assert.deepEqual(faizDataOffers({sandbox:true,data:[plan]},config),[]);

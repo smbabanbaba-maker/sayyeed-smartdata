@@ -20,6 +20,7 @@ export function useWallet(userId: string, view: string) {
   const [data, setData] = useState<Snapshot | null>(null);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [depositReview,setDepositReview]=useState<{count:number;items:{gross_kobo:number;created_at:string}[]}|null>(null);
   useEffect(() => {
     let active = true;
     const read = async () => {
@@ -29,15 +30,26 @@ export function useWallet(userId: string, view: string) {
         if (active) { const snapshot=result.data as Snapshot;setData({...snapshot,entries:snapshot.entries.map(e=>({...e,description:retailDescription(e.description),reference:/^(?:paystack|nomba|faiz|tosy|bilal):/i.test(e.reference)?e.id:e.reference}))}); setError(false); }
       } catch { if (active) { setData(null); setError(true); } }
     };
-    void read();
+    const checkPending=async()=>{
+      if(!['Wallet','Fund Wallet','Transactions'].includes(view))return;
+      try{
+        const {data:{session}}=await supabase().auth.getSession();
+        if(!session||session.user.id!==userId)return;
+        const r=await fetch('/api/account/deposit-review',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+        if(!r.ok)throw Error();
+        const value=await r.json();
+        if(active)setDepositReview(value);
+      }catch{if(active)setDepositReview(null)}
+    };
+    void read();void checkPending();
     window.addEventListener('focus', read);
     const timer = ['Wallet','Fund Wallet'].includes(view) ? window.setInterval(() => {
-      if (document.visibilityState === 'visible') void read();
+      if (document.visibilityState === 'visible') {void read();void checkPending();}
     }, 15000) : undefined;
     return () => { active = false; window.removeEventListener('focus', read); if(timer!==undefined)window.clearInterval(timer); };
   }, [userId, view, revision]);
   return { balance: data ? naira(data.balance_kobo) : error ? 'Unavailable' : 'Loading…',
-    userId, entries: data?.entries, error, refresh: () => setRevision(v => v + 1) };
+    userId, entries: data?.entries, depositReview, error, refresh: () => setRevision(v => v + 1) };
 }
 
 export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typeof useWallet>; full?: boolean }) {
@@ -60,7 +72,9 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const entries = wallet.entries;
   if (!entries) return <div className="sdwalletempty" role="status">{wallet.error ?
     <><strong>Unable to load wallet activity</strong><button onClick={wallet.refresh}>Try again</button></> : 'Loading wallet activity…'}</div>;
-  if (!entries.length && !full) return <div className="sdwalletempty"><strong>No transactions yet</strong></div>;
+  const review=wallet.depositReview;
+  const pendingDeposits=review&&review.count>0?<div className="sdwalletempty" role="status"><strong>{review.count} bank {review.count===1?'deposit':'deposits'} awaiting review</strong><small>Not included in your wallet balance. Contact Support for assistance; do not repeat the transfer while it is being reviewed.</small>{review.items.map((p,i)=><small key={p.created_at+i}>{naira(String(p.gross_kobo))} · {new Date(p.created_at).toLocaleDateString('en-NG',{timeZone:'Africa/Lagos'})}</small>)}</div>:null;
+  if (!entries.length && !full) return pendingDeposits||<div className="sdwalletempty"><strong>No transactions yet</strong></div>;
   const rows = full ? [...new Map([...entries, ...older].map(e => [e.id, e])).values()] : entries.slice(0, 3);
   async function loadMore() {
     setBusy(true); setFailed(false);
@@ -109,7 +123,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const line=(kind:'credit'|'debit')=>days.map((d,i)=>(i===0?'M':'L')+(36+i*44)+' '+(116-d[kind]/peak*90)).join(' ');
   function receipt(entry:Entry){if(!privateMode)setSelectedReceipt(entry);}
   function exportReport(){if(privateMode)return;const safe=(v:string)=>'"'+(/^[=+@\-\t\r]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';const csv=['Description,Reference,Date,Amount (NGN)',...visible.map(e=>[e.description,e.reference,e.created_at,(Number(e.amount_kobo)/100).toFixed(2)].map(safe).join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sayyeed-transactions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  return <div className={full?'sdanalytics':undefined}>{full&&<>
+  return <div className={full?'sdanalytics':undefined}>{pendingDeposits}{full&&<>
     <div className="sdanalytics-hero"><small>YOUR FINANCIAL OVERVIEW</small><h2>Analytics</h2><p>Track your wallet activity and spending</p></div><div className="sdanalytics-controls"><label>Period<select value={period} onChange={e=>setPeriod(e.target.value)}>{[['all','All time'],['day','Today'],['week','Last 7 days'],['month','This month'],['year','This year']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><button type="button" onClick={wallet.refresh}>Refresh ↻</button><button type="button" disabled={privateMode} onClick={()=>setReportOpen(true)}>Export ↓</button></div>
     <div className="sd-intel-nav">{['Overview','History','Insights','Reports'].map(t=><button key={t} type="button" aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
     <button className="sd-privacy" type="button" aria-pressed={privateMode} onClick={()=>setPrivateMode(v=>!v)}>{privateMode?'Show financial amounts':'Hide financial amounts'}</button>

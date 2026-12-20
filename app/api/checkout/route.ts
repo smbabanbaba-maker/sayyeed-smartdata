@@ -5,7 +5,7 @@ import {isTransactionPin} from '../../../lib/transaction-pin';
 import {providerFor,serviceIds} from '../../../lib/service-providers';
 import {tosyPilotAllowed,submitTosyPilot,TOSY_PILOT_PLAN_ID,TOSY_PILOT_RETAIL} from '../../../lib/tosy';
 import {isSak,sakAllowed,sakQuote,submitSak,validSakAccount} from '../../../lib/bilal-sak';
-import {customerDataAvailable,purchaseCustomerData} from '../../../lib/customer-data';
+import {dataStoreAvailable,orderData} from '../../../lib/data-store';
 export const maxDuration=45;
 const reply=(status:string,code=200)=>Response.json({status},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
@@ -22,7 +22,7 @@ export async function POST(req:Request){
  const provider=serviceId?providerFor(serviceId):undefined;
  const sak=isSak(serviceId)&&provider==='bilal'&&sakAllowed(user.id);
  const customer=serviceId==='data'&&x.customerData===true;
- const active=customer?await customerDataAvailable(db):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
+ const active=customer?(x.action==='status'?await dataStoreAvailable(db):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
@@ -43,7 +43,7 @@ export async function POST(req:Request){
  const configured=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(configured.error)return reply('unavailable',503);
  if(!configured.data?.digest.startsWith('v2:'))return reply('setup',409);
- if(customer)return reply(await purchaseCustomerData(db,user.id,digest,x));
+ if(customer)return reply(await orderData(db,user.id,digest,x));
  if(sak&&isSak(serviceId)){
   if(x.acceptPilot!==true||!validSakAccount(serviceId,x.phone,x.accountType)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||!Number.isSafeInteger(x.plan)||x.network!==x.service)return reply('invalid',400);
   const quote=await sakQuote(serviceId,x.plan);

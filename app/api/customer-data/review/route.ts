@@ -1,23 +1,39 @@
 import {operator} from '../../../../lib/faiz-operator';
+import {readTosyWallet} from '../../../../lib/tosy';
 export const dynamic='force-dynamic';
 const reply=(payload:object,status=200)=>Response.json(payload,{status,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
 export async function GET(req:Request){
  try{
   const auth=await operator(req);if(!auth)return reply({error:'Not authorized.'},403);
-  const launch=await auth.db.from('sayyeed_first_data_checkout').select('order_ref,vendor_reference,reported_state,created_at,checked_at').eq('slot',1).maybeSingle();
-  if(launch.error)return reply({error:'Status unavailable.'},503);
-  if(!launch.data)return reply({order:null});
-  const order=await auth.db.from('sayyeed_orders').select('state,phone,cost').eq('ref',launch.data.order_ref).single();
-  if(order.error)return reply({error:'Status unavailable.'},503);
-  return reply({order:{ref:launch.data.order_ref,reference:launch.data.vendor_reference,reported:launch.data.reported_state,state:order.data.state,recipient:'•••••••'+order.data.phone.slice(-4),cost:order.data.cost,ready:Date.parse(launch.data.created_at)<=Date.now()-120000}});
+  const [launch,old,limits,tosyBalance]=await Promise.all([
+   auth.db.from('sayyeed_data_orders').select('order_ref,processor,vendor_reference,reported_state,created_at,checked_at').order('created_at',{ascending:false}).limit(40),
+   auth.db.from('sayyeed_first_data_checkout').select('order_ref,vendor_reference,reported_state,created_at,checked_at').eq('slot',1).maybeSingle(),
+   auth.db.from('sayyeed_data_limits').select('processor,remaining_kobo'),
+   readTosyWallet()
+  ]);
+  if(launch.error||old.error||limits.error)return reply({error:'Status unavailable.'},503);
+  const rows=[...launch.data.map(l=>({...l,legacy:false})),...(old.data?[{...old.data,processor:'faiz',legacy:true}]:[])];
+  const orders=[];
+  for(const l of rows){
+   const order=await auth.db.from('sayyeed_orders').select('state,phone,cost,network,plan').eq('ref',l.order_ref).single();
+   if(order.error)return reply({error:'Status unavailable.'},503);
+   orders.push({ref:l.order_ref,reference:l.vendor_reference,processor:l.processor,legacy:l.legacy,reported:l.reported_state,state:order.data.state,recipient:'•••••••'+order.data.phone.slice(-4),cost:order.data.cost,network:order.data.network,ready:Date.parse(l.created_at)<=Date.now()-120000});
+  }
+  return reply({orders,limits:limits.data,tosyBalance});
  }catch{return reply({error:'Status unavailable.'},503)}
 }
 export async function POST(req:Request){
  try{
   const auth=await operator(req);if(!auth)return reply({error:'Not authorized.'},403);
   const x=await req.json();
+  if(x?.action==='budget'){
+   if(x.verified!==true||!['faiz','tosy'].includes(x.processor)||!Number.isSafeInteger(x.kobo)||x.kobo<0||x.kobo>5000000)return reply({error:'Confirm available supplier funds.'},400);
+   // No wallet entry or actual supplier transfer is made; this is a spending ceiling.
+   const result=await auth.db.from('sayyeed_data_limits').update({remaining_kobo:x.kobo,updated_at:new Date().toISOString()}).eq('processor',x.processor).select('processor').single();
+   return result.error?reply({error:'Budget unavailable.'},503):reply({saved:true});
+  }
   if(x?.verified!==true||typeof x.ref!=='string'||!/^[0-9a-f-]{36}$/i.test(x.ref)||!['success','refunded'].includes(x.outcome))return reply({error:'Confirm the verified outcome.'},400);
-  const result=await auth.db.rpc('sayyeed_first_data_review',{r:x.ref,outcome:x.outcome});
+  const result=await auth.db.rpc(x.legacy===true?'sayyeed_first_data_review':'sayyeed_data_review',{r:x.ref,outcome:x.outcome});
   if(result.error)return reply({error:'Review unavailable.'},503);
   return reply({state:result.data},result.data==='waiting'?409:200);
  }catch{return reply({error:'Review unavailable.'},503)}

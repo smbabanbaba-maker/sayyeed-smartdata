@@ -114,3 +114,12 @@ consent, actual bank identity and authorized private operations.
 - A provider response is evidence, not proof of delivery; customer transaction stays pending, and the merchant must verify the exact delivery or definitive failure before settling the wallet order via Settings → Service management → Mobile data. No live paid test was sent by the assistant.
 - The remaining service catalogs and funding permissions are unchanged; no general availability or confirmed settlement is claimed.
 - Local TypeScript, production build, and database tests passed; migration verified with launch slot available and public reserve/review permissions denied.
+
+## Multi-plan customer checkout (20 Dec 2026, second rollout)
+
+- Candidate quotes: 77 total (MTN Faiz plans priced <= NGN 10,000, plus Tosy plans verified against the dated account plan IDs and matching public price, size, and monthly validity). Non-MTN Faiz network IDs and mismatched Tosy validity stay closed. Prices expire 22 Dec at midnight Lagos; fresh quotes are required afterwards.
+- Customer picker shows network, data plan, retail price, recipient and wallet/PIN checkout. It never exposes processor names, upstream IDs or wholesale prices. The internal SKU is an HMAC.
+- Faiz initial spending ceiling NGN 103.17 is based on previous observed balance, not a live balance assertion; owner can update it after checking the actual provider wallet. Tosy purchases require a currently parsed authenticated wallet balance. A missing/ambiguous balance disables the corresponding checkout. Daily supplier spend capped at NGN 10,000, one unresolved order per processor, repeat after reconciliation. No supplier fallback/retry.
+- New private order records preserve processor correlation and pending state. Owner checks exact provider receipt and actual delivery/failure in Service management before settlement/refund. Prior pilot rows are retained, first-slot reservation retired. No paid test by assistant.
+- User reported delivery, but production ledger and app both showed NGN 495 and no purchase record at time of inspection; no earlier transaction was invented, settled or refunded.
+- Local SQL tests, full npm test and build pass; live migration verified, no anon/authenticated reserve or review permission.

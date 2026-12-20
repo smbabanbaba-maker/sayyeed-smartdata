@@ -2,7 +2,7 @@
 // https://documenter.getpostman.com/view/14036001/VUqrNGmA
 // No response schema or provider idempotency is documented. Purchase builders are
 // prepared but must NOT be called until wallet reconciliation is verified.
-import {tosyNetworks,tosyDataPlans,tosyCableNetworks,tosyCablePlans,tosyDiscos} from './tosy-catalog';
+import {tosyNetworks,tosyDataPlans,tosyCableNetworks,tosyCablePlans,tosyDiscos} from './tosy-catalog.ts';
 const HOST='https://tosyconcept.com';
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const phoneOK=(s:string)=>/^0[789]\d{9}$/.test(s);
@@ -62,10 +62,11 @@ export async function checkTosyConnection() {
 export const TOSY_PILOT_PLAN_ID=208;
 export const TOSY_PILOT_RETAIL=218;
 export function tosyPilotAllowed(userId:string) {
- return process.env.VERCEL_ENV==='production'&&!!process.env.TOSY_API_KEY&&!!process.env.NOMBA_TEST_OPERATOR_USER_ID&&userId===process.env.NOMBA_TEST_OPERATOR_USER_ID;
+ return false; // Replaced by the tracked customer data checkout.
 }
-export async function submitTosyPilot(phone:string,ported:boolean) {
- const req=tosyDataRequest('MTN',phone,TOSY_PILOT_PLAN_ID,ported);
+export async function submitTosyPilot(phone:string,ported:boolean) {return submitTosyData('MTN',phone,TOSY_PILOT_PLAN_ID,ported)}
+export async function submitTosyData(network:string,phone:string,planId:number,ported:boolean) {
+ const req=tosyDataRequest(network,phone,planId,ported);
  const key=process.env.TOSY_API_KEY;
  if(!key)throw Error('Tosy unavailable');
  const res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)});
@@ -76,4 +77,24 @@ export async function submitTosyPilot(phone:string,ported:boolean) {
  const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status):'unknown';
  const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
  return {http:res.status,providerId,reportedState};
+}
+
+// Read only the authenticated account endpoint; no wallet value is sent to customers.
+// Unknown or inconsistent response fields are not treated as a balance.
+export function parseTosyWallet(body:unknown):number|null{
+ if(!object(body)||body.error||body.status==='error'||body.success===false)return null;
+ const rows=[body,...(object(body.data)?[body.data]:[]),...(object(body.user)?[body.user]:[])];
+ const values=rows.flatMap(row=>['wallet_balance','balance'].filter(k=>Object.hasOwn(row,k)).map(k=>row[k]));
+ if(!values.length)return null;
+ const parsed=values.map(v=>typeof v==='number'||(typeof v==='string'&&/^\d+(?:\.\d{1,2})?$/.test(v))?Number(v)*100:NaN);
+ if(parsed.some(n=>!Number.isFinite(n)||n<0||Math.abs(n-Math.round(n))>0.0001||!Number.isSafeInteger(Math.round(n)))||parsed.some(n=>Math.round(n)!==Math.round(parsed[0])))return null;
+ return Math.round(parsed[0]);
+}
+export async function readTosyWallet(){
+ const key=process.env.TOSY_API_KEY;
+ if(!key||process.env.VERCEL_ENV!=='production')return null;
+ try{
+  const r=await fetch(HOST+'/api/user/',{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(7000)});
+  return r.ok?parseTosyWallet(await r.json()):null;
+ }catch{return null}
 }

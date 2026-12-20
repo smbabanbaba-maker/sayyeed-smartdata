@@ -106,3 +106,11 @@ history displays internal transaction IDs instead of supplier-specific
 reference prefixes, preserving the original ledger and reconciliation data.
 Processor/bank names are retained where necessary for explicit privacy
 consent, actual bank identity and authorized private operations.
+
+## Customer checkout (20 December 2026)
+
+- Public signed-in, verified-email Tier 1 data checkout: MTN 75 MB / 1 day, ₦165 wallet payment, current listed supplier amount ₦85 (plan 213). Quote expires at midnight 22 December Africa/Lagos; the existing supplier data kill switch and CUSTOMER_DATA_LAUNCH_DISABLED can disable it sooner.
+- One global order only. The database reserves and debits with the existing PIN, atomically locks the slot, and disallows the previous parallel merchant data pilot. Unknown responses never trigger an automatic retry or refund.
+- A provider response is evidence, not proof of delivery; customer transaction stays pending, and the merchant must verify the exact delivery or definitive failure before settling the wallet order via Settings → Service management → Mobile data. No live paid test was sent by the assistant.
+- The remaining service catalogs and funding permissions are unchanged; no general availability or confirmed settlement is claimed.
+- Local TypeScript, production build, and database tests passed; migration verified with launch slot available and public reserve/review permissions denied.

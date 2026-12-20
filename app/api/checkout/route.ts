@@ -5,6 +5,7 @@ import {isTransactionPin} from '../../../lib/transaction-pin';
 import {providerFor,serviceIds} from '../../../lib/service-providers';
 import {tosyPilotAllowed,submitTosyPilot,TOSY_PILOT_PLAN_ID,TOSY_PILOT_RETAIL} from '../../../lib/tosy';
 import {isSak,sakAllowed,sakQuote,submitSak,validSakAccount} from '../../../lib/bilal-sak';
+import {customerDataAvailable,purchaseCustomerData} from '../../../lib/customer-data';
 export const maxDuration=45;
 const reply=(status:string,code=200)=>Response.json({status},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
@@ -20,11 +21,12 @@ export async function POST(req:Request){
  const serviceId=typeof x.service==='string'&&Object.hasOwn(serviceIds,x.service)?serviceIds[x.service]:undefined;
  const provider=serviceId?providerFor(serviceId):undefined;
  const sak=isSak(serviceId)&&provider==='bilal'&&sakAllowed(user.id);
- const active=(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
+ const customer=serviceId==='data'&&x.customerData===true;
+ const active=customer?await customerDataAvailable(db):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
- return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active,pilot:active&&!sak});
+ return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active,pilot:active&&!sak&&!customer});
  }
  if(!isTransactionPin(x.pin))return reply('invalid',400);
  const digest='v2:'+createHmac('sha256',(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY)!).update('sayyeed-pin-v2:'+user.id+':'+x.pin).digest('hex');
@@ -37,10 +39,11 @@ export async function POST(req:Request){
  const saved=await db.from('sayyeed_pins').upsert({uid:user.id,digest,attempts:0,locked_until:null});
  return saved.error?reply('unavailable',503):reply('saved');
  }
- if(!active||x.action!=='purchase')return reply('disabled',403);
+ if((!active&&!customer)||x.action!=='purchase')return reply('disabled',403);
  const configured=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(configured.error)return reply('unavailable',503);
  if(!configured.data?.digest.startsWith('v2:'))return reply('setup',409);
+ if(customer)return reply(await purchaseCustomerData(db,user.id,digest,x));
  if(sak&&isSak(serviceId)){
   if(x.acceptPilot!==true||!validSakAccount(serviceId,x.phone,x.accountType)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||!Number.isSafeInteger(x.plan)||x.network!==x.service)return reply('invalid',400);
   const quote=await sakQuote(serviceId,x.plan);

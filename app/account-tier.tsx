@@ -30,7 +30,7 @@ export default function AccountTierPanel({tier,verified,pilotData,go}:{tier:Acco
     <div className="account-tier-card">
       <h3>Data and other services</h3>
       <p>Tier 1 is the standard level for buying data and available digital services; a higher account tier is not required for ordinary purchases.</p>
-      <p>{tier?.publicPurchases?'Service purchases are enabled.':'Purchases will open after payment and delivery checks are complete.'}</p>
+      <p>{tier?.publicPurchases?'Selected data purchases are enabled.':'Purchases will open after payment and delivery checks are complete.'}</p>
       <button type="button" className="outline" onClick={()=>go('Services')}>View services</button>
     </div>
     {tier&&<div className="account-tier-card">

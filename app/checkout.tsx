@@ -13,10 +13,10 @@ async function call(payload:object){
 const messages:Record<string,string>={
  saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Set your new 4-digit transaction PIN in Settings. If you already had a PIN, reset it.',invalid:'Check the phone number, network, amount and four-digit PIN.',pending:'Pending confirmation. Check your history before trying again.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'Purchases are currently unavailable.',unavailable:'Unable to confirm. Check your history before retrying.'
 };
-export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean;accountType?:string;liveSak?:boolean};
+export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean;accountType?:string;liveSak?:boolean;customerData?:boolean;sku?:string};
 function LegacyCheckout({order,close}:{order?:Order;close?:()=>void}){
  const [state,setState]=useState('loading'),[busy,setBusy]=useState(false);
- useEffect(()=>{let live=true;call({action:'status',service:order?.service}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
+ useEffect(()=>{let live=true;call({action:'status',service:order?.service,customerData:order?.customerData}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
  async function submit(e:FormEvent<HTMLFormElement>){
  e.preventDefault();if(busy)return;
  const form=e.currentTarget,f=new FormData(form),pin=f.get('pin');
@@ -44,9 +44,9 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false);
  const busyRef=useRef(false),dialog=useRef<HTMLDivElement>(null),pinInput=useRef<HTMLInputElement>(null);
  const amount='₦'+order.amount.toLocaleString('en-NG');
- const requiresConsent=!!(order.pilot||order.liveSak);
+ const requiresConsent=!!(order.pilot||order.liveSak||order.customerData);
  const completed=step==='pin'&&finalStates.includes(state);
- useEffect(()=>{let live=true;call({action:'status',service:order.service}).then(v=>{if(live)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
+ useEffect(()=>{let live=true;call({action:'status',service:order.service,customerData:order.customerData}).then(v=>{if(live)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
   dialog.current?.focus();
@@ -72,7 +72,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  <div className="pay-sheet-total"><small>Total payable</small><strong>{amount}</strong></div>
  <dl className="pay-sheet-details"><div><dt>Service</dt><dd>{order.service}</dd></div><div><dt>Network</dt><dd>{order.network}</dd></div>{order.bundle&&<div><dt>Plan</dt><dd>{order.bundle}</dd></div>}<div><dt>{order.accountType==='AccountNumber'?'Account number':'Recipient'}</dt><dd>{order.phone}</dd></div></dl>
  <div className="pay-sheet-wallet"><span className="pay-sheet-wallet-icon">₦</span><div><strong>EL SAYYEED Wallet</strong><small>{balance?'Available balance: '+balance:'Pay from your wallet'}</small></div><span aria-hidden="true" className="pay-sheet-tick">✓</span></div>
- {requiresConsent&&<label className="pay-sheet-consent"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>{order.pilot?'Operator test only: reserve ₦218 for a single service purchase. Do not retry before reconciliation.':'I agree to this live purchase. If confirmation is delayed, check history before retrying.'}</span></label>}
+ {requiresConsent&&<label className="pay-sheet-consent"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>{order.pilot?'Operator test only: reserve ₦218 for a single service purchase. Do not retry before reconciliation.':'I agree to this real wallet purchase. The order may remain pending until delivery is confirmed. Check history before retrying.'}</span></label>}
  {state!=='ready'&&<p className="pay-sheet-status" role="status">{state==='loading'?'Checking account…':messages[state]||'Unable to confirm payment.'}</p>}
  <button type="button" className="primary pay-sheet-pay" disabled={!readyStates.includes(state)||(requiresConsent&&!accepted)} onClick={()=>setStep('pin')}>Pay {amount}</button>
  </>:<form className="pay-sheet-pin" onSubmit={pay}><div className="pay-sheet-total compact"><small>Authorizing payment of</small><strong>{amount}</strong></div><label htmlFor="pay-pin">Enter your 4-digit transaction PIN</label><div className="pay-sheet-pin-wrap"><input ref={pinInput} id="pay-pin" type="password" inputMode="none" autoComplete="off" value={pin} maxLength={TRANSACTION_PIN_LENGTH} pattern={TRANSACTION_PIN_PATTERN} required onChange={e=>setPin(normalizeTransactionPin(e.target.value))} disabled={busy}/><div className="pay-sheet-dots" aria-hidden="true">{Array.from({length:TRANSACTION_PIN_LENGTH},(_,i)=><span key={i} className={i===pin.length?'active':''}>{i<pin.length?'●':''}</span>)}</div></div>

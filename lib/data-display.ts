@@ -24,7 +24,7 @@ export function combineDataOptions(offers:readonly PublicDataOffer[],listed:read
   const k=key(p);
   if(!unique.has(k))unique.set(k,p);
  }
- return [...unique.values()].sort((a,b)=>Number(b.enabled)-Number(a.enabled)||a.price-b.price||a.title.localeCompare(b.title));
+ return [...unique.values()].sort((a,b)=>a.price-b.price||a.title.localeCompare(b.title));
 }
 
 // Display presentation only: preserve the exact quote title and SKU for checkout.

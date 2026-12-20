@@ -11,15 +11,18 @@ for(const r of rows){
  assert.deepEqual(Object.keys(r).sort(),['brand','currency','name','planId','price']);
 }
 assert(rows.some(r=>r.brand==='MTN'&&r.price===165));
-assert(rows.some(r=>r.brand==='MTN'&&r.price===218));
+assert(rows.some(r=>r.brand==='MTN'&&r.price===213));
+for(const [id,cost] of [[208,133],[209,276],[210,552],[216,11040],[336,710],[337,1050],[219,1110],[188,100000],[189,100000]]){
+ const p=tosyDataPlans.find(p=>p.id===id);assert.equal(p.cost,cost);assert.equal(p.price,cost+80);
+}
 assert(rows.some(r=>r.brand==='9MOBILE'));
 assert(retailCableCatalog().length>10);
 assert(mergeDataCatalog([]).length>0);
 const first=mergeDataCatalog(faizSnapshotOffers(),'1');
 const second=mergeDataCatalog(faizSnapshotOffers(),'2');
 assert(first.length>0&&second.length>0);
-assert(first.some(r=>r.price===218)&&!first.some(r=>r.price===165&&r.brand==='MTN'));
-assert(second.some(r=>r.price===165)&&!second.some(r=>r.price===218&&r.brand==='MTN'));
+assert(first.some(r=>r.price===213)&&!first.some(r=>r.price===165&&r.brand==='MTN'));
+assert(second.some(r=>r.price===165)&&!second.some(r=>r.price===213&&r.brand==='MTN'));
 assert.deepEqual(first,mergeDataCatalog([],'1'));
 assert.equal(mergeDataCatalog([],'2').length,0);
 assert(first.some(r=>r.name.includes('Validity unconfirmed')));

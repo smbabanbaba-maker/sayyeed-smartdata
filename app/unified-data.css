@@ -15,8 +15,7 @@
 .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan .ds-plan-category{min-height:0;font-size:10px!important;line-height:1.25!important;color:#51464b!important}
 .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan.ds-unavailable{opacity:1!important;cursor:not-allowed!important;background:#f7f5f6!important}
 .shell.servicepremium .customer-data-shop .ds-unavailable-label{font-size:10px!important;color:#756970!important;line-height:1.2;margin-top:auto!important}
-.shell.servicepremium .customer-data-shop .ds-show-more,.shell.servicepremium .customer-data-shop .ds-refresh{padding:10px!important;background:#fff!important;border:1px solid #e9dbe0!important;border-radius:10px!important;color:#a7002e!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important;width:100%!important}
-.shell.servicepremium .customer-data-shop .ds-show-more:hover{border-color:#a9002e!important}
+.shell.servicepremium .customer-data-shop .ds-refresh{padding:10px!important;background:#fff!important;border:1px solid #e9dbe0!important;border-radius:10px!important;color:#a7002e!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important;width:100%!important}
 @media(max-width:600px){
  .shell.servicepremium .customer-data-shop .ds-promo{min-height:88px;max-height:127px;aspect-ratio:3.25/1}
  .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan{min-height:117px!important;padding:10px 4px 8px!important;gap:4px!important}

@@ -10,6 +10,8 @@ const env={VERCEL_ENV:'production',SUPABASE_SECRET_KEY:'local-test',VTU_API_KEY:
 const now=Date.parse('2026-12-20T13:00:00+01:00');
 const quotes=dataQuotes(env,now);
 assert(quotes.length>60);
+assert(!quotes.some(q=>q.processor==='tosy'&&[188,189].includes(q.planId)));
+assert(quotes.some(q=>q.processor==='tosy'&&q.planId===209&&q.cost===276&&q.price===356));
 assert.equal(new Set(quotes.map(q=>q.sku)).size,quotes.length);
 assert.equal(dataProductKey('MTN','MTN · SME · 1.0 GB · 1 month'),dataProductKey('MTN','MTN SME 1GB MONTHLY · 30 Days'));
 assert.equal(dataProductKey('MTN','MTN SME 1GB + 100MB YOUTUBE · 30 Days'),null);
@@ -30,13 +32,16 @@ assert(!first.some(q=>second.some(p=>p.sku===q.sku)));
 // and only offers checkout for the exact SKU of an enabled quote.
 const quoteSample=dataQuotesForSelection(quotes).map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:q.planId===208&&q.processor==='tosy'}));
 const options=combineDataOptions(quoteSample,mergeDataCatalog(faizSnapshotOffers()));
-assert(options.some(p=>p.price===218&&p.enabled&&p.sku===first.find(q=>q.planId===208).sku));
+assert(options.some(p=>p.price===213&&p.enabled&&p.sku===first.find(q=>q.planId===208).sku));
 assert(options.some(p=>p.price===165&&!p.enabled&&p.sku===second.find(q=>q.planId===213).sku));
 assert(options.some(p=>p.network==='AIRTEL'&&!p.sku&&!p.enabled));
 assert(options.every(p=>!p.enabled||(p.sku&&quoteSample.some(q=>q.sku===p.sku&&q.price===p.price&&q.enabled))));
 assert(options.every(p=>!p.title.match(/tosy|faiz|bilal/i)));
-assert.equal(options.filter(p=>p.network==='MTN'&&p.price===218&&p.title.includes('500.0 MB')).length,1);
-assert.equal(options.find(p=>p.enabled).price,218);
+assert.equal(options.filter(p=>p.network==='MTN'&&p.price===213&&p.title.includes('500.0 MB')).length,1);
+assert.equal(options.find(p=>p.enabled).price,213);
+// All valid options, including unavailable reference cards, are ordered by price.
+assert(options.every((p,i)=>i===0||options[i-1].price<=p.price));
+assert(options.filter(p=>p.network==='MTN').length>9);
 // The customer cards show the real bundle size, term and benefits.
 assert.deepEqual(describeDataPlan('MTN · CORPORATE GIFTING · 500.0 MB · 1 month','MTN'),{size:'500',unit:'MB',validity:'1 month',detail:'CORPORATE GIFTING'});
 assert.deepEqual(describeDataPlan('MTN 75MB · 1 Day','MTN'),{size:'75',unit:'MB',validity:'1 Day',detail:''});
@@ -49,7 +54,7 @@ assert.equal(describeDataPlan('MTN · GIFTING · 500.0 MB · Validity unconfirme
 
 
 assert(quotes.every(q=>q.price===q.cost+80&&!q.title.match(/tosy|faiz/i)));
-assert(quotes.some(q=>q.processor==='tosy'&&q.planId===208&&q.price===218));
+assert(quotes.some(q=>q.processor==='tosy'&&q.planId===208&&q.price===213));
 assert(quotes.some(q=>q.processor==='faiz'&&q.planId===213&&q.price===165));
 assert(quotes.some(q=>q.processor==='tosy'&&q.network==='9MOBILE'));
 assert(!quotes.some(q=>q.processor==='faiz'&&q.network!=='MTN'));
@@ -77,8 +82,8 @@ assert.equal(await reserve(v,b),'insufficient');
 assert.equal(await reserve(u,a),'reserved');
 assert.equal(await reserve(u,a),'pending');
 assert.equal(await reserve(u,b),'disabled');
-assert.equal(await reserve(u,b,'tosy',13800,21800,208,10000),'disabled');
-assert.equal(await reserve(u,b,'tosy',13800,21800,208,20000),'duplicate'); // same recipient pending
+assert.equal(await reserve(u,b,'tosy',13300,21300,208,10000),'disabled');
+assert.equal(await reserve(u,b,'tosy',13300,21300,208,20000),'duplicate'); // same recipient pending
 assert.equal(await val("sayyeed_data_record($1,'data_test','reported_success')",[a]),true);
 assert.equal(await val("sayyeed_data_review($1,'success')",[a]),'waiting');
 await db.exec("reset role;update sayyeed_data_orders set created_at=now()-interval '3 minutes';set role service_role");
@@ -86,9 +91,9 @@ assert.equal(await val("sayyeed_data_review($1,'success')",[a]),'success');
 assert.equal(await val("sayyeed_data_review($1,'refunded')",[a]),'success');
 assert.equal(await reserve(u,b,'faiz',8500,16500,213),"disabled"); // supplier budget spent
 await db.exec("reset role;update sayyeed_orders set created_at=now()-interval '3 minutes' where ref='"+a+"';set role service_role");
-assert.equal(await reserve(u,b,'tosy',13800,21800,208,20000),'reserved');
-assert.equal(await reserve(u,b,'tosy',13800,21800,208,0),'pending');
-assert.equal(await reserve(u,c,'tosy',13800,21800,208,20000),'disabled');
+assert.equal(await reserve(u,b,'tosy',13300,21300,208,20000),'reserved');
+assert.equal(await reserve(u,b,'tosy',13300,21300,208,0),'pending');
+assert.equal(await reserve(u,c,'tosy',13300,21300,208,20000),'disabled');
 await db.exec("reset role;update sayyeed_data_orders set created_at=now()-interval '3 minutes';set role service_role");
 assert.equal(await val("sayyeed_data_review($1,'refunded')",[b]),'refunded');
 assert.equal(await val("sayyeed_data_review($1,'refunded')",[b]),'refunded');

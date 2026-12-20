@@ -2,7 +2,7 @@ import {NextResponse} from 'next/server';
 import {admin} from '../../../lib/nomba';
 import {providerFor} from '../../../lib/service-providers';
 import {countryCode,safeLogo,type CatalogBranding} from '../../../lib/catalog-identity';
-import {fetchFaizDataOffers} from '../../../lib/faiz-data';
+import {getFaizDataCatalog} from '../../../lib/faiz-data';
 import {isSak,sakItems} from '../../../lib/bilal-sak';
 export const dynamic='force-dynamic';
 const bilalPaths:Record<string,string>={giftcards:'/api/giftcard/plans',esim:'/api/esim/plans',smile:'/api/sak/plans',alpha:'/api/sak/plans',kirani:'/api/sak/plans',flights:'/api/flight/search',exam:'/api/v1/plans/exams',airtimecash:'/api/v1/plans/networks'};
@@ -80,8 +80,8 @@ export async function GET(req:Request){
    return success(items,'bilal',key.startsWith('sk_test_'));
   }
   if(service==='faizdata'){
-   const items=await fetchFaizDataOffers();
-   return items.length?success(items,'faiz'):failure(503,'Live Faiz data prices are unavailable');
+   const catalog=await getFaizDataCatalog();
+   return NextResponse.json({available:catalog.items.length>0,items:catalog.items,source:'faiz',sandbox:false,purchasable:false,live:catalog.live,asOf:catalog.asOf},{headers:{'Cache-Control':'no-store'}});
   }
   if(provider!=='faiz')return failure(503,provider+' service catalog not verified yet');
   // Faiz endpoints must come from the operator's verified API documentation.

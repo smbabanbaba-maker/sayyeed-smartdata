@@ -1,5 +1,5 @@
-// Read-only Faiz data catalogue: the owner must configure the documented GET
-// endpoint and field mapping. Never guess provider endpoints or submit orders.
+// Read-only Faiz data catalogue. Never guess provider endpoints or submit orders.
+import {faizSnapshotOffers,FAIZ_CATALOG_AS_OF} from './faiz-catalog.ts';
 type Row = Record<string,unknown>;
 type Config = {
  path:string; items:string; id:string; network:string; name:string;
@@ -63,4 +63,12 @@ export async function fetchFaizDataOffers(env=process.env):Promise<FaizDataOffer
  if(!result.ok)return [];
  const body:unknown=await result.json();
  return faizDataOffers(body,config);
+}
+
+// The supplied price table may be browsed while the live endpoint is missing.
+// Only a successfully fetched live catalog is ever labeled live.
+export async function getFaizDataCatalog(env=process.env) {
+ const liveOffers=await fetchFaizDataOffers(env).catch(()=>[]);
+ if(liveOffers.length)return {items:liveOffers,live:true,asOf:undefined};
+ return {items:faizSnapshotOffers(),live:false,asOf:FAIZ_CATALOG_AS_OF};
 }

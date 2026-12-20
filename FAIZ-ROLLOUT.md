@@ -9,10 +9,10 @@ The operator provided the purchase contract for both products. Requests use
 - Errors report `status: error` and a message. An error alone is not proof that the vendor did not debit or deliver.
 - The airtime network table lists both 9MOBILE and ETISALAT and omits Airtel; require authoritative current network mapping for each service.
 
-The adapter in `lib/faiz-purchase.ts` prepares these exact request contracts and classifies reported receipts. It makes no paid calls. Tosy Data is unchanged. Faiz Data and Faiz Airtime require real vendor pricing before showing available offers and enabling checkout. No sample plan or price is used as production inventory.
+The adapter in `lib/faiz-purchase.ts` prepares these exact request contracts and classifies reported receipts. It makes no paid calls. Tosy Data is unchanged. The operator supplied 59 Faiz data plans on 20 Dec 2026 (39 MTN, 3 Glo, 2 9mobile, 15 Airtel). The dated list is now available for browsing, with the existing Tosy-style flat NGN 80 markup. The API returns no wholesale price and no purchasable quote. If a verified live GET catalog is later configured, it takes precedence; otherwise the snapshot is explicitly labeled as listed prices, not live. Airtime pricing is still missing. No sample plan or price is used as production inventory.
 
 Required from Faiz:
-1. Current Data plan catalog: network ID, plan ID, name/size, category, validity, API price, currency and availability. Prefer the documented read-only GET endpoint and response example, or a verified price table.
+1. Confirm numeric data network IDs for each provider (especially Airtel and 9mobile), actual API account costs and availability; share a documented read-only GET price endpoint plus response example for automatic updates. The plan table groups carriers by name but does not supply their numeric network IDs.
 2. Airtime network mapping and API cost/discount for each network.
 3. Transaction-status/requery and reconciliation contract, including final success/failure, uncertain outcomes, vendor references, idempotency support, and cost.
 

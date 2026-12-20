@@ -17,3 +17,36 @@ Required from Faiz:
 3. Transaction-status/requery and reconciliation contract, including final success/failure, uncertain outcomes, vendor references, idempotency support, and cost.
 
 Then configure live price sourcing, verify one authorized operator order, reserve wallet funds atomically, store correlation IDs, and settle only after verified delivery. Never automatically retry, refund, or change providers after a potentially submitted order with uncertain outcome. No public Faiz payment checkout is enabled by these changes.
+
+## Additional documented services (20 Dec 2026)
+Read from the authenticated Developer Hub after the operator unlocked the account.
+The Services > Service Pricing and Exam Hub screens list actual reference prices;
+these are not verified API wholesale prices or available checkout quotes.
+
+| Service | POST path | Visible Faiz pricing |
+|---|---|---|
+| Airtime | /api/topup/ | MTN 10%, Airtel 20%, Glo/9mobile 50% listed charges; confirm meaning and carrier IDs |
+| Data | /api/data/ | 59 operator-supplied plans |
+| Electricity | /api/electric/ | NGN 50 fee |
+| Bank transfer | /api/transfer/ | NGN 25 fee |
+| Bulk SMS | /api/bulksms/ | NGN 6 per unit |
+| Exam | /api/exams/ | Six listed product prices, actual card-type IDs absent |
+| KYC | /api/verify/ | NGN 30 fee; documented NIN action only; BVN body missing |
+| Virtual cards | /api/card/ | 3% creation, 2% funding; only fund_card body shown |
+| Service validation | /api/validate/ | No price displayed |
+| Airtime to cash | /api/a2c/ | NGN 50 fee; conversion rate and authorization flow missing |
+
+`lib/faiz-services.ts` implements pure builders for the seven newly documented
+request bodies that do not require SIM PIN handling. No outbound purchase,
+identity query, card issuance, money movement or SMS send is implemented.
+The API guide describes A2C submit with SIM PIN, so that flow is documented but
+not collected or transmitted. The sample transaction success messages are not
+a reliable reconciliation contract. No real NIN/BVN, SIM PIN, card details,
+password, token, vendor API key or user information is stored in this change.
+
+The nine new reference categories appear in their existing service tiles,
+with the Faiz price list clearly marked reference only. Existing Bilal Exam
+and Airtime to Cash can still be browsed in the same view; Tosy data, existing
+provider routing and Paystack wallet flows are unchanged. No public payment
+button or KYC upgrade is enabled. The reference endpoint is
+GET /api/faiz/services?service=<category>.

@@ -6,7 +6,24 @@ export default function Assistant({go,userId}:{go:(v:string)=>void;userId:string
  const [auto,setAuto]=useState(false),[lang,setLang]=useState('Hausa');
  const [message,setMessage]=useState(''),[chat,setChat]=useState<{role:string;text:string}[]>([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const [network,setNetwork]=useState('MTN'),[phone,setPhone]=useState(''),[size,setSize]=useState('1GB'),[frequency,setFrequency]=useState('weekly'),[budget,setBudget]=useState('2000');
- async function send(){if(busy||!message.trim())return;const m=message.trim();setMessage('');setBusy(true);setChat(x=>[...x,{role:'You',text:m}]);try{const {data}=await supabase().auth.getSession();const token=data.session?.access_token;if(!token)throw Error('Sign in again');const res=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({message:(lang==='Hausa'?'Reply in Hausa: ':'Reply in English: ')+m})});const result=await res.json();setChat(x=>[...x,{role:res.ok?'EL SAYYEED AI':'Service status',text:res.ok?result.answer:result.error||'Unavailable'}]);}catch{setChat(x=>[...x,{role:'Service status',text:'Unable to connect. Try again.'}]);}finally{setBusy(false)}}
+ async function send(){
+  if(busy||!message.trim())return;
+  const m=message.trim();
+  setBusy(true);
+  try{
+   const {data}=await supabase().auth.getSession();
+   const token=data.session?.access_token;
+   if(!token)throw Error('Sign in again');
+   const res=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({message:(lang==='Hausa'?'Reply in Hausa: ':'Reply in English: ')+m})});
+   const result=await res.json().catch(()=>({}));
+   if(!res.ok)throw Error(typeof result.error==='string'?result.error:'Assistant is unavailable. Try again.');
+   if(typeof result.answer!=='string'||!result.answer.trim())throw Error('No answer was returned. Try again.');
+   setChat(x=>[...x,{role:'You',text:m},{role:'EL SAYYEED AI',text:result.answer}]);
+   setMessage(current=>current.trim()===m?'':current);
+  }catch(error){
+   setChat(x=>[...x,{role:'Service status',text:error instanceof Error?error.message:'Unable to connect. Try again.'}]);
+  }finally{setBusy(false)}
+ }
 
  const ha=lang==='Hausa';
  const cards=[['Data','wifi','Find data plans','Nemo data mai arha'],['Wallet','wallet','Check wallet','Duba ma’auni'],['Transactions','receipt','Find receipts','Nemo rasiti'],['Support','support','Customer support','Taimako kai tsaye'],['Electricity','zap','Pay bills','Biyan wuta da TV'],['Airtime','phone','Buy airtime','Sayi katin caji']];

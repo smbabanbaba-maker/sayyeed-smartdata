@@ -5,7 +5,7 @@ export const serviceProviders = {
  data:'tosy', faizdata:'faiz', airtime:'faiz', cable:'tosy', electricity:'tosy', recharge:'bilal',
  sms:'bilal', exam:'bilal', giftcards:'bilal', datacard:'bilal', esim:'bilal',
  smile:'bilal', alpha:'bilal', kirani:'bilal', flights:'bilal', airtimecash:'bilal', validation:'tosy',
- transfer:'nomba', funding:'nomba', kyc:'faiz', virtualcards:'faiz',
+ transfer:'faiz', funding:'nomba', kyc:'faiz', virtualcards:'faiz',
 } as const;
 export type ServiceId=keyof typeof serviceProviders;
 export function providerFor(service:string) {

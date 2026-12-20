@@ -67,3 +67,26 @@ Paid calls to Faiz remain disabled until confirmed with the provider:
   block every repeat. Provider-reported success is not independent settlement.
   Confirm in provider dashboard. Transfer fee and NIN data-processing
   authorization must be verified before enabling. Public use is not enabled.
+
+## Real operator MTN data test and additional adapters (20 Dec 2026)
+The authenticated Developer Hub lists plan 213 (MTN 75 MB, one day, NGN 85).
+The Faiz Data Hub MTN Gifting screen independently displays the same price and
+product. The documented data example maps network 1 to MTN. Faiz balance at
+inspection was NGN 103.17. The application now offers one real operator test
+for this plan, charged by Faiz to the merchant float, not EL SAYYEED's
+customer wallet. The operator selects their own number and explicitly
+confirms the quoted cost before POST. Quote expires 22 Dec 2026 00:00 WAT.
+Set FAIZ_DATA_PILOT_DISABLED=true to turn this off earlier. It is not a
+live price guarantee: Faiz can reject or report a different outcome; no
+automatic retries, refunds, or customer wallet credit/debit occur.
+
+The new route /api/faiz/merchant uses existing operator auth, server-owned
+quotes, and the unique pilot table to ensure one request per service. Only
+provider-reported state and safe reference are stored. A failed or unclear
+response needs review. Data delivery must be confirmed by the operator.
+Other completed request adapters require expressly confirmed API offers in
+FAIZ_MERCHANT_PILOT_OFFERS and are disabled until confirmed. Electricity and
+exam submission remain blocked pending actual validation and secure token/PIN
+delivery. Virtual cards and A2C still require additional issuance and
+provider-owned authorization contracts respectively. Public purchases remain
+disabled. MTN data plan is a time-limited pilot, not automatic catalog pricing.

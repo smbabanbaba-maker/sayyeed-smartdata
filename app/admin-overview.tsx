@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState,useCallback} from 'react';
+import AdminRecords from './admin-records';
 import AdminPricing from './admin-pricing';
 import {supabase} from './account';
 import './admin-overview.css';
@@ -16,7 +17,7 @@ type Overview={
 const money=(v:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(v/100);
 const date=(v:string)=>new Date(v).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'});
 export default function AdminOverview(){
- const [section,setSection]=useState<'overview'|'pricing'>('overview');
+ const [section,setSection]=useState<'overview'|'pricing'|'customers'|'orders'|'report'>('overview');
  const [data,setData]=useState<Overview|null>(null),[status,setStatus]=useState('Loading business overview…'),[busy,setBusy]=useState(false);
  const refresh=useCallback(async()=>{
   setBusy(true);
@@ -25,7 +26,7 @@ export default function AdminOverview(){
  },[]);
  useEffect(()=>{void refresh()},[refresh]);
  const tile=(title:string,value:string|number)=><div className="ao-tile"><small>{title}</small><strong>{value}</strong></div>;
- return <section className="svc-card ao-panel"><div className="ao-admin-title"><span>EL SAYYEED SUB</span><h2>Admin centre</h2><small>Owner workspace</small></div><div className="ao-nav"><button aria-pressed={section==='overview'} onClick={()=>setSection('overview')}>Overview</button><button aria-pressed={section==='pricing'} onClick={()=>setSection('pricing')}>Pricing & services</button></div>{section==='pricing'?<AdminPricing/>:<>
+ return <section className="svc-card ao-panel"><div className="ao-admin-title"><span>EL SAYYEED SUB</span><h2>Admin centre</h2><small>Owner workspace</small></div><div className="ao-nav"><button aria-pressed={section==='overview'} onClick={()=>setSection('overview')}>Overview</button><button aria-pressed={section==='pricing'} onClick={()=>setSection('pricing')}>Pricing & services</button><button aria-pressed={section==='customers'} onClick={()=>setSection('customers')}>Customers</button><button aria-pressed={section==='orders'} onClick={()=>setSection('orders')}>Transactions</button><button aria-pressed={section==='report'} onClick={()=>setSection('report')}>Reports</button></div>{section==='pricing'?<AdminPricing/>:section!=='overview'?<AdminRecords key={section} view={section}/>:<>
   <div className="ao-head"><div><h3>Business overview</h3><small>{data?'Updated '+date(data.updatedAt):'Private owner dashboard'}</small></div><button className="outline" disabled={busy} onClick={refresh}>{busy?'Checking…':'Refresh'}</button></div>
   {status&&<p role="status">{status}</p>}
   {data&&<>

@@ -1,6 +1,7 @@
 import {createHmac} from 'node:crypto';
 import {supplierGet} from './alrahuz-catalog';
 import {alrahuzCapacity,retailKobo} from './alrahuz-checkout';
+import {readPricing,markup,isOpen} from './pricing-policy';
 import type {admin} from './nomba';
 import {dataProductKey} from './data-product';
 type Quote={sku:string;network:string;networkId:number;planId:number;title:string;cost:number;price:number;eligible:boolean};
@@ -21,7 +22,7 @@ function validityLabel(v:string,size:string){
  if(prefix&&normalized(prefix[1])===normalized(size))return prefix[2]+' '+prefix[3].toLowerCase();
  return v.replace(/·/g,'-');
 }
-export async function alrahuzDataQuotes(offlineOnly=false):Promise<Quote[]>{
+export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote[]>{
  const key=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
  if(!key||!process.env.ALRAHUZ_API_KEY)return [];
  const d=await supplierGet('billers/?category=data');
@@ -36,7 +37,7 @@ export async function alrahuzDataQuotes(offlineOnly=false):Promise<Quote[]>{
    if(!size||!category||!validity||!Number.isSafeInteger(planId)||planId<=0||cost<=0||cost>1000000000||int(p.network_id)!==networkId)continue;
    const title=[network,category,size,validityLabel(validity,size)].join(' · ');
    const sku='ar-'+createHmac('sha256',key).update(JSON.stringify(['data-alrahuz-v1',networkId,planId,title,cost])).digest('hex');
-   const price=retailKobo(cost)/100;
+   const price=retailKobo(cost,bps)/100;
    res.push({sku,network,networkId,planId,title,cost,price,eligible:price<=10000&&['SME','SME2','GIFTING','CORPORATE GIFTING'].includes(category.toUpperCase())});
   }
  }
@@ -45,17 +46,17 @@ export async function alrahuzDataQuotes(offlineOnly=false):Promise<Quote[]>{
  return [...unique.values()].sort((a,b)=>a.price-b.price||a.title.localeCompare(b.title));
 }
 export async function alrahuzDataOffers(db:ReturnType<typeof admin>,offlineOnly=false){
- const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(offlineOnly),alrahuzCapacity(db,false)]);
- return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:q.eligible&&q.cost<=capacity&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'}));
+ const p=await readPricing(db);const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(offlineOnly,markup(p,'Data')??500),alrahuzCapacity(db,false)]);
+ return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(p,'Data')&&q.eligible&&q.cost<=capacity&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'}));
 }
 export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED==='true')return 'disabled';
- const q=(await alrahuzDataQuotes()).find(p=>p.sku===x.sku)??(await alrahuzDataQuotes(true)).find(p=>p.sku===x.sku);
+ const p=await readPricing(db),bps=markup(p,'Data')??500;if(!isOpen(p,'Data'))return 'disabled';const q=(await alrahuzDataQuotes(false,bps)).find(p=>p.sku===x.sku)??(await alrahuzDataQuotes(true,bps)).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  if(!q.eligible)return 'disabled';
  const capacity=await alrahuzCapacity(db,false);
  if(capacity<q.cost)return 'disabled';
- const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:'Data',p:x.phone,n:q.network,b:q.planId,k:retailKobo(q.cost),c:q.cost,live_balance:capacity});
+ const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:'Data',p:x.phone,n:q.network,b:q.planId,k:Math.round(q.price*100),c:q.cost,live_balance:capacity});
  if(hold.error)return 'unavailable';
  if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
  let reference:string|null=null,confirmed=false;

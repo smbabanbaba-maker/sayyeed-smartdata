@@ -1,3 +1,4 @@
+import {readPricing,markup,isOpen,pricingTitle} from '../../../lib/pricing-policy';
 import {NextResponse} from 'next/server';
 import {fixedService,fixedCatalog} from '../../../lib/alrahuz-fixed';
 import {airtimeCatalog} from '../../../lib/alrahuz-airtime';
@@ -25,13 +26,13 @@ export async function GET(req:Request){
   try{return reply(await fixedCatalog(admin(),service))}catch{return reply({available:false,items:[],purchasable:false,message:'Prices temporarily unavailable'},503)}
  }
  if(provider==='alrahuz'){
-  try{const c=await loadAlrahuzCatalog(service,new URL(req.url).searchParams);const capacity=directService(service)?await alrahuzCapacity(admin()):0;const items=c.items.map(p=>publicAlrahuzItem(service,p,capacity));return reply({...c,items,available:items.length>0,sandbox:false,purchasable:items.some(p=>p.enabled),priceType:service==='airtimecash'?'conversion-rate':'retail'});}
+  try{const c=await loadAlrahuzCatalog(service,new URL(req.url).searchParams);const capacity=directService(service)?await alrahuzCapacity(admin()):0;const policy=await readPricing(admin()),title=pricingTitle[service];const items=c.items.map(p=>publicAlrahuzItem(service,p,capacity,markup(policy,title)??500,isOpen(policy,title)));return reply({...c,items,available:items.length>0,sandbox:false,purchasable:items.some(p=>p.enabled),priceType:service==='airtimecash'?'conversion-rate':'retail'});}
   catch{return reply({available:false,items:[],purchasable:false,message:'Prices temporarily unavailable'},503);}
  }
  if(provider!=='tosy')return reply({available:false,items:[],purchasable:false,message:'Coming soon'},503);
  if(service==='data'){
   const base=mergeDataCatalog([],'1').filter(p=>!p.name.includes('Validity unconfirmed'));
-  const extra=await alrahuzDataQuotes().catch(()=>[]);
+  const policy=await readPricing(admin());const extra=await alrahuzDataQuotes(false,markup(policy,'Data')??500).catch(()=>[]);
   const items=[...base,...extra.map(p=>({name:p.title,brand:p.network,price:p.price,currency:'NGN',planId:0}))].map((p,i)=>({...p,planId:i+1}));
   return reply({available:items.length>0,items,sandbox:false,purchasable:false,live:false,asOf:'2026-12-21'});
  }

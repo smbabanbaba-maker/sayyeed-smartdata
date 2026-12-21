@@ -1,3 +1,4 @@
+import {readPricing,isOpen,pricingTitle} from '../../../lib/pricing-policy';
 import {createClient} from '@supabase/supabase-js';
 import {createHmac} from 'node:crypto';
 import {admin} from '../../../lib/nomba';
@@ -28,7 +29,9 @@ export async function POST(req:Request){
  const airtime=serviceId==='airtime'&&x.alrahuz===true;
  const alrahuz=provider==='alrahuz'&&x.alrahuz===true;
  const fixed=fixedService(serviceId)&&x.alrahuz===true;
- const active=fixed?(x.action==='status'?await fixedReady(db,serviceId!,x):true):airtime?(x.action==='status'?await airtimeReady(db,x):true):alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!,x):true):customer?(x.action==='status'?await dataStoreAvailable(db,x):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
+ const title=serviceId?pricingTitle[serviceId]:undefined;
+ const policyOpen=title?isOpen(await readPricing(db),title):true;
+ const active=policyOpen&&(fixed?(x.action==='status'?await fixedReady(db,serviceId!,x):true):airtime?(x.action==='status'?await airtimeReady(db,x):true):alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!,x):true):customer?(x.action==='status'?await dataStoreAvailable(db,x):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak);
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
@@ -45,7 +48,7 @@ export async function POST(req:Request){
  const saved=await db.from('sayyeed_pins').upsert({uid:user.id,digest,attempts:0,locked_until:null});
  return saved.error?reply('unavailable',503):reply('saved');
  }
- if((!active&&!customer)||x.action!=='purchase')return reply('disabled',403);
+ if(!policyOpen||(!active&&!customer)||x.action!=='purchase')return reply('disabled',403);
  const configured=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(configured.error)return reply('unavailable',503);
  if(!configured.data?.digest.startsWith('v2:'))return reply('setup',409);

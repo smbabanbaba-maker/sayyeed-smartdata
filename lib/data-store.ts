@@ -6,6 +6,7 @@ import {faizSnapshotPlans} from './faiz-catalog.ts';
 import {tosyDataPlans,verifiedTosy} from './tosy-catalog.ts';
 import {faizDataRequest,faizRequestInit,faizPurchaseReceipt} from './faiz-purchase.ts';
 import {tosyDataRequest,submitTosyData,readTosyWallet} from './tosy.ts';
+import {readPricing,isOpen,dataPrice} from './pricing-policy';
 import type {admin} from './nomba.ts';
 import {fetchFaizDataOffers,fetchTosyDataOffers,parseFaizDataConfig,type FaizDataOffer} from './faiz-data.ts';
 
@@ -95,9 +96,9 @@ export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Avai
  return {faiz:isPending('faiz')||old.data.length||oldMerchant.data.length?0:capacity('faiz'),tosy:isPending('tosy')?0:Math.min(balance,capacity('tosy')||1000000)};
 }
 export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
- const quotes=dataQuotesForSelection(await currentDataQuotes(),selection);
+ const policy=await readPricing(db);const quotes=dataQuotesForSelection(await currentDataQuotes(),selection).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy)}));
  const [capacity,extra]=await Promise.all([dataAvailability(db),selection===undefined||selection==='2'?alrahuzDataOffers(db).catch(()=>[]):Promise.resolve([])]);
- return [...quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:Math.round(q.cost*100)<=capacity[q.processor]})),...extra];
+ return [...quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(policy,'Data')&&q.price<=10000&&Math.round(q.cost*100)<=capacity[q.processor]})),...extra];
 }
 export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:{sku?:unknown;network?:unknown;amount?:unknown}){
  const offers=await publicDataOffers(db);
@@ -109,9 +110,9 @@ export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
  if(x.sku.startsWith('ar-'))return await orderAlrahuzData(db,uid,digest,x);
- const q=(await currentDataQuotes(process.env,Date.now(),true)).find(p=>p.sku===x.sku);
+ const policy=await readPricing(db);if(!isOpen(policy,'Data'))return 'disabled';const q=(await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy)})).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
- const capacity=await dataAvailability(db);
+ if(q.price>10000)return 'disabled';const capacity=await dataAvailability(db);
  if(capacity[q.processor]<Math.round(q.cost*100))return 'disabled';
  // The database checks the same live balance and locks the processor against any unresolved order.
  const hold=await db.rpc('sayyeed_data_reserve',{u:uid,r:x.ref,d:digest,p:x.phone,n:q.network,b:q.planId,k:Math.round(q.price*100),v:q.processor,c:Math.round(q.cost*100),live_balance:capacity[q.processor]});

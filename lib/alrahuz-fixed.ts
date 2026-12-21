@@ -1,6 +1,7 @@
 import {createHmac} from 'node:crypto';
 import {supplierGet,type Row} from './alrahuz-catalog';
 import {alrahuzCapacity,retailKobo} from './alrahuz-checkout';
+import {readPricing,markup,isOpen} from './pricing-policy';
 import type {admin} from './nomba';
 const titles:Record<string,string>={cable:'Cable TV',exam:'Exam PIN',recharge:'Recharge PIN',datacard:'Data Card',coupon:'Data Coupon'};
 export const fixedService=(s:string|undefined)=>!!s&&Object.hasOwn(titles,s);
@@ -13,12 +14,12 @@ const id=(v:unknown)=>Number.isSafeInteger(num(v))&&num(v)>0?num(v):0;
 const key=()=>process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
 const enabled=()=>process.env.ALRAHUZ_FIXED_DISABLED!=='true'&&!!key();
 type Offer={service:string;brand:string;name:string;cost:number;vendor:number;network:number;sku?:string;price:number};
-export async function fixedOffers(service:string,get=supplierGet,secret=key()):Promise<Offer[]>{
+export async function fixedOffers(service:string,get=supplierGet,secret=key(),bps=500):Promise<Offer[]>{
  const offers:Offer[]=[];
  function add(brand:string,name:string,cost:unknown,vendor:number,network:number,available=true){
   const c=kobo(cost);if(!brand||!name||c<=0||c>1000000000)return;
-  const sku=available&&vendor&&network&&secret&&retailKobo(c)<=1000000?createHmac('sha256',secret).update(JSON.stringify(['fixed-v1',service,brand,name,c,vendor,network])).digest('hex'):undefined;
-  offers.push({service,brand,name,cost:c,vendor,network,sku,price:retailKobo(c)/100});
+  const sku=available&&vendor&&network&&secret&&retailKobo(c,bps)<=1000000?createHmac('sha256',secret).update(JSON.stringify(['fixed-v1',service,brand,name,c,vendor,network])).digest('hex'):undefined;
+  offers.push({service,brand,name,cost:c,vendor,network,sku,price:retailKobo(c,bps)/100});
  }
  if(service==='cable'||service==='exam'){
   for(const b of rows((await get('billers/?category='+(service==='exam'?'education':'cable'))).data)){
@@ -44,14 +45,14 @@ export async function fixedOffers(service:string,get=supplierGet,secret=key()):P
  return [...new Map(offers.map(q=>[JSON.stringify([q.brand,q.name,q.cost,q.vendor,q.network]),q])).values()].sort((a,b)=>a.price-b.price||a.name.localeCompare(b.name));
 }
 export async function fixedCatalog(db:ReturnType<typeof admin>,service:string){
- const [os,cap]=await Promise.all([fixedOffers(service),alrahuzCapacity(db,false)]);
- const items=os.map((q,i)=>({planId:i+1,name:q.name,brand:q.brand,price:q.price,currency:'NGN',sku:q.sku,enabled:enabled()&&!!q.sku&&q.cost<=cap}));
+ const p=await readPricing(db),title=titles[service];const [os,cap]=await Promise.all([fixedOffers(service,supplierGet,key(),markup(p,title)??500),alrahuzCapacity(db,false)]);
+ const items=os.map((q,i)=>({planId:i+1,name:q.name,brand:q.brand,price:q.price,currency:'NGN',sku:q.sku,enabled:isOpen(p,title)&&enabled()&&!!q.sku&&q.cost<=cap}));
  return {items,available:items.length>0,purchasable:items.some(x=>x.enabled),sandbox:false,live:true};
 }
-const find=async(s:string,x:any)=>(await fixedOffers(s)).find(q=>!!q.sku&&q.sku===x.sku&&q.brand===x.network&&q.price===x.amount);
+const find=async(db:ReturnType<typeof admin>,s:string,x:any)=>{const p=await readPricing(db);if(!isOpen(p,titles[s]))return undefined;return (await fixedOffers(s,supplierGet,key(),markup(p,titles[s])??500)).find(q=>!!q.sku&&q.sku===x.sku&&q.brand===x.network&&q.price===x.amount)};
 export async function fixedReady(db:ReturnType<typeof admin>,s:string,x:any){
  if(!enabled())return false;
- const q=await find(s,x);return !!q&&q.cost<=await alrahuzCapacity(db,false);
+ const q=await find(db,s,x);return !!q&&q.cost<=await alrahuzCapacity(db,false);
 }
 const safe=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
 const validCode=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9*# -]{4,160}$/.test(v)&&/\d/.test(v);
@@ -83,10 +84,10 @@ export function fixedReceipt(r:Row,q:Offer,recipient:string){
 export async function orderFixed(db:ReturnType<typeof admin>,uid:string,digest:string,s:string,x:any){
  if(!enabled()||x.acceptPilot!==true||x.alrahuz!==true||typeof x.phone!=='string'||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref))return 'invalid';
  if(s==='cable'?!/^\d{6,20}$/.test(x.phone):!/^[-A-Za-z0-9 .]{2,48}$/.test(x.phone))return 'invalid';
- const q=await find(s,x);if(!q)return 'price';
+ const q=await find(db,s,x);if(!q)return 'price';
  const cap=await alrahuzCapacity(db,false);if(cap<q.cost)return 'disabled';
  if(s==='cable'){const limit=await db.rpc('sayyeed_faiz_claim_lookup',{p_user:uid});if(limit.error||limit.data!==true)return 'disabled';try{if(!await cableValid(q,x.phone))return 'invalid'}catch{return 'disabled'}}
- const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:titles[s],p:x.phone,n:q.brand,b:q.vendor,k:retailKobo(q.cost),c:q.cost,live_balance:cap});
+ const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:titles[s],p:x.phone,n:q.brand,b:q.vendor,k:Math.round(q.price*100),c:q.cost,live_balance:cap});
  if(hold.error)return 'unavailable';if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
  let ref:string|null=null,confirmed=false,codes:{pin:string;serial?:string}[]=[];
  try{

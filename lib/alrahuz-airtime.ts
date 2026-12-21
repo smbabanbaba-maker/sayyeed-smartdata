@@ -1,6 +1,7 @@
 import {createHmac} from 'node:crypto';
 import {supplierGet} from './alrahuz-catalog';
 import {alrahuzCapacity,retailKobo} from './alrahuz-checkout';
+import {readPricing,markup,isOpen} from './pricing-policy';
 import type {admin} from './nomba';
 type Row=Record<string,unknown>;
 const row=(v:unknown):Row=>v&&typeof v==='object'&&!Array.isArray(v)?v as Row:{};
@@ -21,11 +22,11 @@ export function parseAirtimeBillers(body:unknown):Offer[]{
   return [{network,networkId,min,max:Math.min(max,5000),discountBps}];
  });
 }
-export function airtimeQuote(offers:Offer[],network:unknown,face:unknown,key:string|undefined){
+export function airtimeQuote(offers:Offer[],network:unknown,face:unknown,key:string|undefined,bps=500){
  const selected=offers.filter(b=>b.network===normal(network));
  if(!key||selected.length!==1||typeof face!=='number'||!Number.isSafeInteger(face))return undefined;
  const b=selected[0];if(face<b.min||face>b.max)return undefined;
- const cost=Math.ceil(face*100*(10000-b.discountBps)/10000),price=retailKobo(cost)/100;
+ const cost=Math.ceil(face*100*(10000-b.discountBps)/10000),price=retailKobo(cost,bps)/100;
  if(cost<=0||price>10000)return undefined;
  const sku=createHmac('sha256',key).update(JSON.stringify(['ar-airtime-v1',b.networkId,b.network,face,cost])).digest('hex');
  return {...b,face,cost,price,sku};
@@ -33,8 +34,8 @@ export function airtimeQuote(offers:Offer[],network:unknown,face:unknown,key:str
 const offers=async()=>parseAirtimeBillers(await supplierGet('billers/?category=airtime'));
 export async function airtimeCatalog(db:ReturnType<typeof admin>,network:unknown,face:unknown){
  const [items,capacity]=await Promise.all([offers(),alrahuzCapacity(db,false)]);
- const q=airtimeQuote(items,network,face,secret());
- const enabled=!!q&&q.cost<=capacity&&process.env.ALRAHUZ_AIRTIME_DISABLED!=='true';
+ const p=await readPricing(db);const q=airtimeQuote(items,network,face,secret(),markup(p,'Airtime')??500);
+ const enabled=isOpen(p,'Airtime')&&!!q&&q.cost<=capacity&&process.env.ALRAHUZ_AIRTIME_DISABLED!=='true';
  return {available:items.length>0,options:items.map(o=>o.network),items:[],sandbox:false,live:true,purchasable:enabled,quote:q?{sku:q.sku,network:q.network,price:q.price,face:q.face,enabled}:undefined};
 }
 export async function airtimeReady(db:ReturnType<typeof admin>,x:any){
@@ -48,10 +49,10 @@ export function confirmedAirtimeReceipt(body:unknown,q:{networkId:number;face:nu
 }
 export async function orderAirtime(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(process.env.ALRAHUZ_AIRTIME_DISABLED==='true'||x.acceptPilot!==true||x.alrahuz!==true||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
- const q=airtimeQuote(await offers(),x.network,x.faceAmount,secret());
+ const p=await readPricing(db);if(!isOpen(p,'Airtime'))return 'disabled';const q=airtimeQuote(await offers(),x.network,x.faceAmount,secret(),markup(p,'Airtime')??500);
  if(!q||q.sku!==x.sku||q.price!==x.amount)return 'price';
  const capacity=await alrahuzCapacity(db,false);if(q.cost>capacity)return 'disabled';
- const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:'Airtime',p:x.phone,n:q.network,b:q.networkId,k:retailKobo(q.cost),c:q.cost,live_balance:capacity});
+ const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:'Airtime',p:x.phone,n:q.network,b:q.networkId,k:Math.round(q.price*100),c:q.cost,live_balance:capacity});
  if(hold.error)return 'unavailable';if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
  let ref:string|null=null,confirmed=false;
  try{

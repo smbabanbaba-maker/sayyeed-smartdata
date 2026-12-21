@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 
-type TradeAction='Receive'|'Deposit'|'Withdraw'|'Buy'|'Sell';
+type TradeAction='Receive'|'Deposit'|'Withdraw';
 const tokens=[
   {symbol:'USDT',name:'Tether'},
   {symbol:'USDC',name:'USD Coin'},
@@ -43,12 +43,12 @@ export default function TradeWallet({openWallet}:{openWallet:()=>void}){
  const status=rateStatus==='ready'?(stale?'Last known':'Market data'):rateStatus==='loading'?'Updating':'Unavailable';
  return <section className="trade-wallet" aria-label="Crypto trade wallet">
   <div className="trade-console">
-   <div className="trade-console-top"><span className="trade-kicker"><span className="trade-led" aria-hidden="true"/> DIGITAL ASSETS</span><span className="trade-currency">NGN</span></div>
-   <div className="trade-balance-line"><div><small>Trade balance</small><strong>{hidden?'••••••':'—'}</strong></div><button type="button" className="trade-visibility" aria-label={hidden?'Show trade balance':'Hide trade balance'} onClick={()=>setHidden(v=>!v)}>{hidden?'Show':'Hide'}</button></div>
-   <p className="trade-hero-note">Trading coming soon</p>
+   <div className="trade-console-top"><span className="trade-kicker"><span className="trade-led" aria-hidden="true"/> Trade</span><span className="trade-currency">NGN</span></div>
+   <div className="trade-balance-line"><div><small>Trade balance</small><strong>{hidden?'••••••':'₦—'}</strong></div><button type="button" className="trade-visibility" aria-label={hidden?'Show trade balance':'Hide trade balance'} onClick={()=>setHidden(v=>!v)}>{hidden?'Show':'Hide'}</button></div>
    <div className="trade-actions">
-    {([{name:'Receive',icon:'↙'},{name:'Deposit',icon:'+'},{name:'Withdraw',icon:'↗'},{name:'Buy',icon:'⇣'},{name:'Sell',icon:'⇡'}] as const).map(a=><button type="button" key={a.name} onClick={()=>setNotice(a.name)}><span className="trade-action-icon" aria-hidden="true">{a.icon}</span><span>{a.name}</span></button>)}
+    {([{name:'Receive',icon:'↙'},{name:'Deposit',icon:'+'},{name:'Withdraw',icon:'↗'}] as const).map(a=><button type="button" key={a.name} onClick={()=>setNotice(a.name)}><span className="trade-action-icon" aria-hidden="true">{a.icon}</span><span>{a.name}</span></button>)}
    </div>
+   <p className="trade-hero-note">Coming soon</p>
   </div>
   <div className="trade-market">
    <div className="trade-section-title"><h2>Crypto assets</h2><span className={'trade-live '+(rateStatus==='ready'&&!stale?'is-ready':'')}><i aria-hidden="true"/>{status}</span></div>
@@ -61,7 +61,7 @@ export default function TradeWallet({openWallet}:{openWallet:()=>void}){
      return <div className="trade-token" key={t.symbol}>
       <div className="trade-asset"><img src={'/crypto-icons/'+t.symbol.toLowerCase()+'.png'} width={32} height={32} alt="" className="trade-coin-logo"/><div><strong>{t.symbol}</strong><small>{t.name}</small></div></div>
       <div className="trade-quote"><strong>{quote?money.format(quote.price):'—'}</strong>{quote?.asOf!=null&&Date.now()-quote.asOf>15*60*1000&&<small>Last known</small>}</div>
-      <div className={'trade-move '+tone} aria-label={move===null?'Change unavailable':percent.format(move)+' percent change from market open'}><span aria-hidden="true">{tone==='gain'?'↗':tone==='loss'?'↘':'·'}</span>{move===null?'—':percent.format(move)+'%'}</div>
+      <div className={'trade-move '+tone} aria-label={move===null?'Change unavailable':percent.format(move)+' percent change from market open'}><span aria-hidden="true">{tone==='gain'?'▲':tone==='loss'?'▼':'·'}</span>{move===null?'—':percent.format(move)+'%'}</div>
      </div>
     })}
    </div>

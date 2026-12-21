@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {loadAlrahuzCatalog} from '../../../lib/alrahuz-catalog';
 import {providerFor} from '../../../lib/service-providers';
 import {mergeDataCatalog,retailCableCatalog} from '../../../lib/retail-catalog';
 import {tosyDiscos,tosyNetworks} from '../../../lib/tosy-catalog';
@@ -11,6 +12,10 @@ export async function GET(req:Request){
  if(service==='data2'||service==='faizdata')return reply({available:false,items:[],purchasable:false,message:'Use the unified Data catalog.'},410);
  const provider=providerFor(service);
  if(!provider)return reply({available:false,items:[],purchasable:false,message:'Unknown service'},400);
+ if(provider==='alrahuz'){
+  try{const c=await loadAlrahuzCatalog(service,new URL(req.url).searchParams);return reply({...c,available:c.items.length>0,sandbox:false,purchasable:false,priceType:'reference'});}
+  catch{return reply({available:false,items:[],purchasable:false,message:'Prices temporarily unavailable'},503);}
+ }
  if(provider!=='tosy')return reply({available:false,items:[],purchasable:false,message:'Coming soon'},503);
  if(service==='data'){
   const items=mergeDataCatalog([],'1').filter(p=>!p.name.includes('Validity unconfirmed'));

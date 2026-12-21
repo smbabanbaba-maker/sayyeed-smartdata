@@ -37,3 +37,18 @@
 .trade-wallet .trade-soon button{flex:none;border:0;background:transparent;color:white;font-size:23px;min-width:32px;min-height:32px}
 .trade-wallet button:focus-visible{outline:2px solid #db2b62;outline-offset:3px}
 @media(max-width:360px){.trade-wallet .trade-hero{padding:15px}.trade-wallet .trade-token{padding:8px 6px;gap:5px}.trade-wallet .trade-token-mark{width:27px;height:27px;font-size:20px}.trade-wallet .trade-actions{gap:6px}.trade-wallet .trade-actions button{font-size:11px}}
+
+/* Public market data — full NGN amounts fit on even narrow screens. */
+.trade-wallet .trade-rates-list{grid-template-columns:minmax(0,1fr);gap:0}
+.trade-wallet .trade-rates-list .trade-token{border-radius:0;border:0;border-bottom:1px solid #eee3e8;background:transparent;padding:11px 2px;gap:10px}
+.trade-wallet .trade-rates-list .trade-token:last-child{border-bottom:0}
+.trade-wallet .trade-quote{flex:0 0 auto!important;text-align:right;min-width:0!important}
+.trade-wallet .trade-quote b{color:#171018;font-size:13px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trade-wallet .trade-quote small{font-size:10px;color:#6e5963}
+.trade-wallet .trade-token-mark.orange{background:#fff0db;color:#ad5c08}
+.trade-wallet .trade-token-mark.indigo{background:#ecefff;color:#4c59a2}
+.trade-wallet .trade-token-mark.violet{background:#f2eaff;color:#7146b2}
+.trade-wallet .trade-token-mark.red{background:#ffe8e9;color:#aa2634}
+.trade-wallet .trade-token-mark.gray{background:#ebedf0;color:#434a54}
+.trade-wallet .trade-rates-note{font-size:11px;color:#6e5963;line-height:1.45;margin:9px 0 0}
+@media(max-width:360px){.trade-wallet .trade-quote b{font-size:12px}.trade-wallet .trade-rates-list .trade-token{gap:6px}}

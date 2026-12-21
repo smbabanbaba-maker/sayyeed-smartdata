@@ -80,7 +80,7 @@ export function CustomerDataReview({go}:{go:(view:string)=>void}){
  async function resolve(order:ReviewOrder,outcome:'success'|'refunded'){
   if(checked!==order.ref||busy||!order.ready||order.state!=='pending')return;
   setBusy(true);setChecked('');
-  try{const result=await request('/api/customer-data/review',{ref:order.ref,outcome,legacy:order.legacy,verified:true});await refresh();setMessage(result.state==='success'?'Delivery confirmed.':result.state==='refunded'?'Wallet refunded.':'Review unavailable.')}catch{setMessage('Unable to resolve. Refresh the order before trying again.')}finally{setBusy(false)}
+  try{const result=await request('/api/customer-data/review',{ref:order.ref,outcome,processor:order.processor,legacy:order.legacy,verified:true});await refresh();setMessage(result.state==='success'?'Delivery confirmed.':result.state==='refunded'?'Wallet refunded.':'Review unavailable.')}catch{setMessage('Unable to resolve. Refresh the order before trying again.')}finally{setBusy(false)}
  }
  async function saveBudget(e:React.FormEvent){
   e.preventDefault();const kobo=Math.round(Number(budget)*100);
@@ -99,7 +99,7 @@ export function CustomerDataReview({go}:{go:(view:string)=>void}){
   <label><input type="checkbox" checked={budgetVerified} onChange={e=>setBudgetVerified(e.target.checked)}/> I checked the supplier wallet balance and confirm this spending ceiling.</label>
   <button className="outline" disabled={!budgetVerified||busy}>Save spending ceiling</button>
  </form>
- {orders.map(order=><section key={order.ref} className="svc-card pc-form"><h4>{order.network} data · {order.processor==='faiz'?'Faiz':'Tosy'}</h4><dl><dt>Order</dt><dd style={{overflowWrap:'anywhere'}}>{order.ref}</dd><dt>Recipient</dt><dd>{order.recipient}</dd><dt>Wallet amount</dt><dd>₦{(order.cost/100).toFixed(2)}</dd><dt>Status</dt><dd>{order.state}</dd><dt>Processor report</dt><dd>{order.reported.replace('_',' ')}</dd>{order.reference&&<><dt>Receipt reference</dt><dd>{order.reference}</dd></>}</dl>
+ {orders.map(order=><section key={order.ref} className="svc-card pc-form"><h4>{order.network} data · {order.processor==='alrahuz'?'Alrahuz':order.processor==='faiz'?'Faiz':'Tosy'}</h4><dl><dt>Order</dt><dd style={{overflowWrap:'anywhere'}}>{order.ref}</dd><dt>Recipient</dt><dd>{order.recipient}</dd><dt>Wallet amount</dt><dd>₦{(order.cost/100).toFixed(2)}</dd><dt>Status</dt><dd>{order.state}</dd><dt>Processor report</dt><dd>{order.reported.replace('_',' ')}</dd>{order.reference&&<><dt>Receipt reference</dt><dd>{order.reference}</dd></>}</dl>
  {order.state==='pending'&&<><p>Verify the actual delivery or confirmed failure against the processor record. Never refund an uncertain order.</p><label><input type="checkbox" checked={checked===order.ref} onChange={e=>setChecked(e.target.checked?order.ref:'')} disabled={!order.ready||busy}/> I have verified the outcome of this exact order.</label>{!order.ready&&<p>Wait for the submission to finish before resolving.</p>}<button className="primary" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>resolve(order,'success')}>Mark delivered</button><button className="outline" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>resolve(order,'refunded')}>Refund ₦{(order.cost/100).toFixed(2)} if confirmed failed</button></>}</section>)}
  <button className="outline" onClick={()=>go('Data')}>Open customer Data page</button>
  <button className="outline" onClick={()=>{setChecked('');void refresh()}}>Refresh orders</button>

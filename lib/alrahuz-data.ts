@@ -1,0 +1,69 @@
+import {createHmac} from 'node:crypto';
+import {supplierGet} from './alrahuz-catalog';
+import {alrahuzCapacity,retailKobo} from './alrahuz-checkout';
+import type {admin} from './nomba';
+import {dataProductKey} from './data-product';
+type Quote={sku:string;network:string;networkId:number;planId:number;title:string;cost:number;price:number;eligible:boolean};
+const row=(x:unknown):Record<string,unknown>=>x&&typeof x==='object'&&!Array.isArray(x)?x as Record<string,unknown>:{};
+const rows=(x:unknown)=>Array.isArray(x)?x.map(row):[];
+const str=(x:unknown)=>typeof x==='string'?x.trim():'';
+const int=(x:unknown)=>typeof x==='number'||typeof x==='string'&&/^\d+$/.test(x)?Number(x):NaN;
+const cents=(x:unknown)=>{if(typeof x!=='number'&&!(typeof x==='string'&&/^\d+(\.\d{1,2})?$/.test(x)))return -1;const v=Number(x)*100;return Number.isFinite(v)&&v>=0&&Math.abs(v-Math.round(v))<1e-5?Math.round(v):-1};
+function validityLabel(v:string,size:string){
+ // Normalize only an unqualified duration, never bonus or app-specific terms.
+ const cleaned=v.replace(/^=\s*/,'').trim();
+ const plain=cleaned.match(/^(\d+)\s*(DAY|DAYS|MONTH|MONTHS)(?:\s+VALIDITY)?$/i);
+ if(plain)return plain[1]+' '+plain[2].toLowerCase();
+ const suffix=cleaned.match(/^(\d+)\s*(DAY|DAYS)\s*VALIDITY\s*\(([^)]+)\)$/i);
+ const prefix=cleaned.match(/^\(([^)]+)\)\s*(\d+)\s*(DAY|DAYS)\s*VALIDITY$/i);
+ const normalized=(s:string)=>s.replace(/\s/g,'').toUpperCase().replace(/\.0(?=[MG]B)/,'');
+ if(suffix&&normalized(suffix[3])===normalized(size))return suffix[1]+' '+suffix[2].toLowerCase();
+ if(prefix&&normalized(prefix[1])===normalized(size))return prefix[2]+' '+prefix[3].toLowerCase();
+ return v.replace(/·/g,'-');
+}
+export async function alrahuzDataQuotes():Promise<Quote[]>{
+ const key=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
+ if(!key||!process.env.ALRAHUZ_API_KEY)return [];
+ const d=await supplierGet('billers/?category=data');
+ const res:Quote[]=[];
+ for(const b of rows(d.data)){
+  if(b.status!=='active')continue;
+  const network=str(b.network).toUpperCase(),networkId=int(b.network_id);
+  if(!['MTN','GLO','AIRTEL','9MOBILE'].includes(network)||!Number.isSafeInteger(networkId)||networkId<=0)continue;
+  for(const p of rows(b.plans)){
+   const planId=int(p.id),cost=cents(p.effective_amount??p.amount),size=str(p.name),category=str(p.plan_type??b.plan_type),validity=str(p.validity);
+   if(!size||!category||!validity||!Number.isSafeInteger(planId)||planId<=0||cost<=0||cost>1000000000||int(p.network_id)!==networkId)continue;
+   const title=[network,category,size,validityLabel(validity,size)].join(' · ');
+   const sku='ar-'+createHmac('sha256',key).update(JSON.stringify(['data-alrahuz-v1',networkId,planId,title,cost])).digest('hex');
+   const price=retailKobo(cost)/100;
+   res.push({sku,network,networkId,planId,title,cost,price,eligible:price<=10000&&['SME','SME2','GIFTING','CORPORATE GIFTING'].includes(category.toUpperCase())});
+  }
+ }
+ const unique=new Map<string,Quote>();
+ for(const p of res){const k=dataProductKey(p.network,p.title)||p.network+'|'+p.title.toUpperCase();const prev=unique.get(k);if(!prev||p.price<prev.price)unique.set(k,p);}
+ return [...unique.values()].sort((a,b)=>a.price-b.price||a.title.localeCompare(b.title));
+}
+export async function alrahuzDataOffers(db:ReturnType<typeof admin>){
+ const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(),alrahuzCapacity(db,false)]);
+ return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:q.eligible&&q.cost<=capacity&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'}));
+}
+export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
+ if(process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED==='true')return 'disabled';
+ const q=(await alrahuzDataQuotes()).find(p=>p.sku===x.sku);
+ if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
+ if(!q.eligible)return 'disabled';
+ const capacity=await alrahuzCapacity(db,false);
+ if(capacity<q.cost)return 'disabled';
+ const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:'Data',p:x.phone,n:q.network,b:q.planId,k:retailKobo(q.cost),c:q.cost,live_balance:capacity});
+ if(hold.error)return 'unavailable';
+ if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
+ let reference:string|null=null,confirmed=false;
+ try{
+  const r=await fetch('https://www.alrahuzdata.com.ng/api/data/',{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const body=await r.json();
+  if(typeof body?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(body.ident))reference=body.ident;
+  confirmed=r.ok&&!!reference&&String(body?.Status).toLowerCase()==='successful'&&int(body?.network)===q.networkId&&int(body?.plan)===q.planId&&body?.mobile_number===x.phone&&cents(body?.plan_amount)===q.cost;
+ }catch{/* Unknown result: retain pending, no duplicate order or automatic refund. */}
+ const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,confirmed});
+ return !result.error&&result.data==='success'?'success':'pending';
+}

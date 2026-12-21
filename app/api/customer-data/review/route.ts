@@ -5,18 +5,20 @@ const reply=(payload:object,status=200)=>Response.json(payload,{status,headers:{
 export async function GET(req:Request){
  try{
   const auth=await operator(req);if(!auth)return reply({error:'Not authorized.'},403);
-  const [launch,old,limits,tosyBalance]=await Promise.all([
+  const [launch,old,limits,tosyBalance,alrahuz]=await Promise.all([
    auth.db.from('sayyeed_data_orders').select('order_ref,processor,vendor_reference,reported_state,created_at,checked_at').order('created_at',{ascending:false}).limit(40),
    auth.db.from('sayyeed_first_data_checkout').select('order_ref,vendor_reference,reported_state,created_at,checked_at').eq('slot',1).maybeSingle(),
    auth.db.from('sayyeed_data_limits').select('processor,remaining_kobo'),
-   readTosyWallet()
+   readTosyWallet(),
+   auth.db.from('sayyeed_alrahuz_orders').select('order_ref,vendor_reference,reported_state,created_at,checked_at').order('created_at',{ascending:false}).limit(40)
   ]);
-  if(launch.error||old.error||limits.error)return reply({error:'Status unavailable.'},503);
-  const rows=[...launch.data.map(l=>({...l,legacy:false})),...(old.data?[{...old.data,processor:'faiz',legacy:true}]:[])];
+  if(launch.error||old.error||limits.error||alrahuz.error)return reply({error:'Status unavailable.'},503);
+  const rows=[...launch.data.map(l=>({...l,legacy:false})),...(old.data?[{...old.data,processor:'faiz',legacy:true}]:[]),...alrahuz.data.map(l=>({...l,processor:'alrahuz',legacy:false}))];
   const orders=[];
   for(const l of rows){
-   const order=await auth.db.from('sayyeed_orders').select('state,phone,cost,network,plan').eq('ref',l.order_ref).single();
+   const order=await auth.db.from('sayyeed_orders').select('state,phone,cost,network,plan,service').eq('ref',l.order_ref).single();
    if(order.error)return reply({error:'Status unavailable.'},503);
+   if(l.processor==='alrahuz'&&order.data.service!=='Data')continue;
    orders.push({ref:l.order_ref,reference:l.vendor_reference,processor:l.processor,legacy:l.legacy,reported:l.reported_state,state:order.data.state,recipient:'•••••••'+order.data.phone.slice(-4),cost:order.data.cost,network:order.data.network,ready:Date.parse(l.created_at)<=Date.now()-120000});
   }
   return reply({orders,limits:limits.data,tosyBalance});
@@ -33,7 +35,7 @@ export async function POST(req:Request){
    return result.error?reply({error:'Budget unavailable.'},503):reply({saved:true});
   }
   if(x?.verified!==true||typeof x.ref!=='string'||!/^[0-9a-f-]{36}$/i.test(x.ref)||!['success','refunded'].includes(x.outcome))return reply({error:'Confirm the verified outcome.'},400);
-  const result=await auth.db.rpc(x.legacy===true?'sayyeed_first_data_review':'sayyeed_data_review',{r:x.ref,outcome:x.outcome});
+  const result=await auth.db.rpc(x.processor==='alrahuz'?'sayyeed_alrahuz_data_review':x.legacy===true?'sayyeed_first_data_review':'sayyeed_data_review',{r:x.ref,outcome:x.outcome});
   if(result.error)return reply({error:'Review unavailable.'},503);
   return reply({state:result.data},result.data==='waiting'?409:200);
  }catch{return reply({error:'Review unavailable.'},503)}

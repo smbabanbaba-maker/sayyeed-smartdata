@@ -22,7 +22,8 @@ export function combineDataOptions(offers:readonly PublicDataOffer[],listed:read
   const p={id:'listed-'+o.planId,network:net(o.brand),title:clean(o.name),price:o.price,enabled:false};
   if(!valid(p))continue;
   const k=key(p);
-  if(!unique.has(k))unique.set(k,p);
+  const prior=unique.get(k);
+  if(!prior||(!prior.enabled&&!prior.sku&&p.price<prior.price))unique.set(k,p);
  }
  return [...unique.values()].sort((a,b)=>a.price-b.price||a.title.localeCompare(b.title));
 }

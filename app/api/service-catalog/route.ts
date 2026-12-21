@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {alrahuzDataQuotes} from '../../../lib/alrahuz-data';
 import {admin} from '../../../lib/nomba';
 import {alrahuzCapacity,directService,publicAlrahuzItem} from '../../../lib/alrahuz-checkout';
 import {loadAlrahuzCatalog} from '../../../lib/alrahuz-catalog';
@@ -20,7 +21,9 @@ export async function GET(req:Request){
  }
  if(provider!=='tosy')return reply({available:false,items:[],purchasable:false,message:'Coming soon'},503);
  if(service==='data'){
-  const items=mergeDataCatalog([],'1').filter(p=>!p.name.includes('Validity unconfirmed'));
+  const base=mergeDataCatalog([],'1').filter(p=>!p.name.includes('Validity unconfirmed'));
+  const extra=await alrahuzDataQuotes().catch(()=>[]);
+  const items=[...base,...extra.map(p=>({name:p.title,brand:p.network,price:p.price,currency:'NGN',planId:0}))].map((p,i)=>({...p,planId:i+1}));
   return reply({available:items.length>0,items,sandbox:false,purchasable:false,live:false,asOf:'2026-12-21'});
  }
  if(service==='cable')return reply({available:true,items:retailCableCatalog(),sandbox:false,purchasable:false,live:false,asOf:'2026-12-21'});

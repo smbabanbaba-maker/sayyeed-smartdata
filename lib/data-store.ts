@@ -1,3 +1,4 @@
+import {alrahuzDataOffers,orderAlrahuzData} from './alrahuz-data';
 import {createHmac} from 'node:crypto';
 import {dataProductKey} from './data-product.ts';
 export {dataProductKey} from './data-product.ts';
@@ -95,18 +96,15 @@ export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Avai
 }
 export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
  const quotes=dataQuotesForSelection(await currentDataQuotes(),selection);
- if(!quotes.length)return [];
- const capacity=await dataAvailability(db);
- return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:Math.round(q.cost*100)<=capacity[q.processor]}));
+ const [capacity,extra]=await Promise.all([dataAvailability(db),selection===undefined||selection==='2'?alrahuzDataOffers(db).catch(()=>[]):Promise.resolve([])]);
+ return [...quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:Math.round(q.cost*100)<=capacity[q.processor]})),...extra];
 }
 export async function dataStoreAvailable(db:ReturnType<typeof admin>){
- const quotes=await currentDataQuotes();
- if(!quotes.length)return false;
- const capacity=await dataAvailability(db);
- return quotes.some(q=>Math.round(q.cost*100)<=capacity[q.processor]);
+ return (await publicDataOffers(db)).some(q=>q.enabled);
 }
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
+ if(x.sku.startsWith('ar-'))return await orderAlrahuzData(db,uid,digest,x);
  const q=(await currentDataQuotes(process.env,Date.now(),true)).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  const capacity=await dataAvailability(db);

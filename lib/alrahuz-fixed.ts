@@ -23,7 +23,7 @@ export async function fixedOffers(service:string,get=supplierGet,secret=key()):P
  if(service==='cable'||service==='exam'){
   for(const b of rows((await get('billers/?category='+(service==='exam'?'education':'cable'))).data)){
    if(b.status!=='active')continue;
-   const brand=str(b.name).toUpperCase(),network=id(service==='exam'?b.exam_id:b.cable_id),plans=rows(b.plans);
+   const rawBrand=str(b.name).toUpperCase(),brand=service==='cable'&&rawBrand==='STARTIME'?'STARTIMES':rawBrand,network=id(service==='exam'?b.exam_id:b.cable_id),plans=rows(b.plans);
    for(const p of plans){
     const supported=service==='cable'?['DSTV','GOTV','STARTIMES'].includes(brand):plans.length===1&&b.requires_profile===false&&['WAEC','NECO','NABTEB','NEBTEB','NBAIS'].includes(brand);
     add(brand,str(p.name??p.package),p.effective_amount??p.amount,id(p.id),network,supported);

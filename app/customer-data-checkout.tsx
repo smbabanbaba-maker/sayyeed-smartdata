@@ -27,7 +27,7 @@ export function CustomerDataCheckout({scope,onHistory,offline=false}:{scope:stri
   if(catalog.status==='fulfilled'&&Array.isArray(catalog.value.items))setListed(catalog.value.items);
  },[offline]);
  useEffect(()=>{void refresh();const timer=setInterval(refresh,45000);return()=>clearInterval(timer)},[refresh]);
- const options=useMemo(()=>combineDataOptions(offers||[],listed),[offers,listed]);
+ const options=useMemo(()=>combineDataOptions(offers||[],offline&&offers?.length?[]:listed),[offers,listed,offline]);
  const networkOffers=options.filter(p=>p.network===displayNetwork(network));
  const filtered=networkOffers.filter(p=>validity==='All'||dataValidityGroup(p.title.split(' · ').at(-1)||p.title)===validity);
  const plan=networkOffers.find(p=>p.id===chosen);

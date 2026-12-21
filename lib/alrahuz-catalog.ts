@@ -28,6 +28,17 @@ export async function loadAlrahuzCatalog(service:string,query:URLSearchParams,ge
   return {items:unique.sort((a,b)=>a.price-b.price||a.name.localeCompare(b.name)).map((p,i)=>({...p,planId:i+1})),live:true,...extras};
  };
  if(service==='sms'){add('Per SMS unit (one page)','Bulk SMS',2.5);return result({live:false,asOf:'2026-12-21'});}
+ if(service==='offline'){
+  const billers=rows((await get('billers/?category=offline')).data);
+  for(const b of billers){
+   if(str(b.status)!=='active')continue;
+   for(const p of rows(b.plans)){
+    if(p.is_offline_plan!==true)continue;
+    add([str(p.name),str(p.plan_type??b.plan_type),str(p.validity)].filter(Boolean).join(' · '),str(p.network??b.network)||str(b.name),price(p));
+   }
+  }
+  return result();
+ }
  if(['exam','voice','router','smile','alpha','kirani'].includes(service)){
   const category=service==='exam'?'education':service==='router'?'router_mifi':'internet';
   const billers=rows((await get('billers/?category='+category)).data);
@@ -39,9 +50,15 @@ export async function loadAlrahuzCatalog(service:string,query:URLSearchParams,ge
    for(const p of rows(b.plans)){const id=num(p.id);add([str(p.name),str(p.validity)].filter(Boolean).join(' · '),name,price(p),service!=='exam'&&Number.isSafeInteger(id)&&id>0?{vendor:{id,name:str(p.name),path:service==='router'?'billers/router-mifi/purchase/':'billers/internet/purchase/'}}:{});}
   }return result();
  }
- if(service==='datacard'||service==='coupon'){
-  const d=await get(service==='datacard'?'billers/data-card/plans/':'billers/data-coupon/plans/?biller_slug=mtn');
-  for(const p of rows(service==='datacard'?d.data:data(d).plans))add([str(p.plan),str(p.plan_type),str(p.month_validate)].filter(Boolean).join(' · '),str(p.network_name??p.network),num(p.datacard_plan_amount??p.amount));
+ if(service==='datacard'){
+  const d=await get('billers/data-card/plans/');
+  for(const p of rows(d.data))add([str(p.plan),str(p.plan_type),str(p.month_validate)].filter(Boolean).join(' · '),str(p.network_name??p.network),num(p.datacard_plan_amount??p.amount));
+  return result();
+ }
+ if(service==='coupon'){
+  const nets=rows((await get('billers/data-coupon/networks/')).data).filter(n=>/^[a-z0-9-]{1,48}$/.test(str(n.biller_slug??n.slug))).slice(0,12);
+  const catalogs=await Promise.all(nets.map(async n=>({network:str(n.name??n.network),plans:rows(data(await get('billers/data-coupon/plans/?biller_slug='+encodeURIComponent(str(n.biller_slug??n.slug)))).plans)})));
+  for(const c of catalogs)for(const p of c.plans)add([str(p.plan),str(p.plan_type),str(p.month_validate)].filter(Boolean).join(' · '),str(p.network_name??p.network)||c.network,num(p.datacard_plan_amount??p.amount));
   return result();
  }
  if(service==='recharge'){

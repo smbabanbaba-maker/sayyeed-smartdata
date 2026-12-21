@@ -126,3 +126,59 @@
 }
 @media(max-width:350px){.shell.tradeview.innerpage.refmode:not(.walletview)>main>.content{padding-inline:8px!important}.trade-wallet .trade-market{padding-inline:7px!important}.trade-wallet .trade-token{grid-template-columns:minmax(0,1fr) minmax(82px,1fr) 18px 9px}}
 @media(prefers-reduced-motion:reduce){.trade-wallet .trade-console::after{animation:none!important}}
+
+/* Token terminal — same luminous Home background, compact frosted surfaces. */
+.trade-wallet.trade-detail .trade-brandbar{justify-content:space-between;gap:8px;min-height:47px;padding:4px 2px 6px}
+.trade-wallet.trade-detail .trade-brandbar .trade-back{font-size:30px;line-height:1;border:1px solid #ffffff45;border-radius:10px;width:32px;height:34px;text-align:center;background:#ffffff14}
+.trade-wallet .trade-detail-header{display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-align:left}
+.trade-wallet .trade-detail-header .trade-coin-logo{width:35px;height:35px;flex-basis:35px;border:1px solid #ffffff70;background:white}
+.trade-wallet .trade-detail-header>div{display:grid;gap:2px;min-width:0}
+.trade-wallet.trade-detail .trade-detail-header strong{font-size:16px!important;font-weight:800;margin:0!important;line-height:1.1;color:#fff!important}
+.trade-wallet .trade-detail-header small{font-size:11px;color:#ffe8ef!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trade-wallet.trade-detail .trade-detail-body{margin-top:4px;padding:0 0 12px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;gap:10px;text-align:left}
+.trade-wallet .trade-detail-hero{position:relative;isolation:isolate;overflow:hidden;padding:13px 12px 11px;background:radial-gradient(ellipse at 98% 78%,#ff0039 0%,transparent 40%),linear-gradient(145deg,#b00029,#540010 55%,#970021)!important;border:1.5px solid #ff9ab2!important;border-radius:15px!important;box-shadow:0 0 12px #ff315b88,inset 0 0 13px #ff315b55!important}
+.trade-wallet .trade-detail-hero::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180' preserveAspectRatio='none'%3E%3Cpath d='M-20 155C120 75 185 185 270 120S350 70 420 115' fill='none' stroke='%23ff1647' stroke-width='24' opacity='.7'/%3E%3Cpath d='M-20 143C120 63 185 173 270 108S350 58 420 103' fill='none' stroke='%23ff9db4' stroke-width='3'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.8}
+.trade-wallet .trade-detail-hero .trade-detail-price>small{color:#ffe3eb!important;font-size:11px;font-weight:650}
+.trade-wallet .trade-detail-hero .trade-detail-price>strong{color:white!important;font-size:clamp(27px,8vw,39px);line-height:1.13;margin-top:4px}
+.trade-wallet .trade-detail-hero .trade-detail-price>div{justify-content:flex-start;gap:7px;margin:5px 0 11px}
+.trade-wallet .trade-detail-hero .trade-detail-price small{color:#ffe7ee!important;font-size:10px}
+.trade-wallet .trade-detail-hero .trade-move{background:#ffffff1f;color:#fff!important;border-radius:6px;padding:3px 6px;font-size:12px!important}
+.trade-wallet .trade-detail-hero .trade-move.gain{color:#b9ffda!important}
+.trade-wallet .trade-detail-hero .trade-move.loss{color:#ffd2df!important}
+.trade-wallet .trade-market-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ffffff38;padding-top:9px;gap:5px}
+.trade-wallet .trade-market-stats>div{display:grid;align-content:start;gap:4px;min-width:0;border-left:1px solid #ffffff30;padding-left:6px}
+.trade-wallet .trade-market-stats>div:first-child{border:0;padding-left:0}
+.trade-wallet .trade-market-stats small{font-size:10px!important;line-height:1.2;color:#ffe3eb!important}
+.trade-wallet .trade-market-stats strong{font-size:11px!important;line-height:1.3;color:#fff!important;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.trade-wallet .trade-detail-card{background:linear-gradient(145deg,#fff,#fff0f5)!important;border:1px solid #fff!important;border-radius:16px!important;box-shadow:0 4px 14px #34000c25!important;padding:11px 10px;min-width:0;color:#181018}
+.trade-wallet .trade-chart-tools{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.trade-wallet .trade-chart-mode{display:flex;align-items:center;gap:4px;background:#f8e6ed;border:1px solid #f0d8e2;border-radius:9px;padding:3px}
+.trade-wallet .trade-chart-mode button,.trade-wallet .trade-chart-expand{border:0;background:transparent!important;color:#6a4254!important;border-radius:7px;font-size:11px;font-weight:650;padding:6px 8px;min-height:28px;white-space:nowrap}
+.trade-wallet .trade-chart-mode button.active{background:white!important;color:#790018!important;box-shadow:0 2px 5px #34000c12}
+.trade-wallet .trade-chart-mode button span{font-size:14px;font-weight:750}
+.trade-wallet .trade-chart-expand{background:#f8e6ed!important;color:#790018!important;font-size:17px;line-height:1;padding:5px 9px;min-width:32px}
+.trade-wallet .trade-ranges{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:10px 0 8px;min-width:0;background:#f7e7ed;padding:3px;border-radius:10px}
+.trade-wallet .trade-ranges button{font-size:11px!important;min-height:30px;padding:0 2px;border-radius:7px;color:#6d4355!important;white-space:nowrap}
+.trade-wallet .trade-ranges button.active{background:#790018!important;color:#fff!important}
+.trade-wallet .trade-chart-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:2px 3px 1px;min-height:19px}
+.trade-wallet .trade-chart-readout strong{font-size:12px!important;color:#790018!important;font-weight:800;font-variant-numeric:tabular-nums}
+.trade-wallet .trade-chart-readout span,.trade-wallet .trade-chart-readout small{font-size:10px;color:#69525d!important}
+.trade-wallet .trade-chart-readout small{width:100%;line-height:1.3;overflow-wrap:anywhere}
+.trade-wallet .trade-chart .trade-chart-body svg{width:100%;height:clamp(215px,65vw,310px);touch-action:pan-y;display:block}
+.trade-wallet .trade-chart .trade-chart-body.enlarged svg{height:clamp(310px,95vw,420px)}
+.trade-wallet .trade-chart-times{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#78626d;padding:0 16% 0 2px;gap:4px}
+.trade-wallet .trade-chart-foot{font-size:10px;color:#69525d;text-align:center;margin-top:8px;line-height:1.35}
+.trade-wallet .trade-chart-empty{min-height:220px}
+.trade-wallet .trade-detail-tabs{display:flex;gap:15px;border-bottom:1px solid #e9d7e0;margin-bottom:10px}
+.trade-wallet .trade-detail-tabs button{border:0;border-bottom:2px solid transparent!important;color:#74616b!important;background:transparent!important;font-size:13px;font-weight:750;padding:5px 1px 8px;text-align:left}
+.trade-wallet .trade-detail-tabs button.active{border-bottom-color:#d00032!important;color:#790018!important}
+.trade-wallet .trade-info-card h2{font-size:14px;font-weight:800;color:#171017!important;margin:0 0 8px!important}
+.trade-wallet .trade-basic-data{margin:0;display:grid;gap:0}
+.trade-wallet .trade-basic-data>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;padding:7px 0;border-bottom:1px solid #f0e4e9}
+.trade-wallet .trade-basic-data dt{color:#69525d;font-size:12px}
+.trade-wallet .trade-basic-data dd{margin:0;color:#181018;font-size:12px;font-weight:750;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.trade-wallet .trade-info-card .trade-holdings{border:0!important;padding:9px 0 1px!important}
+.trade-wallet.trade-detail .trade-actions button:first-child{background:linear-gradient(145deg,#fff,#f9e3eb)!important;color:#000!important;border:1px solid #fff!important}
+.trade-wallet.trade-detail .trade-actions button:nth-child(2){background:linear-gradient(145deg,#e90036,#790018)!important;color:#fff!important;border:1px solid #ff9ab2!important}
+.trade-wallet.trade-detail .trade-detail-note{color:#ffe0e8!important;text-align:center;margin:0!important;font-size:10px}
+@media(max-width:350px){.trade-wallet .trade-market-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.trade-wallet .trade-market-stats>div:nth-child(3){border:0;padding-left:0}.trade-wallet .trade-ranges button{font-size:10px!important}.trade-wallet .trade-detail-card{padding-inline:7px!important}}

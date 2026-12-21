@@ -1,4 +1,6 @@
 import {NextResponse} from 'next/server';
+import {admin} from '../../../lib/nomba';
+import {alrahuzCapacity,directService,publicAlrahuzItem} from '../../../lib/alrahuz-checkout';
 import {loadAlrahuzCatalog} from '../../../lib/alrahuz-catalog';
 import {providerFor} from '../../../lib/service-providers';
 import {mergeDataCatalog,retailCableCatalog} from '../../../lib/retail-catalog';
@@ -13,7 +15,7 @@ export async function GET(req:Request){
  const provider=providerFor(service);
  if(!provider)return reply({available:false,items:[],purchasable:false,message:'Unknown service'},400);
  if(provider==='alrahuz'){
-  try{const c=await loadAlrahuzCatalog(service,new URL(req.url).searchParams);return reply({...c,available:c.items.length>0,sandbox:false,purchasable:false,priceType:'reference'});}
+  try{const c=await loadAlrahuzCatalog(service,new URL(req.url).searchParams);const capacity=directService(service)?await alrahuzCapacity(admin()):0;const items=c.items.map(p=>publicAlrahuzItem(service,p,capacity));return reply({...c,items,available:items.length>0,sandbox:false,purchasable:items.some(p=>p.enabled),priceType:service==='airtimecash'?'conversion-rate':'retail'});}
   catch{return reply({available:false,items:[],purchasable:false,message:'Prices temporarily unavailable'},503);}
  }
  if(provider!=='tosy')return reply({available:false,items:[],purchasable:false,message:'Coming soon'},503);

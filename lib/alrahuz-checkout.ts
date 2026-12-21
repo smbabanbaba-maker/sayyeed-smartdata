@@ -1,0 +1,56 @@
+import {createHmac} from 'node:crypto';
+import {loadAlrahuzCatalog,supplierGet,type SupplierItem} from './alrahuz-catalog';
+import type {admin} from './nomba';
+export const directServices=['voice','router','smile','alpha','kirani'];
+export const directService=(s:string)=>directServices.includes(s);
+const secret=()=>process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
+const providerPin=()=>process.env.ALRAHUZ_TRANSACTION_PIN;
+const configured=()=>!!(secret()&&process.env.ALRAHUZ_API_KEY&&/^\d{4}$/.test(providerPin()||'')&&process.env.VERCEL_ENV==='production'&&process.env.ALRAHUZ_CHECKOUT_DISABLED!=='true');
+const kobo=(x:unknown)=>{if(typeof x!=='number'&&!(typeof x==='string'&&/^\d+(\.\d{1,2})?$/.test(x)))return -1;const n=Number(x)*100;return Number.isFinite(n)&&n>=0&&Math.abs(n-Math.round(n))<1e-5?Math.round(n):-1;};
+export const retailKobo=(cost:number)=>Math.ceil(cost*105/100);
+const directQuote=(service:string,p:SupplierItem)=>{
+ const cost=kobo(p.price),key=secret();
+ if(!directService(service)||!p.vendor||!p.vendor.name||!key||cost<=0||retailKobo(cost)>1000000)return;
+ const sku=createHmac('sha256',key).update(JSON.stringify(['alrahuz-v1',service,p.vendor.id,p.vendor.path,p.vendor.name,p.name,p.brand,cost])).digest('hex');
+ return {sku,cost,price:retailKobo(cost)/100,vendor:p.vendor,brand:p.brand||''};
+};
+export async function alrahuzCapacity(db:ReturnType<typeof admin>){
+ if(!configured())return 0;
+ try{const [w,pending]=await Promise.all([supplierGet('wallet-balance/'),db.from('sayyeed_alrahuz_orders').select('order_ref').is('checked_at',null).limit(1)]);
+ const balance=kobo(w.balance);
+ if(pending.error||pending.data.length||w.currency!=='NGN'||balance<0||(w.wallet_balance!==undefined&&kobo(w.wallet_balance)!==balance))return 0;
+ return balance;
+ }catch{return 0;}
+}
+export function publicAlrahuzItem(service:string,p:SupplierItem,capacity:number){
+ const {vendor,...item}=p;
+ const cost=kobo(p.price),q=directQuote(service,p);
+ return {...item,price:p.currency==='PCT'?p.price:cost>0?retailKobo(cost)/100:p.price,sku:q?.sku,enabled:!!q&&q.cost<=capacity};
+}
+export async function alrahuzReady(db:ReturnType<typeof admin>,service:string){
+ if(!directService(service)||!configured())return false;
+ const capacity=await alrahuzCapacity(db);if(capacity<=0)return false;
+ const c=await loadAlrahuzCatalog(service,new URLSearchParams());
+ return c.items.some(p=>{const q=directQuote(service,p);return q&&q.cost<=capacity;});
+}
+export async function orderAlrahuz(db:ReturnType<typeof admin>,uid:string,digest:string,service:string,x:any){
+ if(!configured()||!directService(service))return 'disabled';
+ if(x.alrahuz!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^\d{6,16}$/.test(x.phone)||(!['router','smile'].includes(service)&&!/^0[789]\d{9}$/.test(x.phone))||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref))return 'invalid';
+ const c=await loadAlrahuzCatalog(service,new URLSearchParams());
+ const q=c.items.map(p=>directQuote(service,p)).find(p=>p?.sku===x.sku);
+ if(!q||q.price!==x.amount||q.brand!==x.network)return 'price';
+ const capacity=await alrahuzCapacity(db);
+ if(capacity<q.cost)return 'disabled';
+ const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:x.service,p:x.phone,n:q.brand,b:q.vendor.id,k:retailKobo(q.cost),c:q.cost,live_balance:capacity});
+ if(hold.error)return 'unavailable';
+ if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
+ let ref:string|null=null,confirmed=false;
+ try{
+  const response=await fetch('https://www.alrahuzdata.com.ng/api/v1/'+q.vendor.path,{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({product_id:q.vendor.id,phone:x.phone,pin:providerPin()}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+  const body=await response.json(),receipt=body?.data;
+  if(typeof receipt?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(receipt.ident))ref=receipt.ident;
+  confirmed=response.ok&&body.status===true&&receipt?.status==='SUCCESS'&&!!ref&&kobo(receipt.amount)===q.cost&&receipt.phone===x.phone&&receipt.plan===q.vendor.name;
+ }catch{/* Unknown outcome stays pending; never retry or refund automatically. */}
+ const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:ref,confirmed});
+ return !result.error&&result.data==='success'?'success':'pending';
+}

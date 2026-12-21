@@ -1,7 +1,8 @@
 import type {CatalogItem} from './catalog-identity';
-type Row=Record<string,unknown>;
+export type Row=Record<string,unknown>;
+export type SupplierItem=CatalogItem&{vendor?:{id:number;name:string;path:string}};
 type Option={value:string;label:string};
-export type AlrahuzCatalog={items:CatalogItem[];countries?:Option[];operators?:Option[];live:boolean;asOf?:string};
+export type AlrahuzCatalog={items:SupplierItem[];countries?:Option[];operators?:Option[];live:boolean;asOf?:string};
 const obj=(v:unknown):Row=>v&&typeof v==='object'&&!Array.isArray(v)?v as Row:{};
 const rows=(v:unknown):Row[]=>Array.isArray(v)?v.map(obj):[];
 const str=(v:unknown)=>typeof v==='string'?v.trim():'';
@@ -18,8 +19,8 @@ const data=(d:Row)=>obj(d.data);
 const options=(v:unknown,code='code'):Option[]=>rows(v).map(r=>({value:str(r[code]),label:str(r.name)})).filter(r=>r.value&&r.label);
 const price=(r:Row)=>num(r.effective_amount??r.amount);
 export async function loadAlrahuzCatalog(service:string,query:URLSearchParams,get=supplierGet):Promise<AlrahuzCatalog>{
- const items:CatalogItem[]=[];
- const add=(name:string,brand:string,p:number,extra:Partial<CatalogItem>={})=>{
+ const items:SupplierItem[]=[];
+ const add=(name:string,brand:string,p:number,extra:Partial<SupplierItem>={})=>{
   if(name&&brand&&Number.isFinite(p)&&p>0&&p<=10000000)items.push({name,brand,price:p,currency:'NGN',...extra});
  };
  const result=(extras:Partial<AlrahuzCatalog>={}):AlrahuzCatalog=>{
@@ -35,7 +36,7 @@ export async function loadAlrahuzCatalog(service:string,query:URLSearchParams,ge
    const alias=['smile','alpha','kirani'].find(x=>name.toLowerCase().startsWith(x));
    if(['smile','alpha','kirani'].includes(service)&&alias!==service)continue;
    if(service==='voice'&&alias)continue; // dedicated brand pages avoid duplicate products
-   for(const p of rows(b.plans))add([str(p.name),str(p.validity)].filter(Boolean).join(' · '),name,price(p));
+   for(const p of rows(b.plans)){const id=num(p.id);add([str(p.name),str(p.validity)].filter(Boolean).join(' · '),name,price(p),service!=='exam'&&Number.isSafeInteger(id)&&id>0?{vendor:{id,name:str(p.name),path:service==='router'?'billers/router-mifi/purchase/':'billers/internet/purchase/'}}:{});}
   }return result();
  }
  if(service==='datacard'||service==='coupon'){

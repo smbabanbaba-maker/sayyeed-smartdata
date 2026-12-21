@@ -52,7 +52,14 @@ export function useWallet(userId: string, view: string) {
     userId, entries: data?.entries, depositReview, error, refresh: () => setRevision(v => v + 1) };
 }
 
-export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typeof useWallet>; full?: boolean }) {
+export function ServiceCodes({uid}:{uid:string}){
+ const [codes,setCodes]=useState<{order_ref:string;service:string;details:{pin:string;serial?:string}[];created_at:string}[]>([]);
+ const [open,setOpen]=useState(false),[error,setError]=useState(false);
+ useEffect(()=>{setCodes([]);setOpen(false);setError(false)},[uid]);
+ async function reveal(){if(open){setOpen(false);setCodes([]);return;}setError(false);const r=await supabase().from('sayyeed_service_receipts').select('order_ref,service,details,created_at').eq('uid',uid).order('created_at',{ascending:false}).limit(100);if(!r.error){setCodes(r.data||[]);setOpen(true)}else setError(true)}
+ return <section className="sdwalletgroup"><button type="button" className="outline" onClick={()=>void reveal()}>{open?'Hide purchased PINs':'View purchased PINs'}</button>{error&&<p>Unable to load purchased PINs. Try again.</p>}{open&&<div>{codes.length===0?<p>No purchased PINs yet.</p>:codes.map(r=><div className="sdwalletempty" key={r.order_ref}><strong>{r.service}</strong><small>{new Date(r.created_at).toLocaleString('en-NG')}</small>{r.details.map((d,i)=><div key={i}><p>PIN: {d.pin}</p>{d.serial&&<p>Serial: {d.serial}</p>}<button type="button" onClick={()=>void navigator.clipboard.writeText(d.pin)}>Copy PIN</button></div>)}</div>)}</div>}</section>
+}
+function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typeof useWallet>; full?: boolean }) {
   const [reportOpen,setReportOpen]=useState(false);
   const [selectedReceipt,setSelectedReceipt]=useState<Entry|null>(null);
   const [older, setOlder] = useState<Entry[]>([]);
@@ -123,7 +130,7 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const line=(kind:'credit'|'debit')=>days.map((d,i)=>(i===0?'M':'L')+(36+i*44)+' '+(116-d[kind]/peak*90)).join(' ');
   function receipt(entry:Entry){if(!privateMode)setSelectedReceipt(entry);}
   function exportReport(){if(privateMode)return;const safe=(v:string)=>'"'+(/^[=+@\-\t\r]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';const csv=['Description,Reference,Date,Amount (NGN)',...visible.map(e=>[e.description,e.reference,e.created_at,(Number(e.amount_kobo)/100).toFixed(2)].map(safe).join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sayyeed-transactions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  return <div className={full?'sdanalytics':undefined}>{pendingDeposits}{full&&<>
+  return <div className={full?'sdanalytics':undefined}>{pendingDeposits}{full&&<ServiceCodes key={wallet.userId} uid={wallet.userId}/>}{full&&<>
     <div className="sdanalytics-hero"><small>YOUR FINANCIAL OVERVIEW</small><h2>Analytics</h2><p>Track your wallet activity and spending</p></div><div className="sdanalytics-controls"><label>Period<select value={period} onChange={e=>setPeriod(e.target.value)}>{[['all','All time'],['day','Today'],['week','Last 7 days'],['month','This month'],['year','This year']].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><button type="button" onClick={wallet.refresh}>Refresh ↻</button><button type="button" disabled={privateMode} onClick={()=>setReportOpen(true)}>Export ↓</button></div>
     <div className="sd-intel-nav">{['Overview','History','Insights','Reports'].map(t=><button key={t} type="button" aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
     <button className="sd-privacy" type="button" aria-pressed={privateMode} onClick={()=>setPrivateMode(v=>!v)}>{privateMode?'Show financial amounts':'Hide financial amounts'}</button>

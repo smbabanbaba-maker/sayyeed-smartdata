@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {fixedService,fixedCatalog} from '../../../lib/alrahuz-fixed';
 import {airtimeCatalog} from '../../../lib/alrahuz-airtime';
 import {alrahuzDataQuotes} from '../../../lib/alrahuz-data';
 import {admin} from '../../../lib/nomba';
@@ -19,6 +20,9 @@ export async function GET(req:Request){
  if(service==='airtime'){
   try{const q=new URL(req.url).searchParams;return reply(await airtimeCatalog(admin(),q.get('network'),Number(q.get('face'))));}
   catch{return reply({available:false,items:[],purchasable:false,message:'Prices temporarily unavailable'},503);}
+ }
+ if(fixedService(service)){
+  try{return reply(await fixedCatalog(admin(),service))}catch{return reply({available:false,items:[],purchasable:false,message:'Prices temporarily unavailable'},503)}
  }
  if(provider==='alrahuz'){
   try{const c=await loadAlrahuzCatalog(service,new URL(req.url).searchParams);const capacity=directService(service)?await alrahuzCapacity(admin()):0;const items=c.items.map(p=>publicAlrahuzItem(service,p,capacity));return reply({...c,items,available:items.length>0,sandbox:false,purchasable:items.some(p=>p.enabled),priceType:service==='airtimecash'?'conversion-rate':'retail'});}

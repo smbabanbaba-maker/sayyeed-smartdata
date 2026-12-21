@@ -17,15 +17,15 @@ async function request(path:string,body?:object){
 }
 const displayNetwork=(n:string)=>n.toUpperCase();
 const validityFilters=['All','Daily','Weekly','Monthly','Other'] as const;
-export function CustomerDataCheckout({scope,onHistory}:{scope:string;onHistory:()=>void}){
+export function CustomerDataCheckout({scope,onHistory,offline=false}:{scope:string;onHistory:()=>void;offline?:boolean}){
  const [offers,setOffers]=useState<PublicDataOffer[]|null>(null),[listed,setListed]=useState<ListedDataPlan[]>([]),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3);
  const refresh=useCallback(async()=>{
-  const [buy,catalog]=await Promise.allSettled([request('/api/customer-data/offers'),fetch('/api/service-catalog?service=data',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()})]);
+  const [buy,catalog]=await Promise.allSettled([request('/api/customer-data/offers'+(offline?'?mode=offline':'')),offline?Promise.resolve({items:[]}):fetch('/api/service-catalog?service=data',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()})]);
   const valid=buy.status==='fulfilled'&&Array.isArray(buy.value.offers);
   setOffers(valid?buy.value.offers:[]);
   setError(!valid);
   setListed(catalog.status==='fulfilled'&&Array.isArray(catalog.value.items)?catalog.value.items:[]);
- },[]);
+ },[offline]);
  useEffect(()=>{void refresh();const timer=setInterval(refresh,45000);return()=>clearInterval(timer)},[refresh]);
  const options=useMemo(()=>combineDataOptions(offers||[],listed),[offers,listed]);
  const networkOffers=options.filter(p=>p.network===displayNetwork(network));
@@ -43,8 +43,8 @@ export function CustomerDataCheckout({scope,onHistory}:{scope:string;onHistory:(
  }
  return <form className="datahub buydatareference data-shop customer-data-shop" aria-label="Buy mobile data" onSubmit={e=>{e.preventDefault();review(plan)}}>
   <section className="ds-recipient-card">
-   <div className="ds-title"><h2>Mobile Data</h2><button type="button" onClick={onHistory}>History</button></div>
-   <div className="ds-promo"><div><strong>Stay connected.</strong><p>Find the right bundle for your network.</p></div></div>
+   <div className="ds-title"><h2>{offline?'Offline Data plans':'Mobile Data'}</h2><button type="button" onClick={onHistory}>History</button></div>
+   <div className="ds-promo"><div><strong>Stay connected.</strong><p>{offline?'USSD-eligible plans — purchase online with your wallet.':'Find the right bundle for your network.'}</p></div></div>
    <RecipientField id="customer-data-recipient" scope={scope} network={network} onChange={changeNetwork} value={phone} onValueChange={setPhone} label="Recipient phone number"/>
    <label className="ds-ported"><input type="checkbox" checked={ported} onChange={e=>setPorted(e.target.checked)}/> Number has been ported</label>
   </section>

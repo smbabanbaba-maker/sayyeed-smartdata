@@ -21,7 +21,7 @@ function validityLabel(v:string,size:string){
  if(prefix&&normalized(prefix[1])===normalized(size))return prefix[2]+' '+prefix[3].toLowerCase();
  return v.replace(/·/g,'-');
 }
-export async function alrahuzDataQuotes():Promise<Quote[]>{
+export async function alrahuzDataQuotes(offlineOnly=false):Promise<Quote[]>{
  const key=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
  if(!key||!process.env.ALRAHUZ_API_KEY)return [];
  const d=await supplierGet('billers/?category=data');
@@ -31,6 +31,7 @@ export async function alrahuzDataQuotes():Promise<Quote[]>{
   const network=str(b.network).toUpperCase(),networkId=int(b.network_id);
   if(!['MTN','GLO','AIRTEL','9MOBILE'].includes(network)||!Number.isSafeInteger(networkId)||networkId<=0)continue;
   for(const p of rows(b.plans)){
+   if(offlineOnly&&p.is_offline_plan!==true)continue;
    const planId=int(p.id),cost=cents(p.effective_amount??p.amount),size=str(p.name),category=str(p.plan_type??b.plan_type),validity=str(p.validity);
    if(!size||!category||!validity||!Number.isSafeInteger(planId)||planId<=0||cost<=0||cost>1000000000||int(p.network_id)!==networkId)continue;
    const title=[network,category,size,validityLabel(validity,size)].join(' · ');
@@ -43,13 +44,13 @@ export async function alrahuzDataQuotes():Promise<Quote[]>{
  for(const p of res){const k=dataProductKey(p.network,p.title)||p.network+'|'+p.title.toUpperCase();const prev=unique.get(k);if(!prev||p.price<prev.price)unique.set(k,p);}
  return [...unique.values()].sort((a,b)=>a.price-b.price||a.title.localeCompare(b.title));
 }
-export async function alrahuzDataOffers(db:ReturnType<typeof admin>){
- const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(),alrahuzCapacity(db,false)]);
+export async function alrahuzDataOffers(db:ReturnType<typeof admin>,offlineOnly=false){
+ const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(offlineOnly),alrahuzCapacity(db,false)]);
  return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:q.eligible&&q.cost<=capacity&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'}));
 }
 export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED==='true')return 'disabled';
- const q=(await alrahuzDataQuotes()).find(p=>p.sku===x.sku);
+ const q=(await alrahuzDataQuotes()).find(p=>p.sku===x.sku)??(await alrahuzDataQuotes(true)).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  if(!q.eligible)return 'disabled';
  const capacity=await alrahuzCapacity(db,false);

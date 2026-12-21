@@ -1,6 +1,6 @@
 // Public reference market data only. Never places orders or changes balances.
 const PAIRS = {BTC:'XBTUSD', ETH:'ETHUSD', USDC:'USDCUSD', USDT:'USDTUSD', SOL:'SOLUSD', TRX:'TRXUSD', XRP:'XRPUSD', 'ADA':'ADAUSD', 'DOGE':'XDGUSD', 'AVAX':'AVAXUSD', 'DOT':'DOTUSD', 'LTC':'LTCUSD', 'LINK':'LINKUSD', 'BCH':'BCHUSD', 'XLM':'XLMUSD', 'UNI':'UNIUSD', 'ATOM':'ATOMUSD', 'ETC':'ETCUSD', 'AAVE':'AAVEUSD', 'ALGO':'ALGOUSD', 'FIL':'FILUSD', 'XTZ':'XTZUSD', 'DASH':'DASHUSD', 'ZEC':'ZECUSD', 'COMP':'COMPUSD', 'BAT':'BATUSD', 'MANA':'MANAUSD', 'SAND':'SANDUSD', 'CRV':'CRVUSD', 'SNX':'SNXUSD', 'KSM':'KSMUSD', 'GRT':'GRTUSD', 'ICP':'ICPUSD', '1INCH':'1INCHUSD'} as const;
-const RANGES = {'1D':{days:1,interval:15},'1W':{days:7,interval:240},'1M':{days:30,interval:1440},'1Y':{days:365,interval:1440}} as const;
+const RANGES = {'LIVE':{days:1/48,interval:1},'1H':{days:1/24,interval:1},'4H':{days:1/6,interval:5},'1D':{days:1,interval:15},'1W':{days:7,interval:240},'1M':{days:30,interval:1440},'1Y':{days:365,interval:1440}} as const;
 type SymbolKey=keyof typeof PAIRS;
 type RangeKey=keyof typeof RANGES;
 const headers={'Cache-Control':'public, s-maxage=60, stale-while-revalidate=60'};
@@ -8,6 +8,10 @@ const unavailable=(message:string)=>Response.json({source:'Kraken',currency:'USD
 function positive(value:unknown):number|null{
  const n=typeof value==='string'&&value.trim()?Number(value):typeof value==='number'?value:NaN;
  return Number.isFinite(n)&&n>0?n:null;
+}
+function nonnegative(value:unknown):number|null{
+ const n=typeof value==='string'&&value.trim()?Number(value):typeof value==='number'?value:NaN;
+ return Number.isFinite(n)&&n>=0?n:null;
 }
 async function marketRequest(path:string,params:URLSearchParams):Promise<Record<string,unknown>>{
  const response=await fetch('https://api.kraken.com/0/public/'+path+'?'+params.toString(),{headers:{accept:'application/json'},next:{revalidate:60},signal:AbortSignal.timeout(10000)});
@@ -30,8 +34,8 @@ export async function GET(request:Request){
    if(!Array.isArray(rows))throw new Error('No history');
    const points=rows.flatMap(row=>{
     if(!Array.isArray(row))return [];
-    const price=positive(row[4]);const time=positive(row[0]);
-    return price!==null&&time!==null&&time>=since&&time<=Date.now()/1000+60?[{time:time*1000,price}]:[];
+    const price=positive(row[4]);const time=positive(row[0]);const open=positive(row[1]);const high=positive(row[2]);const low=positive(row[3]);const volume=nonnegative(row[6]);
+    return price!==null&&time!==null&&open!==null&&high!==null&&low!==null&&high>=Math.max(open,price)&&low<=Math.min(open,price)&&time>=since&&time<=Date.now()/1000+60?[{time:time*1000,price,open,high,low,volume}]:[];
    }).sort((a,b)=>a.time-b.time);
    if(points.length<2)throw new Error('No historical points');
    return Response.json({source:'Kraken',currency:'USD',symbol,range,points},{headers});
@@ -41,11 +45,15 @@ export async function GET(request:Request){
  // to the individual market only where the batch does not supply its quote.
  const symbols=Object.keys(PAIRS) as SymbolKey[];
  function tickerQuote(symbol:SymbolKey,value:unknown){
-  const ticker=value as {c?:unknown[];o?:unknown}|undefined;
+  const ticker=value as {c?:unknown[];o?:unknown;h?:unknown[];l?:unknown[];v?:unknown[];p?:unknown[];t?:unknown[];a?:unknown[];b?:unknown[]}|undefined;
   const price=positive(ticker?.c?.[0]);const open=positive(ticker?.o);
   if(price===null)return null;
   const change=open!==null?((price-open)/open)*100:null;
-  return {symbol,price,changePercent:change!==null&&Number.isFinite(change)?change:null};
+  const v=nonnegative(ticker?.v?.[1]), vwap=positive(ticker?.p?.[1]);
+  return {symbol,price,changePercent:change!==null&&Number.isFinite(change)?change:null,
+    open,high24h:positive(ticker?.h?.[1]),low24h:positive(ticker?.l?.[1]),
+    volume24h:v,volumeUsd24h:v!==null&&vwap!==null&&Number.isFinite(v*vwap)?v*vwap:null,
+    trades24h:nonnegative(ticker?.t?.[1]),bid:positive(ticker?.b?.[0]),ask:positive(ticker?.a?.[0])};
  }
  function matchMarket(symbol:SymbolKey,result:Record<string,unknown>){
   const pair=PAIRS[symbol],base=pair.slice(0,-3);

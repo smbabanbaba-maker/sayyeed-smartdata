@@ -5,7 +5,7 @@ export const directServices=['voice','router','smile','alpha','kirani'];
 export const directService=(s:string)=>directServices.includes(s);
 const secret=()=>process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
 const providerPin=()=>process.env.ALRAHUZ_TRANSACTION_PIN;
-const configured=(requirePin=true)=>!!(secret()&&process.env.ALRAHUZ_API_KEY&&(!requirePin||/^\d{4}$/.test(providerPin()||''))&&process.env.VERCEL_ENV==='production'&&process.env.ALRAHUZ_CHECKOUT_DISABLED!=='true');
+const configured=(requirePin=true)=>!!(secret()&&process.env.ALRAHUZ_API_KEY&&(!requirePin||/^\d{5}$/.test(providerPin()||''))&&process.env.VERCEL_ENV==='production'&&process.env.ALRAHUZ_CHECKOUT_DISABLED!=='true');
 const kobo=(x:unknown)=>{if(typeof x!=='number'&&!(typeof x==='string'&&/^\d+(\.\d{1,2})?$/.test(x)))return -1;const n=Number(x)*100;return Number.isFinite(n)&&n>=0&&Math.abs(n-Math.round(n))<1e-5?Math.round(n):-1;};
 export const retailKobo=(cost:number)=>Math.ceil(cost*105/100);
 const directQuote=(service:string,p:SupplierItem)=>{

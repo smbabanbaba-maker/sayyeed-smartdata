@@ -68,6 +68,7 @@ export async function currentDataQuotes(env=process.env,now=Date.now(),fresh=fal
  if(!candidates.length)return [];
  const result=await Promise.all((['faiz','tosy'] as const).map(async processor=>{
   const pool=candidates.filter(q=>q.processor===processor);
+  if(!pool.length)return [];
   const raw=processor==='faiz'?env.FAIZ_CATALOG_CONFIG:env.TOSY_CATALOG_CONFIG;
   if(!raw)return now<expiry?pool:[];
   const config=parseFaizDataConfig(raw);

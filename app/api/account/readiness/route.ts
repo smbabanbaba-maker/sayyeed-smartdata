@@ -1,5 +1,4 @@
 import {fundingEnabled, depositPolicy, accountTier, publicTierOneLimits, plannedHigherTierLimits} from '../../../../lib/paystack';
-import {sakAllowed} from '../../../../lib/bilal-sak';
 import {tosyPilotAllowed} from '../../../../lib/tosy';
 import {admin} from '../../../../lib/nomba';
 import {dataStoreAvailable} from '../../../../lib/data-store';
@@ -29,6 +28,6 @@ export async function GET(request:Request){
   const publicPurchases=verified&&await dataStoreAvailable(admin());
   const tier={level:accountTier,launchLimits:publicTierOneLimits,plannedHigherTierLimits,activeDepositLimits:policy?{max:policy.max,daily:policy.daily}:null,upgradeAvailable:false,fundingAvailable:!!policy,publicPurchases};
   const operator=verified&&(user.id===process.env.PAYSTACK_OPERATOR_USER_ID||user.id===process.env.NOMBA_TEST_OPERATOR_USER_ID);
-  return reply({tier,operator,account:verified?'verified':'unverified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.BILAL_API_KEY&&!process.env.BILAL_API_KEY.trim().startsWith('sk_test_')),paymentGateway:verified&&fundingEnabled(user.id)?'Bank funding enabled':'not enabled',funding:verified&&fundingEnabled(user.id),pilotData:verified&&tosyPilotAllowed(user.id),pilotSak:verified&&sakAllowed(user.id),livePurchases:publicPurchases,refunds:false,developerSandbox:false});
+  return reply({tier,operator,account:verified?'verified':'unverified',walletLedger:valid?'reachable':'unverified',catalogConfigured:Boolean(process.env.TOSY_API_KEY),paymentGateway:verified&&fundingEnabled(user.id)?'Bank funding enabled':'not enabled',funding:verified&&fundingEnabled(user.id),pilotData:verified&&tosyPilotAllowed(user.id),pilotSak:false,livePurchases:publicPurchases,refunds:false,developerSandbox:false});
  }catch{return reply({error:'Service temporarily unavailable'},503)}
 }

@@ -1,16 +1,12 @@
 // Server-side routing configuration; no purchase execution until secure checkout is implemented.
-export type Provider = 'faiz' | 'alrahuz';
+export type Provider = 'tosy' | 'alrahuz';
 export const providerRoutes: Record<string, readonly Provider[]> = {
- 'Data':['faiz','alrahuz'], 'Airtime':['faiz','alrahuz'],
- 'Electricity':['faiz','alrahuz'], 'Cable TV':['alrahuz'],
- 'Exam PIN':['faiz','alrahuz'], 'Bulk SMS':['faiz','alrahuz'],
- 'Airtime to Cash':['faiz','alrahuz'], 'Transfer':['faiz'],
- 'Cards':['faiz'], 'KYC Verification':['faiz'],
- 'Service Validation':['faiz','alrahuz'], 'Gift Cards':['alrahuz'],
- 'eSIM':['alrahuz'], 'International Top-up':['alrahuz'],
- 'Recharge PIN':['alrahuz'], 'Data Card':['alrahuz'],
- 'Data Coupon':['alrahuz'], 'Router & MiFi':['alrahuz'],
- 'Voice & Internet':['alrahuz']
+ 'Data':['tosy'], 'Airtime':['tosy'], 'Electricity':['tosy'], 'Cable TV':['tosy'],
+ 'Service Validation':['tosy'], 'Exam PIN':['alrahuz'], 'Bulk SMS':['alrahuz'],
+ 'Airtime to Cash':['alrahuz'], 'Gift Cards':['alrahuz'], 'eSIM':['alrahuz'],
+ 'International Top-up':['alrahuz'], 'Recharge PIN':['alrahuz'], 'Data Card':['alrahuz'],
+ 'Data Coupon':['alrahuz'], 'Router & MiFi':['alrahuz'], 'Voice & Internet':['alrahuz'],
+ 'Transfer':[], 'Cards':[], 'KYC Verification':[]
 };
 export type Quote = {provider:Provider; productKey:string; costKobo:number; available:boolean; expiresAt:number};
 export function chooseQuote(service:string, productKey:string, quotes:readonly Quote[], now=Date.now()):Quote|undefined {

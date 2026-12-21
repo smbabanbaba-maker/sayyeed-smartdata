@@ -1,17 +1,16 @@
-// Provider priority is product-specific, not a retry order for payments.
-// Never switch providers after a purchase may have been submitted.
-// Select Tosy for overlapping service families, including those not yet verified
-// for API checkout. Faiz supplies distinct products, then Bilal. Wallet funding
-// is independent of this ordering. A missing or stale quote is not proof of absence.
-export const providerPriority = ['tosy','faiz','bilal'] as const;
+// Phase 1: Tosy is the only configured new-sale provider. Alrahuz is
+// reserved for the next integration; "pending" means no verified endpoint.
+// Keep funding and historical order reconciliation independent.
+export const providerPriority = ['tosy','alrahuz'] as const;
 export const serviceProviders = {
- data:'tosy', faizdata:'faiz', airtime:'tosy', cable:'tosy', electricity:'tosy', recharge:'tosy',
- sms:'tosy', exam:'tosy', giftcards:'bilal', datacard:'bilal', esim:'bilal',
- smile:'bilal', alpha:'bilal', kirani:'bilal', flights:'bilal', airtimecash:'tosy', validation:'tosy',
- transfer:'faiz', funding:'nomba', kyc:'faiz', virtualcards:'faiz',
+ data:'tosy', faizdata:'tosy', airtime:'tosy', cable:'tosy', electricity:'tosy', validation:'tosy',
+ recharge:'alrahuz', sms:'alrahuz', exam:'alrahuz', giftcards:'alrahuz', datacard:'alrahuz', esim:'alrahuz',
+ smile:'pending', alpha:'pending', kirani:'pending', flights:'pending', airtimecash:'alrahuz',
+ transfer:'pending', funding:'nomba', kyc:'pending', virtualcards:'pending',
 } as const;
 export type ServiceId=keyof typeof serviceProviders;
-export function providerFor(service:string) {
+// Legacy provider types remain for historical/admin code, not active routing.
+export function providerFor(service:string):'tosy'|'alrahuz'|'pending'|'nomba'|'faiz'|'bilal'|undefined {
  return Object.hasOwn(serviceProviders,service)?serviceProviders[service as ServiceId]:undefined;
 }
 export const serviceIds:Record<string,ServiceId>={

@@ -24,12 +24,14 @@ export async function GET() {
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) throw new Error('Market data request failed');
-    const payload = await response.json() as {status?: unknown; data?: Record<string,{ticker?: {last?: unknown}; at?: unknown}>};
+    const payload = await response.json() as {status?: unknown; data?: Record<string,{ticker?: {last?: unknown; open?: unknown}; at?: unknown}>};
     if (payload.status !== 'success' || !payload.data || typeof payload.data !== 'object') throw new Error('Unexpected market response');
     const quotes = MARKETS.flatMap(market => {
       const item = payload.data?.[market];
       const price = parsePrice(item?.ticker?.last);
-      return price === null ? [] : [{symbol: market.slice(0,-3).toUpperCase(), price, asOf: parseTimestamp(item?.at)}];
+      const open = parsePrice(item?.ticker?.open);
+      const change = price !== null && open !== null ? ((price - open) / open) * 100 : null;
+      return price === null ? [] : [{symbol: market.slice(0,-3).toUpperCase(), price, asOf: parseTimestamp(item?.at), changePercent: change !== null && Number.isFinite(change) ? change : null}];
     });
     if (!quotes.length) throw new Error('No valid market prices');
     return Response.json({source:'Quidax',currency:'NGN',quotes}, {

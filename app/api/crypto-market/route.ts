@@ -1,5 +1,5 @@
 // Public reference market data only. Never places orders or changes balances.
-const PAIRS = {BTC:'XBTUSD', ETH:'ETHUSD', USDC:'USDCUSD', USDT:'USDTUSD', SOL:'SOLUSD', TRX:'TRXUSD', XRP:'XRPUSD'} as const;
+const PAIRS = {BTC:'XBTUSD', ETH:'ETHUSD', USDC:'USDCUSD', USDT:'USDTUSD', SOL:'SOLUSD', TRX:'TRXUSD', XRP:'XRPUSD', 'ADA':'ADAUSD', 'DOGE':'XDGUSD', 'AVAX':'AVAXUSD', 'DOT':'DOTUSD', 'LTC':'LTCUSD', 'LINK':'LINKUSD', 'BCH':'BCHUSD', 'XLM':'XLMUSD', 'UNI':'UNIUSD', 'ATOM':'ATOMUSD', 'ETC':'ETCUSD', 'AAVE':'AAVEUSD', 'ALGO':'ALGOUSD', 'FIL':'FILUSD', 'XTZ':'XTZUSD', 'DASH':'DASHUSD', 'ZEC':'ZECUSD', 'COMP':'COMPUSD', 'BAT':'BATUSD', 'MANA':'MANAUSD', 'SAND':'SANDUSD', 'CRV':'CRVUSD', 'SNX':'SNXUSD', 'KSM':'KSMUSD', 'GRT':'GRTUSD', 'ICP':'ICPUSD', '1INCH':'1INCHUSD'} as const;
 const RANGES = {'1D':{days:1,interval:15},'1W':{days:7,interval:240},'1M':{days:30,interval:1440},'1Y':{days:365,interval:1440}} as const;
 type SymbolKey=keyof typeof PAIRS;
 type RangeKey=keyof typeof RANGES;
@@ -37,16 +37,41 @@ export async function GET(request:Request){
    return Response.json({source:'Kraken',currency:'USD',symbol,range,points},{headers});
   }catch{return unavailable('Chart temporarily unavailable')}
  }
- const quotes=await Promise.all((Object.keys(PAIRS) as SymbolKey[]).map(async symbol=>{
+ // Batch ticker calls to avoid one upstream request per displayed token. Fall back
+ // to the individual market only where the batch does not supply its quote.
+ const symbols=Object.keys(PAIRS) as SymbolKey[];
+ function tickerQuote(symbol:SymbolKey,value:unknown){
+  const ticker=value as {c?:unknown[];o?:unknown}|undefined;
+  const price=positive(ticker?.c?.[0]);const open=positive(ticker?.o);
+  if(price===null)return null;
+  const change=open!==null?((price-open)/open)*100:null;
+  return {symbol,price,changePercent:change!==null&&Number.isFinite(change)?change:null};
+ }
+ function matchMarket(symbol:SymbolKey,result:Record<string,unknown>){
+  const pair=PAIRS[symbol],base=pair.slice(0,-3);
+  const keys=[pair,base+'ZUSD','X'+base+'USD','X'+base+'ZUSD'];
+  return keys.map(key=>result[key]).find(value=>value!==undefined);
+ }
+ const groups=Array.from({length:Math.ceil(symbols.length/8)},(_,i)=>symbols.slice(i*8,i*8+8));
+ const batches=await Promise.all(groups.map(async group=>{
   try{
-   const result=await marketRequest('Ticker',new URLSearchParams({pair:PAIRS[symbol]}));
-   const first=Object.values(result)[0] as {c?:unknown[];o?:unknown}|undefined;
-   const price=positive(first?.c?.[0]);const open=positive(first?.o);
-   if(price===null)return null;
-   const change=open!==null?((price-open)/open)*100:null;
-   return {symbol,price,changePercent:change!==null&&Number.isFinite(change)?change:null};
-  }catch{return null}
+   const result=await marketRequest('Ticker',new URLSearchParams({pair:group.map(s=>PAIRS[s]).join(',')}));
+   return group.map(symbol=>tickerQuote(symbol,matchMarket(symbol,result)));
+  }catch{return group.map(()=>null)}
  }));
+ const bySymbol=new Map(batches.flat().filter(q=>q!==null).map(q=>[q!.symbol,q!]));
+ const missing=symbols.filter(symbol=>!bySymbol.has(symbol));
+ // Bound fallback concurrency even if a newly listed asset is unavailable.
+ for(let i=0;i<missing.length;i+=4){
+  const fallback=await Promise.all(missing.slice(i,i+4).map(async symbol=>{
+   try{
+    const result=await marketRequest('Ticker',new URLSearchParams({pair:PAIRS[symbol]}));
+    return tickerQuote(symbol,Object.values(result)[0]);
+   }catch{return null}
+  }));
+  for(const q of fallback)if(q)bySymbol.set(q.symbol,q);
+ }
+ const quotes=symbols.map(symbol=>bySymbol.get(symbol)??null);
  const valid=quotes.filter(q=>q!==null);
  if(!valid.length)return unavailable('Market prices temporarily unavailable');
  return Response.json({source:'Kraken',currency:'USD',asOf:Date.now(),quotes:valid},{headers});

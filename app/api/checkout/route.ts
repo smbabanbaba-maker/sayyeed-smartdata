@@ -5,6 +5,7 @@ import {isTransactionPin} from '../../../lib/transaction-pin';
 import {providerFor,serviceIds} from '../../../lib/service-providers';
 import {tosyPilotAllowed,submitTosyPilot,TOSY_PILOT_PLAN_ID,TOSY_PILOT_RETAIL} from '../../../lib/tosy';
 import {isSak,sakAllowed,sakQuote,submitSak,validSakAccount} from '../../../lib/bilal-sak';
+import {airtimeReady,orderAirtime} from '../../../lib/alrahuz-airtime';
 import {alrahuzReady,orderAlrahuz} from '../../../lib/alrahuz-checkout';
 import {dataStoreAvailable,orderData} from '../../../lib/data-store';
 export const maxDuration=45;
@@ -23,8 +24,9 @@ export async function POST(req:Request){
  const provider=serviceId?providerFor(serviceId):undefined;
  const sak=isSak(serviceId)&&provider==='bilal'&&sakAllowed(user.id);
  const customer=serviceId==='data'&&x.customerData===true;
+ const airtime=serviceId==='airtime'&&x.alrahuz===true;
  const alrahuz=provider==='alrahuz'&&x.alrahuz===true;
- const active=alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!,x):true):customer?(x.action==='status'?await dataStoreAvailable(db,x):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
+ const active=airtime?(x.action==='status'?await airtimeReady(db,x):true):alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!,x):true):customer?(x.action==='status'?await dataStoreAvailable(db,x):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);
@@ -46,6 +48,7 @@ export async function POST(req:Request){
  if(configured.error)return reply('unavailable',503);
  if(!configured.data?.digest.startsWith('v2:'))return reply('setup',409);
  if(customer)return reply(await orderData(db,user.id,digest,x));
+ if(airtime)return reply(await orderAirtime(db,user.id,digest,x));
  if(alrahuz)return reply(await orderAlrahuz(db,user.id,digest,serviceId!,x));
  if(sak&&isSak(serviceId)){
   if(x.acceptPilot!==true||!validSakAccount(serviceId,x.phone,x.accountType)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||!Number.isSafeInteger(x.plan)||x.network!==x.service)return reply('invalid',400);

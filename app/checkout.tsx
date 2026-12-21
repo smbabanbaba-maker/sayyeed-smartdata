@@ -11,12 +11,12 @@ async function call(payload:object){
  return res.json();
 }
 const messages:Record<string,string>={
- saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Set your new 4-digit transaction PIN in Settings. If you already had a PIN, reset it.',invalid:'Check the phone number, network, amount and four-digit PIN.',pending:'Pending confirmation. Check your history before trying again.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'Purchases are currently unavailable.',unavailable:'Unable to confirm. Check your history before retrying.'
+ saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Set your new 4-digit transaction PIN in Settings. If you already had a PIN, reset it.',invalid:'Check the phone number, network, amount and four-digit PIN.',pending:'Pending confirmation. Check your history before trying again.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'We cannot complete this purchase right now. Please try again shortly. No money has been deducted.',unavailable:'Unable to confirm. Check your history before retrying.'
 };
 export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean;accountType?:string;liveSak?:boolean;customerData?:boolean;alrahuz?:boolean;sku?:string};
 function LegacyCheckout({order,close}:{order?:Order;close?:()=>void}){
  const [state,setState]=useState('loading'),[busy,setBusy]=useState(false);
- useEffect(()=>{let live=true;call({action:'status',service:order?.service,customerData:order?.customerData,alrahuz:order?.alrahuz}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
+ useEffect(()=>{let live=true;call({action:'status',service:order?.service,customerData:order?.customerData,alrahuz:order?.alrahuz,sku:order?.sku,network:order?.network,amount:order?.amount}).then(v=>{if(live)setState(v.status||(order&&!v.active?'disabled':order&&!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
  async function submit(e:FormEvent<HTMLFormElement>){
  e.preventDefault();if(busy)return;
  const form=e.currentTarget,f=new FormData(form),pin=f.get('pin');
@@ -39,14 +39,14 @@ function LegacyCheckout({order,close}:{order?:Order;close?:()=>void}){
 }
 
 const readyStates=['ready','incorrect','invalid'];
-const finalStates=['success','pending','refunded','duplicate','unavailable'];
+const finalStates=['success','pending','refunded','duplicate','unavailable','disabled','insufficient','price'];
 function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:boolean)=>void;balance?:string}){
  const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false);
  const busyRef=useRef(false),dialog=useRef<HTMLDivElement>(null),pinInput=useRef<HTMLInputElement>(null);
  const amount='₦'+order.amount.toLocaleString('en-NG');
  const requiresConsent=!!(order.pilot||order.liveSak||order.customerData||order.alrahuz);
  const completed=step==='pin'&&finalStates.includes(state);
- useEffect(()=>{let live=true;call({action:'status',service:order.service,customerData:order.customerData,alrahuz:order.alrahuz}).then(v=>{if(live)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
+ useEffect(()=>{let live=true;call({action:'status',service:order.service,customerData:order.customerData,alrahuz:order.alrahuz,sku:order.sku,network:order.network,amount:order.amount}).then(v=>{if(live)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
   dialog.current?.focus();
@@ -67,7 +67,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
   if(e.key==='Tab'){const nodes=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),[href],[tabindex="0"]')||[]);const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}
  }}>
  <div className="pay-sheet-grip"/><header className="pay-sheet-header"><button type="button" className="pay-sheet-close" aria-label={step==='pin'&&!completed?'Back':'Close'} disabled={busy} onClick={()=>{if(step==='pin'&&!completed){setStep('review');setPin('')}else dismiss()}}>{step==='pin'&&!completed?'‹':'×'}</button><h2 id="pay-sheet-title">{completed?'Payment status':step==='pin'?'Authorize payment':'Confirm payment'}</h2><span className="pay-sheet-secure">Secure</span></header>
- {completed?<div className="pay-sheet-result"><div className={'pay-sheet-result-icon '+(state==='success'?'ok':state==='refunded'?'fail':'wait')}>{state==='success'?'✓':state==='refunded'?'×':'…'}</div><h3>{state==='success'?'Payment successful':state==='refunded'?'Payment refunded':state==='pending'?'Payment pending':'Check transaction status'}</h3><strong>{amount}</strong><p role="status">{messages[state]}</p><button type="button" className="primary" onClick={dismiss}>Done</button></div>:
+ {completed?<div className="pay-sheet-result"><div className={'pay-sheet-result-icon '+(state==='success'?'ok':state==='refunded'?'fail':'wait')}>{state==='success'?'✓':state==='refunded'?'×':'…'}</div><h3>{state==='success'?'Payment successful':state==='refunded'?'Payment refunded':state==='pending'?'Payment pending':['disabled','insufficient','price'].includes(state)?'Payment not completed':'Check transaction status'}</h3><strong>{amount}</strong><p role="status">{messages[state]}</p><button type="button" className="primary" onClick={dismiss}>Done</button></div>:
  step==='review'?<>
  <div className="pay-sheet-total"><small>Total payable</small><strong>{amount}</strong></div>
  <dl className="pay-sheet-details"><div><dt>Service</dt><dd>{order.service}</dd></div><div><dt>Network</dt><dd>{order.network}</dd></div>{order.bundle&&<div><dt>Plan</dt><dd>{order.bundle}</dd></div>}<div><dt>{order.accountType==='AccountNumber'?'Account number':'Recipient'}</dt><dd>{order.phone}</dd></div></dl>

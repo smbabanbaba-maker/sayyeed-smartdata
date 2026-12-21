@@ -24,7 +24,7 @@ export async function POST(req:Request){
  const sak=isSak(serviceId)&&provider==='bilal'&&sakAllowed(user.id);
  const customer=serviceId==='data'&&x.customerData===true;
  const alrahuz=provider==='alrahuz'&&x.alrahuz===true;
- const active=alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!):true):customer?(x.action==='status'?await dataStoreAvailable(db):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
+ const active=alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!,x):true):customer?(x.action==='status'?await dataStoreAvailable(db,x):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak;
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);

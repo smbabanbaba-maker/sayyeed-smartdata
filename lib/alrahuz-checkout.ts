@@ -27,11 +27,11 @@ export function publicAlrahuzItem(service:string,p:SupplierItem,capacity:number)
  const cost=kobo(p.price),q=directQuote(service,p);
  return {...item,price:p.currency==='PCT'?p.price:cost>0?retailKobo(cost)/100:p.price,sku:q?.sku,enabled:!!q&&q.cost<=capacity};
 }
-export async function alrahuzReady(db:ReturnType<typeof admin>,service:string){
+export async function alrahuzReady(db:ReturnType<typeof admin>,service:string,selection?:{sku?:unknown;network?:unknown;amount?:unknown}){
  if(!directService(service)||!configured())return false;
  const capacity=await alrahuzCapacity(db);if(capacity<=0)return false;
  const c=await loadAlrahuzCatalog(service,new URLSearchParams());
- return c.items.some(p=>{const q=directQuote(service,p);return q&&q.cost<=capacity;});
+ return c.items.some(p=>{const q=directQuote(service,p);return q&&q.cost<=capacity&&(typeof selection?.sku!=='string'||(q.sku===selection.sku&&q.brand===selection.network&&q.price===selection.amount));});
 }
 export async function orderAlrahuz(db:ReturnType<typeof admin>,uid:string,digest:string,service:string,x:any){
  if(!configured()||!directService(service))return 'disabled';

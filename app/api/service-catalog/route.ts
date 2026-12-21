@@ -13,8 +13,8 @@ export async function GET(req:Request){
  if(!provider)return reply({available:false,items:[],purchasable:false,message:'Unknown service'},400);
  if(provider!=='tosy')return reply({available:false,items:[],purchasable:false,message:'Coming soon'},503);
  if(service==='data'){
-  const items=mergeDataCatalog([],'1').filter(p=>!p.name.includes('Validity unconfirmed')&&p.price<=10080);
-  return reply({available:items.length>0,items,sandbox:false,purchasable:false,live:false,asOf:'2026-12-20'});
+  const items=mergeDataCatalog([],'1').filter(p=>!p.name.includes('Validity unconfirmed'));
+  return reply({available:items.length>0,items,sandbox:false,purchasable:false,live:false,asOf:'2026-12-21'});
  }
  if(service==='cable')return reply({available:true,items:retailCableCatalog(),sandbox:false,purchasable:false,live:false,asOf:'2026-12-21'});
  // Meter and airtime amounts are customer-selected; no invented fixed prices.

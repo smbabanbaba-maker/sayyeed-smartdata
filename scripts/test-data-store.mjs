@@ -58,8 +58,10 @@ assert(quotes.some(q=>q.processor==='tosy'&&q.planId===208&&q.price===213));
 assert(quotes.some(q=>q.processor==='faiz'&&q.planId===213&&q.price===165));
 assert(quotes.some(q=>q.processor==='tosy'&&q.network==='9MOBILE'));
 assert(!quotes.some(q=>q.processor==='faiz'&&q.network!=='MTN'));
-assert(!quotes.some(q=>q.processor==='tosy'&&q.planId===306));
-assert.equal(dataQuotes(env,Date.parse('2026-12-22T00:00:00+01:00')).length,0);
+assert(quotes.some(q=>q.processor==='tosy'&&q.planId===306&&q.cost===75&&q.title.endsWith('1 day')));
+assert(!quotes.some(q=>q.processor==='tosy'&&[207,249,290,311,188,189,231,320,330,331].includes(q.planId)));
+assert.equal(first.length,86);
+assert.equal(dataQuotes(env,Date.parse('2026-12-22T17:00:00+01:00')).length,0);
 assert.equal(parseTosyWallet({data:{wallet_balance:'150.25'}}),15025);
 assert.equal(parseTosyWallet({balance:'200',wallet_balance:'100'}),null);
 assert.equal(parseTosyWallet({error:'denied',balance:500}),null);
@@ -74,7 +76,7 @@ assert.deepEqual(applyLiveDataPrices([candidate],[{...liveOffer,name:'MTN · Cor
 assert.deepEqual(applyLiveDataPrices([candidate],[{...liveOffer,brand:'GLO'}],8000),[]);
 assert.deepEqual(applyLiveDataPrices([candidate],[liveOffer],0),[]);
 assert.deepEqual(applyLiveDataPrices([candidate],[{...liveOffer,price:80}],8000),[]);
-assert.deepEqual(await currentDataQuotes(env,Date.parse('2026-12-22T00:00:00+01:00')),[]);
+assert.deepEqual(await currentDataQuotes(env,Date.parse('2026-12-22T17:00:00+01:00')),[]);
 assert.equal((await currentDataQuotes({...env,TOSY_CATALOG_CONFIG:'invalid'},now)).some(q=>q.processor==='tosy'),false);
 const liveConfig=JSON.stringify({data:{path:'/api/example-readonly/',items:'data',id:'id',network:'network',name:'size',validity:'validity',category:'category',price:'api_price',priceUnit:'naira',networkMap:{'1':'MTN'},markupKobo:8000}});
 const originalFetch=globalThis.fetch;
@@ -84,7 +86,7 @@ try{
   assert.equal(options.method,'GET');assert.equal(options.cache,'no-store');
   return Response.json({data:[{id:208,network:1,size:'500MB',category:'Corporate Gifting',validity:'30 days',api_price:'150.25'}]});
  };
- const updated=await currentDataQuotes({...env,TOSY_CATALOG_CONFIG:liveConfig},Date.parse('2026-12-22T01:00:00+01:00'),true);
+ const updated=await currentDataQuotes({...env,TOSY_CATALOG_CONFIG:liveConfig},Date.parse('2026-12-22T18:00:00+01:00'),true);
  assert.equal(updated.length,1);assert.equal(updated[0].price,230.25);
  globalThis.fetch=async()=>new Response('',{status:503});
  assert.deepEqual(await currentDataQuotes({...env,TOSY_CATALOG_CONFIG:liveConfig},now),quotes.filter(q=>q.processor==='faiz')); // no stale Tosy fallback

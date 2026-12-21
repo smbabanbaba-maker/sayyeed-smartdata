@@ -18,7 +18,7 @@ export function dataQuotesForSelection(quotes:Quote[],selection?:DataSelection):
  if(selection==='2')return quotes.filter(q=>q.processor==='faiz');
  return preferTosyDataOffers(quotes);
 }
-const expiry=Date.parse('2026-12-22T00:00:00+01:00');
+const expiry=Date.parse('2026-12-22T17:00:00+01:00');
 
 const safeRef=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');

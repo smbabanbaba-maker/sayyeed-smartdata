@@ -2,6 +2,7 @@
 import {useEffect,useState,useCallback} from 'react';
 import AdminRecords from './admin-records';
 import AdminPricing from './admin-pricing';
+import AdminBanners from './admin-banners';
 import {supabase} from './account';
 import './admin-overview.css';
 type Overview={
@@ -17,7 +18,7 @@ type Overview={
 const money=(v:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(v/100);
 const date=(v:string)=>new Date(v).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'});
 export default function AdminOverview(){
- const [section,setSection]=useState<'overview'|'pricing'|'customers'|'orders'|'report'>('overview');
+ const [section,setSection]=useState<'overview'|'pricing'|'customers'|'orders'|'report'|'banners'|'deposits'>('overview');
  const [data,setData]=useState<Overview|null>(null),[status,setStatus]=useState('Loading business overview…'),[busy,setBusy]=useState(false);
  const refresh=useCallback(async()=>{
   setBusy(true);
@@ -25,8 +26,9 @@ export default function AdminOverview(){
   catch{setData(null);setStatus('Business overview unavailable. Check your sign-in and refresh.')}finally{setBusy(false)}
  },[]);
  useEffect(()=>{void refresh()},[refresh]);
+ useEffect(()=>{if(section!=='overview')return;const id=setInterval(()=>{if(document.visibilityState==='visible')void refresh()},60000);return ()=>clearInterval(id)},[section,refresh]);
  const tile=(title:string,value:string|number)=><div className="ao-tile"><small>{title}</small><strong>{value}</strong></div>;
- return <section className="ao-panel ao-dashboard"><div className="ao-admin-title"><span>EL SAYYEED SUB</span><h2>Admin centre</h2><small>Owner workspace</small></div><div className="ao-nav"><button aria-pressed={section==='overview'} onClick={()=>setSection('overview')}>Overview</button><button aria-pressed={section==='pricing'} onClick={()=>setSection('pricing')}>Pricing & services</button><button aria-pressed={section==='customers'} onClick={()=>setSection('customers')}>Customers</button><button aria-pressed={section==='orders'} onClick={()=>setSection('orders')}>Transactions</button><button aria-pressed={section==='report'} onClick={()=>setSection('report')}>Reports</button></div>{section==='pricing'?<AdminPricing/>:section!=='overview'?<AdminRecords key={section} view={section}/>:<>
+ return <section className="ao-panel ao-dashboard"><div className="ao-admin-title"><span>EL SAYYEED SUB</span><h2>Admin centre</h2><small>Owner workspace</small></div><div className="ao-nav"><button aria-pressed={section==='overview'} onClick={()=>setSection('overview')}>Overview</button><button aria-pressed={section==='pricing'} onClick={()=>setSection('pricing')}>Pricing & services</button><button aria-pressed={section==='customers'} onClick={()=>setSection('customers')}>Customers</button><button aria-pressed={section==='orders'} onClick={()=>setSection('orders')}>Transactions</button><button aria-pressed={section==='deposits'} onClick={()=>setSection('deposits')}>Deposits</button><button aria-pressed={section==='report'} onClick={()=>setSection('report')}>Reports</button><button aria-pressed={section==='banners'} onClick={()=>setSection('banners')}>Banners</button></div>{section==='banners'?<AdminBanners/>:section==='pricing'?<AdminPricing/>:section!=='overview'?<AdminRecords key={section} view={section}/>:<>
   <div className="ao-overview-layout"><section className="ao-surface ao-full"><div className="ao-head"><div><h3>Business overview</h3><small>{data?'Updated '+date(data.updatedAt):'Private owner dashboard'}</small></div><button className="outline" disabled={busy} onClick={refresh}>{busy?'Checking…':'Refresh'}</button></div>
   {status&&<p role="status">{status}</p>}
   {data&&<div className="ao-grid">{tile('Assigned accounts',data.accounts)}{tile('Recorded orders',data.orderCount)}{tile('Pending orders',data.pending)}{tile('Deposits to review',data.depositReview)}</div>}</section>{data&&<>

@@ -1,5 +1,5 @@
 'use client';
-import {useCallback,useEffect,useMemo,useState} from 'react';
+import {useCallback,useEffect,useMemo,useState,type ReactNode} from 'react';
 import Checkout,{type Order} from './checkout';
 import {supabase} from './account';
 import {RecipientField} from './network-recipient';
@@ -17,7 +17,7 @@ async function request(path:string,body?:object){
 }
 const displayNetwork=(n:string)=>n.toUpperCase();
 const validityFilters=['All','Daily','Weekly','Monthly','Other'] as const;
-export function CustomerDataCheckout({scope,onHistory,offline=false}:{scope:string;onHistory:()=>void;offline?:boolean}){
+export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{scope:string;onHistory:()=>void;offline?:boolean;banner?:ReactNode}){
  const [offers,setOffers]=useState<PublicDataOffer[]|null>(null),[listed,setListed]=useState<ListedDataPlan[]>([]),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
  const refresh=useCallback(async()=>{
   const [buy,catalog]=await Promise.allSettled([request('/api/customer-data/offers'+(offline?'?mode=offline':'')),fetch('/api/service-catalog?service='+(offline?'offline':'data'),{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()})]);
@@ -45,7 +45,7 @@ export function CustomerDataCheckout({scope,onHistory,offline=false}:{scope:stri
  return <form className="datahub buydatareference data-shop customer-data-shop" aria-label="Buy mobile data" onSubmit={e=>{e.preventDefault();review(plan)}}>
   <section className="ds-recipient-card">
    <div className="ds-title"><h2>{offline?'Offline Data plans':'Mobile Data'}</h2><button type="button" onClick={onHistory}>History</button></div>
-   <div className="ds-promo"><div><strong>Stay connected.</strong><p>{offline?'USSD-eligible plans — purchase online with your wallet.':'Find the right bundle for your network.'}</p></div></div>
+   {offline?<div className="ds-promo"><div><strong>Stay connected.</strong><p>USSD-eligible plans — purchase online with your wallet.</p></div></div>:banner}
    <RecipientField id="customer-data-recipient" scope={scope} network={network} onChange={changeNetwork} value={phone} onValueChange={setPhone} label="Recipient phone number"/>
    <label className="ds-ported"><input type="checkbox" checked={ported} onChange={e=>setPorted(e.target.checked)}/> Number has been ported</label>
   </section>

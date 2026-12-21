@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 
 type TradeAction='Receive'|'Withdraw';
 const tokens=[
@@ -98,7 +98,7 @@ function PriceChart({points,mode,range,expanded,showVolume}:{points:Point[];mode
   <div className="trade-chart-times">{times.map((p,i)=><span key={i}>{chartTime(p.time,range)}</span>)}</div>
  </div>;
 }
-export default function TradeWallet({openWallet}:{openWallet:()=>void}){
+export default function TradeWallet({openWallet,banner}:{openWallet:()=>void;banner?:ReactNode}){
  const [hidden,setHidden]=useState(false);
  const [search,setSearch]=useState('');
  const [marketFilter,setMarketFilter]=useState<MarketFilter>('all');
@@ -197,7 +197,7 @@ export default function TradeWallet({openWallet}:{openWallet:()=>void}){
     <p className="trade-hero-note">Trading coming soon</p>
     <TradeActions onAction={setNotice}/>
    </div>
-   <div className="trade-market"><div className="trade-section-title"><h2>{rateLabel}</h2><button className="trade-sync" type="button" title="Refresh market data" aria-label="Refresh market data" disabled={rateStatus==='loading'} onClick={()=>{setRateStatus('loading');setRefreshKey(v=>v+1)}}><span aria-hidden="true">↻</span> Refresh</button></div>
+   {banner}<div className="trade-market"><div className="trade-section-title"><h2>{rateLabel}</h2><button className="trade-sync" type="button" title="Refresh market data" aria-label="Refresh market data" disabled={rateStatus==='loading'} onClick={()=>{setRateStatus('loading');setRefreshKey(v=>v+1)}}><span aria-hidden="true">↻</span> Refresh</button></div>
     <div className="trade-pulse"><div className="trade-pulse-top"><span className={'trade-live-dot'+(rateStatus==='ready'?' ready':'')}/><strong>{rateStatus==='ready'?'Market pulse':rateStatus==='loading'?'Updating market':'Market unavailable'}</strong><small>{syncTime?'Updated '+syncTime:'Waiting for data'}</small></div>
      <div className="trade-breadth"><div><span className="trade-up">▲</span><strong>{rising}</strong><small>Up</small></div><div><span className="trade-down">▼</span><strong>{falling}</strong><small>Down</small></div><div><span className="trade-flat">•</span><strong>{neutral}</strong><small>Flat</small></div><div><strong>{quotes.length}/{tokens.length}</strong><small>Markets</small></div></div>
      <div className="trade-breadth-track" aria-label={'Tracked markets changing today: '+rising+' up, '+falling+' down, '+neutral+' flat'}>{measured>0&&<><i style={{width:rising/measured*100+'%'}}/><i style={{width:falling/measured*100+'%'}}/><i style={{width:neutral/measured*100+'%'}}/></>}</div>

@@ -1,0 +1,39 @@
+/* Crypto-only preview; the personal wallet and payment flows are unchanged. */
+.shell.tradeview .trade-wallet{max-width:780px;margin:0 auto;display:grid;gap:12px;color:#171018;padding-bottom:8px}
+.trade-wallet button{font:inherit;cursor:pointer}
+.trade-wallet .trade-hero{background:linear-gradient(125deg,#660019,#a5002b 65%,#d91e51);color:#fff;border-radius:23px;padding:20px;box-shadow:0 8px 24px #34000c33}
+.trade-wallet .trade-topline{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700}
+.trade-wallet .trade-currency{border:1px solid #ffffff66;border-radius:8px;padding:4px 8px;font-size:11px;letter-spacing:.04em}
+.trade-wallet .trade-balance-line{display:flex;align-items:center;justify-content:space-between;margin-top:22px;gap:10px}
+.trade-wallet .trade-balance-line small{display:block;color:#fff5f8;font-size:12px}
+.trade-wallet .trade-balance-line strong{display:block;font-size:36px;line-height:1.15;margin-top:5px;color:white;letter-spacing:-.04em}
+.trade-wallet .trade-visibility{border:1px solid #ffffff60;border-radius:9px;color:white;background:#ffffff16;padding:7px 11px;font-size:12px}
+.trade-wallet .trade-hero-note{font-size:12px;line-height:1.4;color:#ffe4ed;margin:6px 0 17px}
+.trade-wallet .trade-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.trade-wallet .trade-actions button{border:0;min-height:49px;background:#fff;color:#64001c;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:750;padding:7px 4px}
+.trade-wallet .trade-actions button span{font-size:19px;line-height:1}
+.trade-wallet .trade-market,.trade-wallet .trade-history{background:#fff;border:1px solid #f0dce5;border-radius:18px;padding:15px;box-shadow:0 4px 16px #34000c16}
+.trade-wallet .trade-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
+.trade-wallet .trade-section-title h2{margin:0;font-size:17px;font-weight:750;color:#171018}
+.trade-wallet .trade-section-title small{font-size:11px;color:#6e5963}
+.trade-wallet .trade-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.trade-wallet .trade-token{display:flex;gap:8px;align-items:center;background:#faf6f8;border:1px solid #eadde2;border-radius:12px;min-width:0;padding:10px}
+.trade-wallet .trade-token-mark{flex:none;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#e2f7ee;color:#14765a;font-size:24px;font-weight:750}
+.trade-wallet .trade-token-mark.blue{background:#e5edff;color:#3159a3}
+.trade-wallet .trade-token div{min-width:0;flex:1}
+.trade-wallet .trade-token strong,.trade-wallet .trade-token small{display:block;color:#171018;font-size:12px;white-space:nowrap}
+.trade-wallet .trade-token small{color:#6e5963;margin-top:2px;font-size:10px}
+.trade-wallet .trade-token b{color:#6e5963;font-size:13px}
+.trade-wallet .trade-buy-sell{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.trade-wallet .trade-buy-sell button{min-height:41px;border:1px solid #e4bac9;background:#fff5f8;color:#8c0027;border-radius:10px;font-weight:700;font-size:13px}
+.trade-wallet .trade-empty{min-height:154px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;color:#171018}
+.trade-wallet .trade-empty>span{width:49px;height:49px;display:grid;place-items:center;background:#fce8ee;color:#a5002b;border-radius:14px;font-size:29px;margin-bottom:10px}
+.trade-wallet .trade-empty strong{font-size:16px}
+.trade-wallet .trade-empty p{margin:7px 0 0;color:#6e5963;max-width:290px;line-height:1.45;font-size:12px}
+.trade-wallet .trade-wallet-link{min-height:44px;background:#fff;border:1px solid #f0dce5;border-radius:12px;padding:10px 14px;color:#780021;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.trade-wallet .trade-soon{position:fixed;z-index:90;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 32px));display:flex;align-items:center;gap:9px;justify-content:space-between;padding:13px 15px;background:#241019;border-radius:13px;color:white;box-shadow:0 6px 24px #0005}
+.trade-wallet .trade-soon strong,.trade-wallet .trade-soon small{display:block;color:white}
+.trade-wallet .trade-soon small{font-size:11px;margin-top:4px;line-height:1.4}
+.trade-wallet .trade-soon button{flex:none;border:0;background:transparent;color:white;font-size:23px;min-width:32px;min-height:32px}
+.trade-wallet button:focus-visible{outline:2px solid #db2b62;outline-offset:3px}
+@media(max-width:360px){.trade-wallet .trade-hero{padding:15px}.trade-wallet .trade-token{padding:8px 6px;gap:5px}.trade-wallet .trade-token-mark{width:27px;height:27px;font-size:20px}.trade-wallet .trade-actions{gap:6px}.trade-wallet .trade-actions button{font-size:11px}}

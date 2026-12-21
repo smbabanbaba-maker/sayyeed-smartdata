@@ -46,6 +46,7 @@ type Quote={symbol:string;price:number;changePercent:number|null;open?:number|nu
 type Point={time:number;price:number;open:number;high:number;low:number;volume:number|null};
 const ranges=['LIVE','1H','4H','1D','1W','1M','1Y'] as const;
 type ChartMode='line'|'candles';
+type MarketFilter='all'|'watchlist'|'gainers'|'losers';
 type Range=typeof ranges[number];
 const percent=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
 function money(n:number){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:n<0.01?8:n<1?4:2}).format(n)}
@@ -66,7 +67,7 @@ function price(n:number|null|undefined){return typeof n==='number'&&Number.isFin
 function chartTime(time:number,range:Range){
  return new Intl.DateTimeFormat('en-NG',range==='LIVE'||range==='1H'||range==='4H'||range==='1D'?{hour:'2-digit',minute:'2-digit',hour12:false}:{month:'short',day:'numeric'}).format(time);
 }
-function PriceChart({points,mode,range,expanded}:{points:Point[];mode:ChartMode;range:Range;expanded:boolean}){
+function PriceChart({points,mode,range,expanded,showVolume}:{points:Point[];mode:ChartMode;range:Range;expanded:boolean;showVolume:boolean}){
  const [focus,setFocus]=useState<number|null>(null);
  const lo=Math.min(...points.map(p=>mode==='candles'?p.low:p.price)),hi=Math.max(...points.map(p=>mode==='candles'?p.high:p.price));
  const padding=Math.max((hi-lo)*.08,hi*.00001),lower=lo-padding,upper=hi+padding;
@@ -81,6 +82,7 @@ function PriceChart({points,mode,range,expanded}:{points:Point[];mode:ChartMode;
  const current=points[focus!==null&&focus<points.length?focus:points.length-1];
  const times=[points[0],points[Math.floor((points.length-1)/2)],points[points.length-1]];
  const axis=[upper,(upper+lower)/2,lower];
+ const maxVolume=Math.max(0,...points.map(p=>p.volume??0));
  return <div className={'trade-chart-body'+(expanded?' enlarged':'')}>
   <div className="trade-chart-readout" aria-live="off"><strong>{money(current.price)}</strong><span>{chartTime(current.time,range)}{focus===null?' · Latest':''}</span>{mode==='candles'&&<small>O {money(current.open)} · H {money(current.high)} · L {money(current.low)}</small>}</div>
   <svg viewBox="0 0 340 215" role="img" aria-label={mode==='candles'?'Historical USD candlestick chart':'Historical USD price line chart'} preserveAspectRatio="none"
@@ -92,12 +94,22 @@ function PriceChart({points,mode,range,expanded}:{points:Point[];mode:ChartMode;
    {mode==='line'?<><polygon points={fill} fill="url(#trade-chart-fill)"/><polyline points={line} stroke="#d00032" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" fill="none" vectorEffect="non-scaling-stroke"/></>:points.map(p=>{const color=p.price>=p.open?'#07854b':'#d00032';return <g key={p.time}><line x1={x(p.time)} x2={x(p.time)} y1={y(p.high)} y2={y(p.low)} stroke={color} strokeWidth=".9"/><rect x={x(p.time)-width/2} y={Math.min(y(p.open),y(p.price))} width={width} height={Math.max(.9,Math.abs(y(p.open)-y(p.price)))} rx=".3" fill={color}/></g>})}
    <line x1={x(current.time)} x2={x(current.time)} y1={plotT} y2={plotB} stroke="#a3697f" strokeDasharray="3 4"/><line x1={plotL} x2={plotR} y1={y(current.price)} y2={y(current.price)} stroke="#c11943" strokeOpacity=".45" strokeDasharray="3 4"/><circle cx={x(current.time)} cy={y(current.price)} r="3.5" fill="#d00032" stroke="#fff" strokeWidth="1.4"/>
   </svg>
+  {showVolume&&maxVolume>0&&<div className="trade-volume-panel"><div><span>Volume</span><strong>{compact(current.volume)}</strong></div><svg viewBox="0 0 340 45" aria-label="Market volume per interval" role="img" preserveAspectRatio="none">{points.map(p=><rect key={p.time} x={x(p.time)-width/2} y={44-(p.volume??0)/maxVolume*41} width={width} height={(p.volume??0)/maxVolume*41} rx=".3" fill={p.price>=p.open?'#07854b':'#d00032'} opacity={p.time===current.time?1:.55}/>)}</svg></div>}
   <div className="trade-chart-times">{times.map((p,i)=><span key={i}>{chartTime(p.time,range)}</span>)}</div>
  </div>;
 }
 export default function TradeWallet({openWallet}:{openWallet:()=>void}){
  const [hidden,setHidden]=useState(false);
  const [search,setSearch]=useState('');
+ const [marketFilter,setMarketFilter]=useState<MarketFilter>('all');
+ const [watchlist,setWatchlist]=useState<string[]>([]);
+ const [lastUpdated,setLastUpdated]=useState<number|null>(null);
+ const [refreshKey,setRefreshKey]=useState(0);
+ const [priceMoves,setPriceMoves]=useState<Record<string,'up'|'down'>>({});
+ const previousQuotes=useRef<Quote[]>([]);
+ const [showVolume,setShowVolume]=useState(true);
+ useEffect(()=>{try{const stored=JSON.parse(localStorage.getItem('sayyeed-trade-watchlist-v1')||'[]');if(Array.isArray(stored))setWatchlist(stored.filter(s=>typeof s==='string'&&tokens.some(t=>t.symbol===s)))}catch{}},[]);
+ function toggleWatch(symbol:string){const next=watchlist.includes(symbol)?watchlist.filter(s=>s!==symbol):[...watchlist,symbol];setWatchlist(next);try{localStorage.setItem('sayyeed-trade-watchlist-v1',JSON.stringify(next))}catch{}}
  const [notice,setNotice]=useState<TradeAction|null>(null);
  const [quotes,setQuotes]=useState<Quote[]>([]);
  const [rateStatus,setRateStatus]=useState<'loading'|'ready'|'unavailable'>('loading');
@@ -114,15 +126,15 @@ export default function TradeWallet({openWallet}:{openWallet:()=>void}){
    try{
     const response=await fetch('/api/crypto-market',{signal:controller.signal,cache:'no-cache'});
     if(!response.ok)throw new Error('Rates unavailable');
-    const data=await response.json() as {currency?:string;quotes?:Quote[]};
+    const data=await response.json() as {currency?:string;quotes?:Quote[];asOf?:number};
     const valid=Array.isArray(data.quotes)?data.quotes.filter(q=>tokens.some(t=>t.symbol===q.symbol)&&Number.isFinite(q.price)&&q.price>0):[];
     if(data.currency!=='USD'||!valid.length)throw new Error('Invalid rates');
-    if(active){setQuotes(valid);setRateStatus('ready')}
+    if(active){const moves:Record<string,'up'|'down'>={};for(const q of valid){const old=previousQuotes.current.find(v=>v.symbol===q.symbol);if(old&&old.price!==q.price)moves[q.symbol]=q.price>old.price?'up':'down'}previousQuotes.current=valid;setPriceMoves(moves);setQuotes(valid);setLastUpdated(typeof data.asOf==='number'&&Number.isFinite(data.asOf)?data.asOf:Date.now());setRateStatus('ready')}
    }catch{if(active)setRateStatus('unavailable')}
   }
   void refresh();const timer=setInterval(refresh,60000);
   return()=>{active=false;clearInterval(timer);controller.abort()};
- },[]);
+ },[refreshKey]);
  useEffect(()=>{
   if(!selected)return;
   const symbol=selected.symbol;let active=true;const controller=new AbortController();
@@ -141,28 +153,36 @@ export default function TradeWallet({openWallet}:{openWallet:()=>void}){
   return()=>{active=false;clearInterval(timer);controller.abort()};
  },[selected,range]);
  useEffect(()=>{top.current?.scrollIntoView({block:'start',behavior:'auto'})},[selected]);
- function openToken(token:Token){setNotice(null);setRange('1D');setChartMode('line');setExpanded(false);setDetailTab('overview');setSelected(token)}
+ function openToken(token:Token){setNotice(null);setRange('1D');setChartMode('line');setShowVolume(true);setExpanded(false);setDetailTab('overview');setSelected(token)}
  function back(){setNotice(null);setSelected(null)}
  const quote=selected?quotes.find(q=>q.symbol===selected.symbol):undefined;
  const visibleChart=selected&&chart?.symbol===selected.symbol&&chart.range===range?chart:null;
- const visibleTokens=tokens.filter(t=>(t.symbol+' '+t.name).toLowerCase().includes(search.trim().toLowerCase()));
+ const rising=quotes.filter(q=>typeof q.changePercent==='number'&&q.changePercent>0.005).length;
+ const falling=quotes.filter(q=>typeof q.changePercent==='number'&&q.changePercent< -0.005).length;
+ const neutral=quotes.filter(q=>typeof q.changePercent==='number'&&Math.abs(q.changePercent)<=0.005).length;
+ const measured=rising+falling+neutral;
+ const quoteMap=new Map(quotes.map(q=>[q.symbol,q]));
+ const visibleTokens=tokens.filter(t=>(t.symbol+' '+t.name).toLowerCase().includes(search.trim().toLowerCase())).filter(t=>{const change=quoteMap.get(t.symbol)?.changePercent;return marketFilter==='all'||marketFilter==='watchlist'&&watchlist.includes(t.symbol)||marketFilter==='gainers'&&typeof change==='number'&&change>0.005||marketFilter==='losers'&&typeof change==='number'&&change< -0.005}).sort((a,b)=>marketFilter==='gainers'?(quoteMap.get(b.symbol)?.changePercent??0)-(quoteMap.get(a.symbol)?.changePercent??0):marketFilter==='losers'?(quoteMap.get(a.symbol)?.changePercent??0)-(quoteMap.get(b.symbol)?.changePercent??0):0);
+ const rangePosition=quote&&typeof quote.low24h==='number'&&typeof quote.high24h==='number'&&quote.high24h>quote.low24h?Math.max(0,Math.min(100,100*(quote.price-quote.low24h)/(quote.high24h-quote.low24h))):null;
+ const syncTime=lastUpdated?new Intl.DateTimeFormat('en-NG',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(lastUpdated):null;
  const rateLabel=rateStatus==='loading'?'Updating…':rateStatus==='unavailable'?(quotes.length?'Last known':'Unavailable'):'USD market rates';
  return <section ref={top} className={'trade-wallet'+(selected?' trade-detail':'')} aria-label={selected?selected.name+' market details':'Crypto trade wallet'}>
   <div className="trade-brandbar">
-   {selected?<><button type="button" className="trade-back" aria-label="Back to Trade" onClick={back}>‹</button><div className="trade-detail-header"><CoinLogo token={selected}/><div><strong>{selected.symbol}</strong><small>{selected.name} · USD</small></div></div><span className="trade-brand-spacer"/></>:<div className="sdhomebrand"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff315b" strokeWidth="5" strokeLinecap="round"/></svg><strong>EL SAYYEED<br/>SUB</strong></div>}
+   {selected?<><button type="button" className="trade-back" aria-label="Back to Trade" onClick={back}>‹</button><div className="trade-detail-header"><CoinLogo token={selected}/><div><strong>{selected.symbol}</strong><small>{selected.name} · USD</small></div></div><button type="button" className={'trade-watch-star'+(watchlist.includes(selected.symbol)?' saved':'')} aria-label={watchlist.includes(selected.symbol)?'Remove from watchlist':'Add to watchlist'} aria-pressed={watchlist.includes(selected.symbol)} onClick={()=>toggleWatch(selected.symbol)}>{watchlist.includes(selected.symbol)?'★':'☆'}</button></>:<div className="sdhomebrand"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff315b" strokeWidth="5" strokeLinecap="round"/></svg><strong>EL SAYYEED<br/>SUB</strong></div>}
   </div>
   {selected?<div className="trade-detail-body">
    <div className="trade-detail-hero">
     <div className="trade-detail-price"><small>{selected.name} price</small><strong>{quote?money(quote.price):'—'}</strong><div><Change value={quote?.changePercent}/><small>Today · USD</small>{rateStatus==='unavailable'&&<small>{quote?'Last known':'Unavailable'}</small>}</div></div>
+    {rangePosition!==null&&<div className="trade-range-meter"><div><span>24h price range</span><strong>{Math.round(rangePosition)}%</strong></div><div className="trade-range-track"><i style={{left:rangePosition+'%'}}/></div></div>}
     <div className="trade-market-stats">
      <div><small>24h high</small><strong>{price(quote?.high24h)}</strong></div><div><small>24h low</small><strong>{price(quote?.low24h)}</strong></div>
      <div><small>24h vol.</small><strong>{compact(quote?.volumeUsd24h,true)}</strong></div><div><small>24h trades</small><strong>{compact(quote?.trades24h)}</strong></div>
     </div>
    </div>
    <div className="trade-chart trade-detail-card">
-    <div className="trade-chart-tools"><div className="trade-chart-mode" aria-label="Chart style"><button type="button" className={chartMode==='line'?'active':''} aria-pressed={chartMode==='line'} onClick={()=>setChartMode('line')}><span aria-hidden="true">⌁</span> Line</button><button type="button" className={chartMode==='candles'?'active':''} aria-pressed={chartMode==='candles'} onClick={()=>setChartMode('candles')}><span aria-hidden="true">▥</span> Candles</button></div><button type="button" className="trade-chart-expand" aria-pressed={expanded} aria-label={expanded?'Reduce chart':'Expand chart'} onClick={()=>setExpanded(v=>!v)}>{expanded?'↙':'↗'}</button></div>
+    <div className="trade-chart-tools"><div className="trade-chart-mode" aria-label="Chart style"><button type="button" className={chartMode==='line'?'active':''} aria-pressed={chartMode==='line'} onClick={()=>setChartMode('line')}><span aria-hidden="true">⌁</span> Line</button><button type="button" className={chartMode==='candles'?'active':''} aria-pressed={chartMode==='candles'} onClick={()=>setChartMode('candles')}><span aria-hidden="true">▥</span> Candles</button></div><div className="trade-chart-utilities"><button type="button" className={'trade-chart-vol'+(showVolume?' active':'')} aria-pressed={showVolume} aria-label="Toggle volume bars" onClick={()=>setShowVolume(v=>!v)}>Vol</button><button type="button" className="trade-chart-expand" aria-pressed={expanded} aria-label={expanded?'Reduce chart':'Expand chart'} onClick={()=>setExpanded(v=>!v)}>{expanded?'↙':'↗'}</button></div></div>
     <div className="trade-ranges" aria-label="Price history period">{ranges.map(r=><button type="button" key={r} className={range===r?'active':''} aria-pressed={range===r} onClick={()=>setRange(r)}>{r==='LIVE'?'Live':r}</button>)}</div>
-    {visibleChart?.status==='ready'?<PriceChart key={selected.symbol+range+chartMode} points={visibleChart.points} mode={chartMode} range={range} expanded={expanded}/>:<div className="trade-chart-empty" role="status">{visibleChart?.status==='unavailable'?'Chart temporarily unavailable':'Loading chart…'}</div>}
+    {visibleChart?.status==='ready'?<PriceChart key={selected.symbol+range+chartMode} points={visibleChart.points} mode={chartMode} range={range} expanded={expanded} showVolume={showVolume}/>:<div className="trade-chart-empty" role="status">{visibleChart?.status==='unavailable'?'Chart temporarily unavailable':'Loading chart…'}</div>}
     <div className="trade-chart-foot">USD market data · {range==='LIVE'?'Last 30 minutes · ':''}Refreshes every minute</div>
    </div>
    <div className="trade-detail-card trade-info-card">
@@ -177,16 +197,21 @@ export default function TradeWallet({openWallet}:{openWallet:()=>void}){
     <p className="trade-hero-note">Trading coming soon</p>
     <TradeActions onAction={setNotice}/>
    </div>
-   <div className="trade-market"><div className="trade-section-title"><h2>{rateLabel}</h2><span>Holdings</span></div>
+   <div className="trade-market"><div className="trade-section-title"><h2>{rateLabel}</h2><button className="trade-sync" type="button" title="Refresh market data" aria-label="Refresh market data" disabled={rateStatus==='loading'} onClick={()=>{setRateStatus('loading');setRefreshKey(v=>v+1)}}><span aria-hidden="true">↻</span> Refresh</button></div>
+    <div className="trade-pulse"><div className="trade-pulse-top"><span className={'trade-live-dot'+(rateStatus==='ready'?' ready':'')}/><strong>{rateStatus==='ready'?'Market pulse':rateStatus==='loading'?'Updating market':'Market unavailable'}</strong><small>{syncTime?'Updated '+syncTime:'Waiting for data'}</small></div>
+     <div className="trade-breadth"><div><span className="trade-up">▲</span><strong>{rising}</strong><small>Up</small></div><div><span className="trade-down">▼</span><strong>{falling}</strong><small>Down</small></div><div><span className="trade-flat">•</span><strong>{neutral}</strong><small>Flat</small></div><div><strong>{quotes.length}/{tokens.length}</strong><small>Markets</small></div></div>
+     <div className="trade-breadth-track" aria-label={'Tracked markets changing today: '+rising+' up, '+falling+' down, '+neutral+' flat'}>{measured>0&&<><i style={{width:rising/measured*100+'%'}}/><i style={{width:falling/measured*100+'%'}}/><i style={{width:neutral/measured*100+'%'}}/></>}</div>
+    </div>
     <div className="trade-search"><span aria-hidden="true">⌕</span><input aria-label="Search cryptocurrencies" placeholder="Search coins" value={search} onChange={e=>setSearch(e.target.value)}/></div>
+    <div className="trade-filter-tabs" aria-label="Market filters">{([{key:"all",label:"All"},{key:"watchlist",label:"★ Watchlist"},{key:"gainers",label:"Gainers"},{key:"losers",label:"Losers"}] as const).map(f=><button type="button" key={f.key} className={marketFilter===f.key?"active":""} aria-pressed={marketFilter===f.key} onClick={()=>setMarketFilter(f.key)}>{f.label}</button>)}</div>
     <div className="trade-rates-list">{visibleTokens.map(t=>{
      const q=quotes.find(x=>x.symbol===t.symbol);
      return <button type="button" className="trade-token" key={t.symbol} onClick={()=>openToken(t)} aria-label={'View '+t.name+' market details'}>
       <div className="trade-asset"><CoinLogo token={t}/><div><strong>{t.symbol}</strong><small>{t.name}</small></div></div>
-      <div className="trade-quote"><strong>{q?money(q.price):'—'}</strong><Change value={q?.changePercent}/></div>
-      <span className="trade-quantity">—</span><span className="trade-chevron" aria-hidden="true">›</span>
+      <div className="trade-quote"><strong key={q?.price??0} className={priceMoves[t.symbol]?'trade-price-flash '+priceMoves[t.symbol]:undefined}>{q?money(q.price):'—'}</strong><Change value={q?.changePercent}/></div>
+      <span className="trade-quantity">{watchlist.includes(t.symbol)?'★':'—'}</span><span className="trade-chevron" aria-hidden="true">›</span>
      </button>
-    })}{!visibleTokens.length&&<p className="trade-no-match">No matching coins</p>}</div>
+    })}{!visibleTokens.length&&<p className="trade-no-match">{marketFilter==='watchlist'?'No saved coins. Open a coin and tap the star.':'No matching coins'}</p>}</div>
     <div className="trade-market-meta"><span>Market reference prices · Change today</span><button type="button" onClick={openWallet}>Personal wallet ›</button></div>
    </div>
   </div>}

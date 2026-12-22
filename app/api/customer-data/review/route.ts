@@ -8,7 +8,7 @@ export async function GET(req:Request){
   const [launch,old,limits,tosyBalance,alrahuz]=await Promise.all([
    auth.db.from('sayyeed_data_orders').select('order_ref,processor,vendor_reference,reported_state,created_at,checked_at').order('created_at',{ascending:false}).limit(40),
    auth.db.from('sayyeed_first_data_checkout').select('order_ref,vendor_reference,reported_state,created_at,checked_at').eq('slot',1).maybeSingle(),
-   auth.db.from('sayyeed_data_limits').select('processor,remaining_kobo'),
+   auth.db.from('sayyeed_data_limits').select('processor,remaining_kobo').eq('processor','tosy'),
    readTosyWallet(),
    auth.db.from('sayyeed_alrahuz_orders').select('order_ref,vendor_reference,reported_state,created_at,checked_at').order('created_at',{ascending:false}).limit(40)
   ]);
@@ -29,7 +29,7 @@ export async function POST(req:Request){
   const auth=await operator(req);if(!auth)return reply({error:'Not authorized.'},403);
   const x=await req.json();
   if(x?.action==='budget'){
-   if(x.verified!==true||!['faiz','tosy'].includes(x.processor)||!Number.isSafeInteger(x.kobo)||x.kobo<0||x.kobo>5000000)return reply({error:'Confirm available supplier funds.'},400);
+   if(x.verified!==true||x.processor!=='tosy'||!Number.isSafeInteger(x.kobo)||x.kobo<0||x.kobo>5000000)return reply({error:'Confirm available supplier funds.'},400);
    // No wallet entry or actual supplier transfer is made; this is a spending ceiling.
    const result=await auth.db.from('sayyeed_data_limits').update({remaining_kobo:x.kobo,updated_at:new Date().toISOString()}).eq('processor',x.processor).select('processor').single();
    return result.error?reply({error:'Budget unavailable.'},503):reply({saved:true});

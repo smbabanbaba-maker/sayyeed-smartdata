@@ -32,7 +32,7 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
   // immediately reloads authoritative checkout quotes.
   const client=supabase();
   const channel=client.channel('customer-data-pricing')
-   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'sayyeed_pricing_policy',filter:'id=eq.1'},()=>{void refresh()})
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'sayyeed_live_versions',filter:'topic=eq.pricing'},()=>{void refresh()})
    .subscribe();
   // Polling and focus refresh remain as fallbacks if Realtime is unavailable.
   const timer=setInterval(()=>{void refresh()},10000);

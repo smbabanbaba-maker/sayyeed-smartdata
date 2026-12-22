@@ -17,8 +17,6 @@ export function dataQuotesForSelection(quotes:Quote[],selection?:DataSelection):
  if(selection==='1')return quotes.filter(q=>q.processor==='tosy');
  return quotes.filter(q=>q.processor==='tosy');
 }
-const expiry=Date.parse('2026-12-22T17:00:00+01:00');
-
 const label=(s:string)=>s==='T2'?'9MOBILE':s;
 const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 
@@ -33,8 +31,8 @@ function candidateQuotes(env=process.env):Quote[]{
  }
  return q.sort((a,b)=>a.network.localeCompare(b.network)||a.price-b.price||a.title.localeCompare(b.title));
 }
-export function dataQuotes(env=process.env,now=Date.now()):Quote[]{
- return now<expiry?candidateQuotes(env):[];
+export function dataQuotes(env=process.env,_now=Date.now()):Quote[]{
+ return candidateQuotes(env);
 }
 // A live price can change only a previously verified carrier/product ID.
 // Match the actual bundle, category and validity; a recycled ID is not enough.
@@ -50,14 +48,14 @@ export function applyLiveDataPrices(candidates:Quote[],offers:FaizDataOffer[],ma
   return [{...q,cost:cost/100,price:kobo/100}];
  });
 }
-export async function currentDataQuotes(env=process.env,now=Date.now(),fresh=false):Promise<Quote[]>{
+export async function currentDataQuotes(env=process.env,_now=Date.now(),fresh=false):Promise<Quote[]>{
  const candidates=candidateQuotes(env);
  if(!candidates.length)return [];
  const result=await Promise.all((['tosy'] as const).map(async processor=>{
   const pool=candidates.filter(q=>q.processor===processor);
   if(!pool.length)return [];
   const raw=env.TOSY_CATALOG_CONFIG;
-  if(!raw)return now<expiry?pool:[];
+  if(!raw)return pool;
   const config=parseFaizDataConfig(raw);
   if(!config||config.markupKobo!==8000)return [];
   const offers=await fetchTosyDataOffers(env,fresh).catch(()=>[]);

@@ -78,7 +78,7 @@ export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Avai
 export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
  const policy=await readPricing(db);const quotes=dataQuotesForSelection(await currentDataQuotes(),selection).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')}));
  const [capacity,extra]=await Promise.all([dataAvailability(db),alrahuzDataOffers(db).catch(()=>[])]);
- return [...quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(policy,'Data')&&q.price<=10000&&Math.round(q.cost*100)<=capacity[q.processor]})),...extra];
+ return [...quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(policy,'Data')&&isOpen(policy,'Data · Tosy')&&q.price<=10000&&Math.round(q.cost*100)<=capacity[q.processor]})),...extra];
 }
 export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:{sku?:unknown;network?:unknown;amount?:unknown}){
  const offers=await publicDataOffers(db);
@@ -90,7 +90,7 @@ export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
  if(x.sku.startsWith('ar-'))return await orderAlrahuzData(db,uid,digest,x);
- const policy=await readPricing(db);if(!isOpen(policy,'Data'))return 'disabled';const q=(await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')})).find(p=>p.sku===x.sku);
+ const policy=await readPricing(db);if(!isOpen(policy,'Data')||!isOpen(policy,'Data · Tosy'))return 'disabled';const q=(await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')})).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  if(q.price>10000)return 'disabled';const capacity=await dataAvailability(db);
  if(capacity.tosy<Math.round(q.cost*100))return 'disabled';

@@ -61,6 +61,10 @@
 .shell.refmode.adminview .admin-workspace .ao-banner-preview-services img,.shell.refmode.adminview .admin-workspace .ao-banner-preview-services .ao-banner-preview-copy{height:105px!important}
 .shell.refmode.adminview .admin-workspace .ao-banner-preview-trade img,.shell.refmode.adminview .admin-workspace .ao-banner-preview-trade .ao-banner-preview-copy{height:54px!important}
 .shell.refmode.adminview .admin-workspace .ao-banner-preview-data img,.shell.refmode.adminview .admin-workspace .ao-banner-preview-data .ao-banner-preview-copy{height:92px!important}
+@media(min-width:601px) and (max-width:900px){
+ .shell.refmode.adminview .admin-workspace .ao-banner-preview-home img,.shell.refmode.adminview .admin-workspace .ao-banner-preview-home .ao-banner-preview-copy{height:180px!important}
+ .shell.refmode.adminview .admin-workspace .ao-banner-preview-services img,.shell.refmode.adminview .admin-workspace .ao-banner-preview-services .ao-banner-preview-copy{height:88px!important}
+}
 @media(max-width:600px){
  .shell.refmode.adminview .admin-workspace .ao-banner-preview-home img,.shell.refmode.adminview .admin-workspace .ao-banner-preview-home .ao-banner-preview-copy{height:160px!important}
  .shell.refmode.adminview .admin-workspace .ao-banner-preview-services img,.shell.refmode.adminview .admin-workspace .ao-banner-preview-services .ao-banner-preview-copy{height:82px!important}

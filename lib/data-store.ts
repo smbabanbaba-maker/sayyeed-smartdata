@@ -63,11 +63,11 @@ export async function currentDataQuotes(env=process.env,_now=Date.now(),fresh=fa
  }));
  return result.flat().sort((a,b)=>a.network.localeCompare(b.network)||a.price-b.price||a.title.localeCompare(b.title));
 }
-export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Availability>{
+export async function dataAvailability(db:ReturnType<typeof admin>,fresh=true):Promise<Availability>{
  const [limits,pending,tosy]=await Promise.all([
   db.from('sayyeed_data_limits').select('processor,remaining_kobo').eq('processor','tosy'),
   db.from('sayyeed_data_orders').select('processor').eq('processor','tosy').is('checked_at',null),
-  readTosyWallet(),
+  readTosyWallet(fresh),
  ]);
  if(limits.error||pending.error)return {tosy:0};
  const capacity=Number(limits.data[0]?.remaining_kobo||0),balance=tosy??0;
@@ -75,7 +75,7 @@ export async function dataAvailability(db:ReturnType<typeof admin>):Promise<Avai
 }
 export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
  const policy=await readPricing(db);const quotes=dataQuotesForSelection(await currentDataQuotes(),selection).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')}));
- const [capacity,extra]=await Promise.all([dataAvailability(db),alrahuzDataOffers(db).catch(()=>[])]);
+ const [capacity,extra]=await Promise.all([dataAvailability(db,false),alrahuzDataOffers(db).catch(()=>[])]);
  return [...quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(policy,'Data')&&isOpen(policy,'Data · Tosy')&&q.price<=10000&&Math.round(q.cost*100)<=capacity[q.processor]})),...extra];
 }
 export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:{sku?:unknown;network?:unknown;amount?:unknown}){

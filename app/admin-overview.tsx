@@ -5,6 +5,7 @@ import AdminPricing from './admin-pricing';
 import AdminBanners from './admin-banners';
 import {supabase} from './account';
 import './admin-overview.css';
+import './admin-theme.css';
 type Overview={
  updatedAt:string;accounts:number;pending:number;depositReview:number;orderCount:number;depositCount:number;
  recent:{orders:number;deposits:number;success:number;revenue:number;tracked:number;quotedMargin:number;credited:number;fees:number};

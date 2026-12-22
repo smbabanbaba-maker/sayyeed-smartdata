@@ -1,0 +1,49 @@
+/* Admin workspace follows the same soft neutral canvas and red accent as the customer app. */
+.shell.refmode.adminview:not(.walletview)>main,
+.shell.refmode.dark.adminview:not(.walletview)>main{background:#f6f8f7!important;color:#172c28!important}
+.shell.refmode.adminview>aside{background:#fff!important;color:#172c28!important;border-right:1px solid #e5ebe7!important;box-shadow:none!important}
+.shell.refmode.adminview>aside :is(.brand,.label,.sidefoot,.nav,.nav svg,.brand small){color:inherit!important}
+.shell.refmode.adminview>aside .nav{border-radius:12px}
+.shell.refmode.adminview>aside .nav.active{background:#d00032!important;color:#fff!important}
+.shell.refmode.adminview>aside .nav.active svg{color:#fff!important}
+.shell.innerpage.refmode.adminview:not(.walletview)>main>header,
+.shell.innerpage.refmode.dark.adminview:not(.walletview)>main>header{background:#fff!important;color:#172c28!important;border-bottom:1px solid #e5ebe7!important}
+.shell.refmode.adminview>main>header :is(.mobilebrand,.search,.search input,.actions button,.actions button svg){color:#172c28!important;opacity:1!important}
+.shell.refmode.adminview>main>header :is(.search,.actions button){background:#f6f8f7!important;border:1px solid #e5ebe7!important}
+.shell.refmode.adminview .admin-workspace .ao-admin-title{background:linear-gradient(115deg,#292126,#d00032)!important;color:#fff!important;border:0!important}
+.shell.refmode.adminview .admin-workspace .ao-admin-title :is(h2,span,small){color:#fff!important}
+.shell.refmode.adminview .admin-workspace :is(.ao-surface,.ao-nav,.admin-workspace-toolbar,.ao-tile,.ao-pricing-services .ao-row,.ao-pricing-hero,.ao-price-example span,.ao-supplier,.ao-service-list,.ao-confirm){background:#fff!important;border-color:#e5ebe7!important;color:#172c28!important;box-shadow:0 5px 18px #172c2808!important}
+.shell.refmode.adminview .admin-workspace .ao-tile,.shell.refmode.adminview .admin-workspace .ao-price-example span{background:#f6f8f7!important}
+.shell.refmode.adminview .admin-workspace .ao-nav button[aria-pressed=true],
+.shell.refmode.adminview .admin-workspace :is(.primary,.ao-presets button[aria-pressed=true]){background:#d00032!important;color:#fff!important;border:1px solid #d00032!important}
+.shell.refmode.adminview .admin-workspace :is(input:not([type=checkbox]),select,textarea){background:#fff!important;color:#172c28!important;border-color:#dce5e1!important}
+.shell.refmode.adminview .admin-workspace :is(.outline,.ao-nav button:not([aria-pressed=true])){background:#fff!important;color:#172c28!important;border-color:#e5ebe7!important}
+.shell.refmode.adminview .admin-workspace .ao-row{border-color:#e5ebe7!important}
+.shell.refmode.adminview .ao-report-bar{background:#e5ebe7!important}.shell.refmode.adminview .ao-report-bar i{background:#d00032!important}
+.shell.refmode.adminview .admin-workspace .ao-state.success{color:#168349!important}.shell.refmode.adminview .admin-workspace .ao-state.pending{color:#9c6500!important}.shell.refmode.adminview .admin-workspace .ao-state.refunded{color:#b00020!important}
+.shell.innerpage.refmode.adminview:not(.walletview) .bottom{background:#fff!important;border-color:#e5ebe7!important}
+.shell.innerpage.refmode.adminview:not(.walletview) .bottom button.active{background:#f6f8f7!important;color:#d00032!important}
+.shell.refmode.adminview .ao-banner-manager{background:#fff!important;color:#172c28!important}
+.shell.refmode.adminview .ao-banner-sizecard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid #f0cbd5;border-radius:14px;background:#fff5f7}
+.shell.refmode.adminview .ao-banner-sizecard>div{display:grid;gap:4px}
+.shell.refmode.adminview .ao-banner-sizecard span{font-size:10px;font-weight:800;letter-spacing:1px;color:#a60036!important}
+.shell.refmode.adminview .ao-banner-sizecard strong{font-size:23px;color:#a60036!important}
+.shell.refmode.adminview .ao-banner-sizecard small{color:#64748b!important}
+.shell.refmode.adminview .ao-banner-sizecard button{width:auto!important;flex-shrink:0}
+.shell.refmode.adminview .ao-banner-upload{display:grid;gap:7px;padding:14px;border:1px dashed #d00032;border-radius:12px;background:#fff8fa}
+.shell.refmode.adminview .ao-banner-upload>label{font-weight:750;color:#a60036!important}
+.shell.refmode.adminview .ao-banner-upload input[type=file]{width:100%;padding:10px;border:1px solid #ead7dd;border-radius:9px;background:#fff;color:#172c28}
+.shell.refmode.adminview .ao-banner-upload small,.shell.refmode.adminview .ao-banner-tip,.shell.refmode.adminview .ao-banner-imageinfo{color:#64748b!important;line-height:1.5}
+.shell.refmode.adminview .ao-banner-preview{min-height:88px;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(115deg,#292126,#eddbe2)!important;border:1px solid #e5ebe7!important;overflow:hidden}
+.shell.refmode.adminview .ao-banner-preview img{display:block;width:100%;height:100%;max-height:180px;object-fit:contain;background:transparent}
+.shell.refmode.adminview .ao-banner-preview>div{padding:20px;color:#fff;text-align:center}
+.shell.refmode.adminview .ao-banner-preview>div :is(strong,p){color:#fff!important}
+.shell.refmode.adminview .ao-banner-item{border-color:#e5ebe7!important;background:#fff!important}
+.shell.refmode.adminview .ao-banner-item[aria-current=true]{border:2px solid #d00032!important;background:#fff8fa!important}
+.shell.refmode.adminview .ao-banner-message{padding:10px 12px;border-radius:10px;background:#fff5f7;color:#8b1236!important}
+@media(max-width:900px){
+ .shell.refmode.adminview .ao-banner-sizecard{align-items:flex-start;flex-direction:column}
+ .shell.refmode.adminview .ao-banner-sizecard strong{font-size:20px}
+ .shell.refmode.adminview .ao-banner-layout{grid-template-columns:minmax(0,1fr)!important}
+ .shell.refmode.adminview .ao-banner-editor{min-width:0}
+}

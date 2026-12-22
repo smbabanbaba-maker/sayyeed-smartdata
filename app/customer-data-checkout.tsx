@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState,type ReactNode} from 'react';
 import Checkout,{type Order} from './checkout';
 import {supabase} from './account';
 import {RecipientField} from './network-recipient';
-import {combineDataOptions,describeDataPlan,type DataOption,type PublicDataOffer,type ListedDataPlan} from '../lib/data-display';
+import {combineDataOptions,describeDataPlan,type DataOption,type PublicDataOffer} from '../lib/data-display';
 import {dataValidityGroup} from '../lib/data-validity';
 import './unified-data.css';
 
@@ -18,14 +18,18 @@ async function request(path:string,body?:object){
 const displayNetwork=(n:string)=>n.toUpperCase();
 const validityFilters=['All','Daily','Weekly','Monthly','Other'] as const;
 export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{scope:string;onHistory:()=>void;offline?:boolean;banner?:ReactNode}){
- const [offers,setOffers]=useState<PublicDataOffer[]|null>(null),[listed,setListed]=useState<ListedDataPlan[]>([]),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
+ const cacheKey='sy_data_offers_'+(offline?'offline':'online');const [offers,setOffers]=useState<PublicDataOffer[]|null>(()=>{if(typeof window==='undefined')return null;try{const raw=sessionStorage.getItem(cacheKey);return raw?JSON.parse(raw):null}catch{return null}}),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
  const refresh=useCallback(async()=>{
-  const [buy,catalog]=await Promise.allSettled([request('/api/customer-data/offers'+(offline?'?mode=offline':'')),fetch('/api/service-catalog?service='+(offline?'offline':'data'),{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()})]);
-  const valid=buy.status==='fulfilled'&&Array.isArray(buy.value.offers);
-  setOffers(prev=>valid?buy.value.offers:prev?.map(p=>({...p,enabled:false}))||[]);
-  setError(!valid);
-  if(catalog.status==='fulfilled'&&Array.isArray(catalog.value.items))setListed(catalog.value.items);
- },[offline]);
+  try{
+   const buy=await request('/api/customer-data/offers'+(offline?'?mode=offline':''));
+   const list=Array.isArray(buy.offers)?buy.offers:[];
+   setOffers(list);setError(false);
+   try{sessionStorage.setItem(cacheKey,JSON.stringify(list))}catch{}
+  }catch{
+   setOffers(prev=>prev?.map(p=>({...p,enabled:false}))||[]);
+   setError(true);
+  }
+ },[offline,cacheKey]);
  useEffect(()=>{
   void refresh();
   // Listen for Admin pricing changes so an already-open customer page
@@ -35,7 +39,7 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'sayyeed_live_versions',filter:'topic=eq.pricing'},()=>{void refresh()})
    .subscribe();
   // Polling and focus refresh remain as fallbacks if Realtime is unavailable.
-  const timer=setInterval(()=>{void refresh()},10000);
+  const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh()},60000);
   const onFocus=()=>{void refresh()};
   const onVisibility=()=>{if(document.visibilityState==='visible')void refresh()};
   window.addEventListener('focus',onFocus);

@@ -47,7 +47,10 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
    void client.removeChannel(channel);
   };
  },[refresh]);
- const options=useMemo(()=>combineDataOptions(offers||[],offline&&offers?.length?[]:listed),[offers,listed,offline]);
+ // Online checkout must show only signed, current server quotes. The service catalog is a
+ // non-purchasable reference list with older retail prices; merging it here made stale
+ // prices remain visible whenever a current provider quote was missing or unmatched.
+ const options=useMemo(()=>combineDataOptions(offers||[],[]),[offers]);
  const networkOffers=options.filter(p=>p.network===displayNetwork(network));
  const filtered=networkOffers.filter(p=>validity==='All'||dataValidityGroup(p.title.split(' · ').at(-1)||p.title)===validity);
  const plan=networkOffers.find(p=>p.id===chosen);

@@ -26,7 +26,27 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
   setError(!valid);
   if(catalog.status==='fulfilled'&&Array.isArray(catalog.value.items))setListed(catalog.value.items);
  },[offline]);
- useEffect(()=>{void refresh();const timer=setInterval(refresh,45000);return()=>clearInterval(timer)},[refresh]);
+ useEffect(()=>{
+  void refresh();
+  // Listen for Admin pricing changes so an already-open customer page
+  // immediately reloads authoritative checkout quotes.
+  const client=supabase();
+  const channel=client.channel('customer-data-pricing')
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'sayyeed_pricing_policy',filter:'id=eq.1'},()=>{void refresh()})
+   .subscribe();
+  // Polling and focus refresh remain as fallbacks if Realtime is unavailable.
+  const timer=setInterval(()=>{void refresh()},10000);
+  const onFocus=()=>{void refresh()};
+  const onVisibility=()=>{if(document.visibilityState==='visible')void refresh()};
+  window.addEventListener('focus',onFocus);
+  document.addEventListener('visibilitychange',onVisibility);
+  return()=>{
+   clearInterval(timer);
+   window.removeEventListener('focus',onFocus);
+   document.removeEventListener('visibilitychange',onVisibility);
+   void client.removeChannel(channel);
+  };
+ },[refresh]);
  const options=useMemo(()=>combineDataOptions(offers||[],offline&&offers?.length?[]:listed),[offers,listed,offline]);
  const networkOffers=options.filter(p=>p.network===displayNetwork(network));
  const filtered=networkOffers.filter(p=>validity==='All'||dataValidityGroup(p.title.split(' · ').at(-1)||p.title)===validity);

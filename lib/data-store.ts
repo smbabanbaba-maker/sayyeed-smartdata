@@ -19,7 +19,6 @@ export function dataQuotesForSelection(quotes:Quote[],selection?:DataSelection):
 }
 const expiry=Date.parse('2026-12-22T17:00:00+01:00');
 
-const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const label=(s:string)=>s==='T2'?'9MOBILE':s;
 
 function candidateQuotes(env=process.env):Quote[]{
@@ -90,7 +89,7 @@ export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
  if(x.sku.startsWith('ar-'))return await orderAlrahuzData(db,uid,digest,x);
- const policy=await readPricing(db);if(!isOpen(policy,'Data'))return 'disabled';const q=(await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy)})).find(p=>p.sku===x.sku);
+ const policy=await readPricing(db);if(!isOpen(policy,'Data'))return 'disabled';const q=(await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')})).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  if(q.price>10000)return 'disabled';const capacity=await dataAvailability(db);
  if(capacity.tosy<Math.round(q.cost*100))return 'disabled';

@@ -73,9 +73,9 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
 }
 
 type ReviewOrder={ref:string;reference:string|null;reported:string;state:string;recipient:string;cost:number;ready:boolean;network:string;processor:string;legacy:boolean};
-type Limit={processor:'faiz'|'tosy';remaining_kobo:number};
+type Limit={processor:'tosy';remaining_kobo:number};
 export function CustomerDataReview({go}:{go:(view:string)=>void}){
- const [orders,setOrders]=useState<ReviewOrder[]>([]),[limits,setLimits]=useState<Limit[]>([]),[tosy,setTosy]=useState<number|null>(null),[message,setMessage]=useState('Checking orders…'),[checked,setChecked]=useState(''),[busy,setBusy]=useState(false),[budget,setBudget]=useState(''),[processor,setProcessor]=useState<'faiz'|'tosy'>('faiz'),[budgetVerified,setBudgetVerified]=useState(false);
+ const [orders,setOrders]=useState<ReviewOrder[]>([]),[limits,setLimits]=useState<Limit[]>([]),[tosy,setTosy]=useState<number|null>(null),[message,setMessage]=useState('Checking orders…'),[checked,setChecked]=useState(''),[busy,setBusy]=useState(false),[budget,setBudget]=useState(''),[processor]=useState<'tosy'>('tosy'),[budgetVerified,setBudgetVerified]=useState(false);
  const refresh=useCallback(async()=>{try{const result=await request('/api/customer-data/review');setOrders(result.orders||[]);setLimits(result.limits||[]);setTosy(typeof result.tosyBalance==='number'?result.tosyBalance:null);setMessage(result.orders?.length?'':'No customer data order recorded.')}catch{setMessage('Unable to load order status.')}},[]);
  useEffect(()=>{void refresh();const t=setInterval(refresh,15000);return()=>clearInterval(t)},[refresh]);
  async function resolve(order:ReviewOrder,outcome:'success'|'refunded'){
@@ -92,10 +92,10 @@ export function CustomerDataReview({go}:{go:(view:string)=>void}){
  return <section className="svc-card pc-form"><h3>Data order management</h3>
  {message&&<p role="status">{message}</p>}
  <h4>Supplier funding</h4>
- {limits.map(l=><p key={l.processor}>{l.processor==='faiz'?'Faiz':'Tosy'} spending ceiling: ₦{(Number(l.remaining_kobo)/100).toFixed(2)}{l.processor==='tosy'&&l.remaining_kobo===0?' (automatic live-balance limit)':''}</p>)}
+ {limits.map(l=><p key={l.processor}>Tosy spending ceiling: ₦{(Number(l.remaining_kobo)/100).toFixed(2)}{l.remaining_kobo===0?' (automatic live-balance limit)':''}</p>)}
  <p>Tosy verified live balance: {tosy===null?'Not available':'₦'+(tosy/100).toFixed(2)}</p>
  <form className="pc-form" onSubmit={saveBudget}>
-  <label htmlFor="data-processor">Supplier</label><select id="data-processor" value={processor} onChange={e=>{setProcessor(e.target.value as 'faiz'|'tosy');setBudgetVerified(false)}}><option value="faiz">Faiz</option><option value="tosy">Tosy</option></select>
+  <label>Supplier</label><strong>Tosy</strong>
   <label htmlFor="data-budget">Available supplier spending ceiling (NGN)</label><input id="data-budget" type="number" min="0" max="50000" step=".01" value={budget} onChange={e=>{setBudget(e.target.value);setBudgetVerified(false)}} required/>
   <label><input type="checkbox" checked={budgetVerified} onChange={e=>setBudgetVerified(e.target.checked)}/> I checked the supplier wallet balance and confirm this spending ceiling.</label>
   <button className="outline" disabled={!budgetVerified||busy}>Save spending ceiling</button>

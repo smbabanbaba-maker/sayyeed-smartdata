@@ -1,10 +1,11 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {type Banner,type BannerPlacement,bannerLive} from '../lib/banners';
+import {supabase} from './account';
 import './promo-banner.css';
 export default function PromoBanner({placement,navigate}:{placement:BannerPlacement;navigate:(page:string)=>void}){
  const [items,setItems]=useState<Banner[]>([]),[index,setIndex]=useState(0),[paused,setPaused]=useState(false);
- useEffect(()=>{let active=true;const load=async()=>{try{const r=await fetch('/api/banners?placement='+placement,{cache:'no-store'});if(r.ok){const x=await r.json();if(active)setItems(x.items||[])}}catch{}};void load();const id=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);return ()=>{active=false;clearInterval(id)}},[placement]);
+ useEffect(()=>{let active=true;const load=async()=>{try{const r=await fetch('/api/banners?placement='+placement,{cache:'no-store'});if(r.ok){const x=await r.json();if(active)setItems(x.items||[])}}catch{}};void load();let client:ReturnType<typeof supabase>|null=null;let channel:ReturnType<ReturnType<typeof supabase>['channel']>|null=null;try{client=supabase();channel=client.channel('promo-banner-'+placement).on('postgres_changes',{event:'UPDATE',schema:'public',table:'sayyeed_live_versions',filter:'topic=eq.banners'},()=>{void load()}).subscribe()}catch{}const onFocus=()=>{void load()};const onVis=()=>{if(document.visibilityState==='visible')void load()};window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVis);const id=setInterval(()=>{if(document.visibilityState==='visible')void load()},10000);return ()=>{active=false;clearInterval(id);window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVis);if(client&&channel)void client.removeChannel(channel)}},[placement]);
  const live=items.filter(b=>bannerLive(b)),length=live.length;
  useEffect(()=>{if(length<2||paused||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const id=setInterval(()=>setIndex(i=>(i+1)%length),6000);return ()=>clearInterval(id)},[length,paused]);
  if(!length)return null;

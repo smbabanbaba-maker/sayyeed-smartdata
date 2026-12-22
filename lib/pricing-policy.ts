@@ -8,7 +8,6 @@ export async function readPricing(db:ReturnType<typeof admin>):Promise<PricingPo
 }
 export const markup=(p:PricingPolicy,s:string)=>p.overrides[s]??p.global_bps;
 export const dataMarkup=(p:PricingPolicy,provider:'tosy'|'alrahuz')=>p.overrides[provider==='tosy'?'Data · Tosy':'Data · Alrahuz']??p.overrides.Data??p.global_bps;
-export const dataMarkup=(p:PricingPolicy,provider:'tosy'|'alrahuz')=>p.overrides[provider==='tosy'?'Data · Tosy':'Data · Alrahuz']??p.overrides.Data??p.global_bps;
 export const isOpen=(p:PricingPolicy,s:string)=>!p.paused.includes(s);
 export const priceKobo=(cost:number,bps:number)=>Math.ceil(cost*(10000+bps)/10000);
 export const dataPrice=(cost:number,legacy:number,p:PricingPolicy,provider:'tosy'|'alrahuz'='tosy')=>{const bps=dataMarkup(p,provider);return bps==null?legacy:priceKobo(cost,bps)/100};

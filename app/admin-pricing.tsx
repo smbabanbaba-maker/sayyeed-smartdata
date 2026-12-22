@@ -4,13 +4,13 @@ import {supabase} from './account';
 type Policy={global_bps:number|null;overrides:Record<string,number>;paused:string[];version:number;updated_at:string};
 type Audit={id:number;before_policy:Policy;after_policy:Policy;created_at:string};
 const services=['Data','Data · Tosy','Data · Alrahuz','Airtime','Smile','Alpha','Kirani','Voice & Internet','Router & MiFi','Cable TV','Exam PIN','Recharge PIN','Data Card','Data Coupon','Electricity','Bulk SMS','Airtime to Cash','International Top-up','eSIM','Gift Cards'];
-const pending=new Set(services.slice(14));
+const pending=new Set(services.filter(s=>!s.startsWith('Data')&&services.indexOf(s)>=14));
 const pct=(bps:number|null|undefined)=>bps==null?'Legacy':(bps/100).toFixed(2).replace(/\.?0+$/,'')+'%';
 const parse=(s:string)=>{const n=Number(s);return s.trim()!==''&&Number.isFinite(n)&&n>=0&&n<=100&&Math.abs(n*100-Math.round(n*100))<1e-6?Math.round(n*100):null};
 const money=(v:number)=>v.toLocaleString('en-NG',{style:'currency',currency:'NGN'});
 async function call(body?:object){const {data:{session}}=await supabase().auth.getSession();if(!session)throw Error('Sign in again');const r=await fetch('/api/admin/pricing',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});const v=await r.json();if(!r.ok)throw Error(v.error||'Unavailable');return v;}
 export default function AdminPricing(){
- const [policy,setPolicy]=useState<Policy|null>(null),[audit,setAudit]=useState<Audit[]>([]),[global,setGlobal]=useState('5'),[base,setBase]=useState('1000'),[service,setService]=useState('Data'),[individual,setIndividual]=useState('5'),[staged,setStaged]=useState<Policy|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const [policy,setPolicy]=useState<Policy|null>(null),[audit,setAudit]=useState<Audit[]>([]),[global,setGlobal]=useState('5'),[base,setBase]=useState('1000'),[service,setService]=useState('Data · Tosy'),[individual,setIndividual]=useState('5'),[staged,setStaged]=useState<Policy|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const refresh=useCallback(async()=>{setBusy(true);try{const v=await call();setPolicy(v.policy);setAudit(v.audit||[]);setGlobal(String((v.policy.global_bps??500)/100));setNotice('')}catch(e){setNotice(e instanceof Error?e.message:'Unavailable')}finally{setBusy(false)}},[]);
  useEffect(()=>{void refresh()},[refresh]);
  useEffect(()=>{if(policy)setIndividual(String((policy.overrides[service]??policy.global_bps??500)/100))},[policy,service]);

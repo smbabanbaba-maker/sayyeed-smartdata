@@ -47,11 +47,11 @@ export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote
 }
 export async function alrahuzDataOffers(db:ReturnType<typeof admin>,offlineOnly=false){
  const p=await readPricing(db);const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(offlineOnly,dataMarkup(p,'alrahuz')??500),alrahuzCapacity(db,false)]);
- return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(p,'Data')&&q.eligible&&q.cost<=capacity&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'}));
+ return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(p,'Data')&&isOpen(p,'Data · Alrahuz')&&q.eligible&&q.cost<=capacity&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'}));
 }
 export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED==='true')return 'disabled';
- const p=await readPricing(db),bps=dataMarkup(p,'alrahuz')??500;if(!isOpen(p,'Data'))return 'disabled';const q=(await alrahuzDataQuotes(false,bps)).find(p=>p.sku===x.sku)??(await alrahuzDataQuotes(true,bps)).find(p=>p.sku===x.sku);
+ const p=await readPricing(db),bps=dataMarkup(p,'alrahuz')??500;if(!isOpen(p,'Data')||!isOpen(p,'Data · Alrahuz'))return 'disabled';const q=(await alrahuzDataQuotes(false,bps)).find(p=>p.sku===x.sku)??(await alrahuzDataQuotes(true,bps)).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  if(!q.eligible)return 'disabled';
  const capacity=await alrahuzCapacity(db,false);

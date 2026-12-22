@@ -1,5 +1,4 @@
 import {alrahuzDataOffers,orderAlrahuzData} from './alrahuz-data';
-import {alrahuzDataOffers,orderAlrahuzData} from './alrahuz-data';
 import {createHmac} from 'node:crypto';
 import {dataProductKey} from './data-product.ts';
 export {dataProductKey} from './data-product.ts';

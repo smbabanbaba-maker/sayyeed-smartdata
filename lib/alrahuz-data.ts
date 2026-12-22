@@ -1,7 +1,7 @@
 import {createHmac} from 'node:crypto';
 import {supplierGet} from './alrahuz-catalog';
 import {alrahuzCapacity,retailKobo} from './alrahuz-checkout';
-import {readPricing,markup,isOpen} from './pricing-policy';
+import {readPricing,dataMarkup,isOpen} from './pricing-policy';
 import type {admin} from './nomba';
 import {dataProductKey} from './data-product';
 type Quote={sku:string;network:string;networkId:number;planId:number;title:string;cost:number;price:number;eligible:boolean};
@@ -46,12 +46,12 @@ export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote
  return [...unique.values()].sort((a,b)=>a.price-b.price||a.title.localeCompare(b.title));
 }
 export async function alrahuzDataOffers(db:ReturnType<typeof admin>,offlineOnly=false){
- const p=await readPricing(db);const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(offlineOnly,markup(p,'Data')??500),alrahuzCapacity(db,false)]);
+ const p=await readPricing(db);const [quotes,capacity]=await Promise.all([alrahuzDataQuotes(offlineOnly,dataMarkup(p,'alrahuz')??500),alrahuzCapacity(db,false)]);
  return quotes.map(q=>({sku:q.sku,network:q.network,title:q.title,price:q.price,enabled:isOpen(p,'Data')&&q.eligible&&q.cost<=capacity&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'}));
 }
 export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED==='true')return 'disabled';
- const p=await readPricing(db),bps=markup(p,'Data')??500;if(!isOpen(p,'Data'))return 'disabled';const q=(await alrahuzDataQuotes(false,bps)).find(p=>p.sku===x.sku)??(await alrahuzDataQuotes(true,bps)).find(p=>p.sku===x.sku);
+ const p=await readPricing(db),bps=dataMarkup(p,'alrahuz')??500;if(!isOpen(p,'Data'))return 'disabled';const q=(await alrahuzDataQuotes(false,bps)).find(p=>p.sku===x.sku)??(await alrahuzDataQuotes(true,bps)).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  if(!q.eligible)return 'disabled';
  const capacity=await alrahuzCapacity(db,false);

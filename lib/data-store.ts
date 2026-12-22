@@ -19,6 +19,7 @@ export function dataQuotesForSelection(quotes:Quote[],selection?:DataSelection):
 const expiry=Date.parse('2026-12-22T17:00:00+01:00');
 
 const label=(s:string)=>s==='T2'?'9MOBILE':s;
+const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 function candidateQuotes(env=process.env):Quote[]{
  const key=env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SECRET_KEY;

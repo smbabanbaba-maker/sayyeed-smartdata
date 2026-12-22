@@ -90,11 +90,21 @@ export function parseTosyWallet(body:unknown):number|null{
  if(parsed.some(n=>!Number.isFinite(n)||n<0||Math.abs(n-Math.round(n))>0.0001||!Number.isSafeInteger(Math.round(n)))||parsed.some(n=>Math.round(n)!==Math.round(parsed[0])))return null;
  return Math.round(parsed[0]);
 }
-export async function readTosyWallet(){
+let tosyWalletCache:{value:number;at:number}|null=null;
+let tosyWalletPending:Promise<number|null>|null=null;
+export async function readTosyWallet(fresh=true){
  const key=process.env.TOSY_API_KEY;
  if(!key||process.env.VERCEL_ENV!=='production')return null;
- try{
-  const r=await fetch(HOST+'/api/user/',{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(7000)});
-  return r.ok?parseTosyWallet(await r.json()):null;
- }catch{return null}
+ if(!fresh&&tosyWalletCache&&Date.now()-tosyWalletCache.at<30000)return tosyWalletCache.value;
+ if(!fresh&&tosyWalletPending)return tosyWalletPending;
+ const run=(async()=>{
+  try{
+   const r=await fetch(HOST+'/api/user/',{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(7000)});
+   const val=r.ok?parseTosyWallet(await r.json()):null;
+   if(val!==null)tosyWalletCache={value:val,at:Date.now()};
+   return val;
+  }catch{return null}finally{tosyWalletPending=null}
+ })();
+ if(!fresh)tosyWalletPending=run;
+ return run;
 }

@@ -19,7 +19,6 @@ export function dataQuotesForSelection(quotes:Quote[],selection?:DataSelection):
 }
 const expiry=Date.parse('2026-12-22T17:00:00+01:00');
 
-const safeRef=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const label=(s:string)=>s==='T2'?'9MOBILE':s;
 
@@ -57,7 +56,7 @@ export async function currentDataQuotes(env=process.env,now=Date.now(),fresh=fal
  const result=await Promise.all((['tosy'] as const).map(async processor=>{
   const pool=candidates.filter(q=>q.processor===processor);
   if(!pool.length)return [];
-  const raw=processor==='faiz'?env.FAIZ_CATALOG_CONFIG:env.TOSY_CATALOG_CONFIG;
+  const raw=env.TOSY_CATALOG_CONFIG;
   if(!raw)return now<expiry?pool:[];
   const config=parseFaizDataConfig(raw);
   if(!config||config.markupKobo!==8000)return [];

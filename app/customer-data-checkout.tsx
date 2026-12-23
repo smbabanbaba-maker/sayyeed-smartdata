@@ -18,15 +18,15 @@ async function request(path:string,body?:object){
 const displayNetwork=(n:string)=>n.toUpperCase();
 const validityFilters=['All','Daily','Weekly','Monthly','Other'] as const;
 export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{scope:string;onHistory:()=>void;offline?:boolean;banner?:ReactNode}){
- const cacheKey='sy_data_offers_'+(offline?'offline':'online');const [offers,setOffers]=useState<PublicDataOffer[]|null>(()=>{if(typeof window==='undefined')return null;try{const raw=sessionStorage.getItem(cacheKey);return raw?JSON.parse(raw):null}catch{return null}}),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
+ const cacheKey='sy_data_offers_'+(offline?'offline':'online');const [offers,setOffers]=useState<PublicDataOffer[]|null>(()=>{if(typeof window==='undefined')return null;try{const raw=sessionStorage.getItem(cacheKey);return raw?(JSON.parse(raw) as PublicDataOffer[]).map(p=>({...p,enabled:false})):null}catch{return null}}),[fresh,setFresh]=useState(false),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
  const refresh=useCallback(async()=>{
   try{
    const buy=await request('/api/customer-data/offers'+(offline?'?mode=offline':''));
    const list=Array.isArray(buy.offers)?buy.offers:[];
-   setOffers(list);setError(false);
+   setOffers(list);setFresh(true);setError(false);
    try{sessionStorage.setItem(cacheKey,JSON.stringify(list))}catch{}
   }catch{
-   setOffers(prev=>prev?.map(p=>({...p,enabled:false}))||[]);
+   setOffers(prev=>prev?.map(p=>({...p,enabled:false}))||[]);setFresh(false);
    setError(true);
   }
  },[offline,cacheKey]);
@@ -61,7 +61,7 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
  const phoneValid=/^0[789]\d{9}$/.test(phone);
  const valid=!!plan&&phoneValid;
  function review(p:DataOption|undefined){
-  if(!p||!phoneValid)return;
+  if(!p||!phoneValid||!fresh||p.enabled===false)return;
   setNotice('');
   if(!p.sku){setNotice('We cannot complete this purchase right now. Please try again shortly. No money has been deducted.');return;}
   setOrder({service:'Data',network:p.network,phone,amount:p.price,sku:p.sku,bundle:p.title,ref:crypto.randomUUID(),customerData:true,ported});
@@ -77,14 +77,14 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
    <label className="ds-ported"><input type="checkbox" checked={ported} onChange={e=>setPorted(e.target.checked)}/> Number has been ported</label>
   </section>
   <section className="ds-plans-card">
-   <div className="ds-plans-heading"><div><h3>Data Plans</h3><small>{!network?'Choose your network':offers===null?'Loading plans…':networkOffers.length+' plans'}</small></div>
+   <div className="ds-plans-heading"><div><h3>Data Plans</h3><small>{!network?'Choose your network':offers===null?'Loading plans…':!fresh?'Showing saved plans · refreshing live prices':networkOffers.length+' plans'}</small></div>
     <div className="ds-grid-toggle" role="group" aria-label="Plan layout">{([3,2] as const).map(n=><button type="button" key={n} aria-label={n+' columns'} aria-pressed={columns===n} onClick={()=>setColumns(n)}><span style={{gridTemplateColumns:'repeat('+n+', 1fr)'}}>{Array.from({length:n*2},(_,i)=><i key={i}/>)}</span></button>)}</div>
    </div>
    <div className="ds-duration" role="group" aria-label="Plan validity">{validityFilters.map(v=><button type="button" key={v} aria-pressed={validity===v} className={validity===v?'ds-active':''} onClick={()=>{setValidity(v);setChosen('');setNotice('')}}>{v}</button>)}</div>
    {error&&<button type="button" className="ds-refresh" onClick={refresh}>Refresh availability</button>}
    <div className={'dataplans ds-grid ds-cols-'+columns} role="group" aria-label="Data plans">{filtered.map(p=>{
     const selected=p.id===chosen,info=describeDataPlan(p.title,p.network);
-    return <button type="button" className={'ds-plan '+(selected?'selected ':'')+(!info.unit?' ds-text-size':'')} key={p.id} aria-pressed={selected} aria-label={p.title+' — ₦'+p.price.toLocaleString('en-NG')} title={p.title} onClick={e=>{setNotice('');setChosen(p.id);if(phoneValid)review(p);else e.currentTarget.form?.reportValidity()}}>
+    return <button type="button" className={'ds-plan '+(selected?'selected ':'')+(!info.unit?' ds-text-size':'')} key={p.id} disabled={!fresh||p.enabled===false} aria-pressed={selected} aria-label={p.title+' — ₦'+p.price.toLocaleString('en-NG')} title={p.title} onClick={e=>{setNotice('');setChosen(p.id);if(phoneValid)review(p);else e.currentTarget.form?.reportValidity()}}>
      <strong>{info.size}{info.unit&&<span className="ds-unit">{info.unit}</span>}</strong>
      <small className="ds-validity">{info.validity}</small>
      <b>₦{p.price.toLocaleString('en-NG')}</b>

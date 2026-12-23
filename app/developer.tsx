@@ -63,7 +63,7 @@ export default function DeveloperPortal({go}:{go:(v:string)=>void}){
    <div className="dv-card"><h3>{tab}</h3>
     {tab==='API Documentation'?<>
      <p>{sandboxAvailable===true?'Development sandbox is active for simulated requests only.':'Sandbox testing is disabled in this environment. Production sandbox requests return 410.'}</p>
-     <div className="dv-endpoint"><b>GET</b><code>/api/v1/status</code></div><p>Returns API availability and environment.</p>
+     <div className="dv-endpoint"><b>GET</b><code>/api/v1/status</code></div><p>Returns API availability and environment.</p><div className="dv-endpoint"><b>GET</b><code>/api/v1/catalog</code></div><p>Returns the full EL SAYYEED SUB service directory: Internet &amp; Airtime, Bills, Education &amp; Travel, Wallet &amp; Payments, Cards &amp; Business Services, and other platform services. Each service is marked integration_required until its supplier and production transaction flow are verified.</p>
      <div className="dv-endpoint"><b>POST</b><code>/api/v1/sandbox</code></div>
      <p>Accepts data or airtime, MTN/AIRTEL/GLO/T2/VITEL, and test numbers 08000000000–08000000009. No wallet debit or fulfillment.</p>
      <small>Local development example only; it uses localhost when this environment blocks sandbox requests.</small><pre>{sample}</pre>

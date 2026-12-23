@@ -988,3 +988,20 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 .shell.refmode .smartactions > button:only-child,
 .shell.refmode .walletcta > button:only-child { grid-column:1 / -1; width:100%; }
 .shell.refmode .walletv2 .sdwalletactions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+
+/* EL SAYYEED SUB — refined motion layer; preserves brand colors and bottom navigation */
+@keyframes essPageEnter{0%{opacity:0;transform:translate3d(0,10px,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes essSoftPop{0%{opacity:0;transform:scale(.985)}100%{opacity:1;transform:scale(1)}}
+@keyframes essShimmer{0%{background-position:180% 0}100%{background-position:-80% 0}}
+@keyframes essPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.content>*{animation:essPageEnter .34s cubic-bezier(.2,.7,.25,1) both}
+.content .smartbalance,.content .smartservices,.content .smartactivity,.content .refwallet,.content .panel,.content .smart{animation:essSoftPop .38s cubic-bezier(.2,.7,.25,1) both}
+.content button,.content a,.actions button,.wallethead button{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+.content button:active,.actions button:active,.wallethead button:active{transform:scale(.975)}
+.content .service,.content .gallerytile{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.content .service:hover,.content .gallerytile:hover{transform:translateY(-2px);box-shadow:0 8px 20px #172c2810}
+.pc-skeleton i,.svc-skeleton i,.skeleton,.loading-skeleton{background:linear-gradient(100deg,var(--line,#e3e9eb) 20%,#ffffff 38%,var(--line,#e3e9eb) 56%);background-size:220% 100%;animation:essShimmer 1.35s ease-in-out infinite;border-radius:10px}
+[role="status"][aria-label*="Loading"],[role="status"][aria-label*="loading"]{animation:essPulse 1.6s ease-in-out infinite}
+button:focus-visible,a:focus-visible{outline:3px solid #d00032;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.content>*,.content .smartbalance,.content .smartservices,.content .smartactivity,.content .refwallet,.content .panel,.content .smart,.pc-skeleton i,.svc-skeleton i,.skeleton,.loading-skeleton,[role="status"][aria-label*="Loading"],[role="status"][aria-label*="loading"]{animation:none!important}.content button,.content a,.actions button,.wallethead button,.content .service,.content .gallerytile{transition:none!important}.content button:active,.actions button:active,.wallethead button:active,.content .service:hover,.content .gallerytile:hover{transform:none!important}}

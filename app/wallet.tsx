@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './account';
 import Receipt from './receipt';
 import FinancialReport from './financial-report';
@@ -17,21 +17,32 @@ function naira(kobo: string) {
 }
 
 export function useWallet(userId: string, view: string) {
-  const [data, setData] = useState<Snapshot | null>(null);
-  const [error, setError] = useState(false);
-  const [revision, setRevision] = useState(0);
+  const cacheKey='sayyeed:wallet-snapshot:'+userId;
+  const [data,setData]=useState<Snapshot|null>(()=>{if(typeof window==='undefined')return null;try{const raw=sessionStorage.getItem(cacheKey);return raw?JSON.parse(raw) as Snapshot:null}catch{return null}});
+  const [error,setError]=useState(false);
+  const [revision,setRevision]=useState(0);
   const [depositReview,setDepositReview]=useState<{count:number;items:{gross_kobo:number;created_at:string}[]}|null>(null);
-  useEffect(() => {
-    let active = true;
-    const read = async () => {
-      try {
-        const result = await supabase().rpc('sayyeed_wallet_summary', {});
-        if (result.error) throw result.error;
-        if (active) { const snapshot=result.data as Snapshot;setData({...snapshot,entries:snapshot.entries.map(e=>({...e,description:retailDescription(e.description),reference:/^(?:paystack|nomba|faiz|tosy|bilal):/i.test(e.reference)?e.id:e.reference}))}); setError(false); }
-      } catch { if (active) { setData(null); setError(true); } }
-    };
+  const read=useCallback(async()=>{
+    try{
+      const result=await supabase().rpc('sayyeed_wallet_summary',{});
+      if(result.error)throw result.error;
+      const snapshot=result.data as Snapshot;
+      const clean={...snapshot,entries:(snapshot.entries||[]).map(e=>({...e,description:retailDescription(e.description),reference:/^(?:paystack|nomba|faiz|tosy|bilal):/i.test(e.reference)?e.id:e.reference}))};
+      setData(clean);setError(false);
+      try{sessionStorage.setItem(cacheKey,JSON.stringify(clean))}catch{}
+    }catch{setError(true)}
+  },[cacheKey]);
+  // Fetch the wallet once per signed-in user, not every time the user changes tabs.
+  useEffect(()=>{void read();window.addEventListener('focus',read);return()=>window.removeEventListener('focus',read)},[read,revision]);
+  useEffect(()=>{
+    if(!['Wallet','Fund Wallet'].includes(view))return;
+    const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void read()},30000);
+    return()=>window.clearInterval(timer);
+  },[view,read]);
+  useEffect(()=>{
+    let active=true;
+    if(!['Wallet','Fund Wallet','Transactions'].includes(view)){setDepositReview(null);return}
     const checkPending=async()=>{
-      if(!['Wallet','Fund Wallet','Transactions'].includes(view))return;
       try{
         const {data:{session}}=await supabase().auth.getSession();
         if(!session||session.user.id!==userId)return;
@@ -41,15 +52,11 @@ export function useWallet(userId: string, view: string) {
         if(active)setDepositReview(value);
       }catch{if(active)setDepositReview(null)}
     };
-    void read();void checkPending();
-    window.addEventListener('focus', read);
-    const timer = ['Wallet','Fund Wallet'].includes(view) ? window.setInterval(() => {
-      if (document.visibilityState === 'visible') {void read();void checkPending();}
-    }, 15000) : undefined;
-    return () => { active = false; window.removeEventListener('focus', read); if(timer!==undefined)window.clearInterval(timer); };
-  }, [userId, view, revision]);
-  return { balance: data ? naira(data.balance_kobo) : error ? 'Unavailable' : 'Loading…',
-    userId, entries: data?.entries, depositReview, error, refresh: () => setRevision(v => v + 1) };
+    void checkPending();
+    const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void checkPending()},30000);
+    return()=>{active=false;window.clearInterval(timer)};
+  },[userId,view]);
+  return {balance:data?naira(data.balance_kobo):error?'Unavailable':'Loading…',userId,entries:data?.entries,depositReview,error,refresh:()=>setRevision(v=>v+1)};
 }
 
 function ServiceCodes({uid}:{uid:string}){

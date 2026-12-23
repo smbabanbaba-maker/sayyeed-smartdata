@@ -4,6 +4,7 @@ import {createPortal} from 'react-dom';
 import './checkout-sheet.css';
 import {TRANSACTION_PIN_LENGTH,TRANSACTION_PIN_PATTERN,isTransactionPin,normalizeTransactionPin} from '../lib/transaction-pin';
 import {supabase} from './account';
+import OrbitLoader from './orbit-loader';
 async function call(payload:object){
  const {data}=await supabase().auth.getSession();
  if(!data.session)return {status:'signin'};
@@ -77,7 +78,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  <button type="button" className="primary pay-sheet-pay" disabled={!readyStates.includes(state)||(requiresConsent&&!accepted)} onClick={()=>setStep('pin')}>Pay {amount}</button>
  </>:<form className="pay-sheet-pin" onSubmit={pay}><div className="pay-sheet-total compact"><small>Authorizing payment of</small><strong>{amount}</strong></div><label htmlFor="pay-pin">Enter your 4-digit transaction PIN</label><div className="pay-sheet-pin-wrap"><input ref={pinInput} id="pay-pin" type="password" inputMode="none" autoComplete="off" value={pin} maxLength={TRANSACTION_PIN_LENGTH} pattern={TRANSACTION_PIN_PATTERN} required onChange={e=>setPin(normalizeTransactionPin(e.target.value))} disabled={busy}/><div className="pay-sheet-dots" aria-hidden="true">{Array.from({length:TRANSACTION_PIN_LENGTH},(_,i)=><span key={i} className={i===pin.length?'active':''}>{i<pin.length?'●':''}</span>)}</div></div>
  {state!=='ready'&&<p className="pay-sheet-status" role="status">{messages[state]||'Unable to confirm payment.'}</p>}
- <div className="pay-sheet-keypad">{['1','2','3','4','5','6','7','8','9','','0','back'].map((v,i)=>v?<button type="button" key={i} disabled={busy} aria-label={v==='back'?'Delete last digit':v} onClick={()=>digit(v)}>{v==='back'?'⌫':v}</button>:<span key={i}/>)}</div><button type="submit" className="primary pay-sheet-pay" disabled={busy||!isTransactionPin(pin)||!readyStates.includes(state)}>{busy?'Processing…':'Confirm payment'}</button><p className="pay-sheet-foot">Your transaction PIN protects every payment.</p></form>}
+ <div className="pay-sheet-keypad">{['1','2','3','4','5','6','7','8','9','','0','back'].map((v,i)=>v?<button type="button" key={i} disabled={busy} aria-label={v==='back'?'Delete last digit':v} onClick={()=>digit(v)}>{v==='back'?'⌫':v}</button>:<span key={i}/>)}</div>{busy&&<OrbitLoader compact label="EL SAYYEED SUB" detail="Processing payment securely…" />}<button type="submit" className="primary pay-sheet-pay" disabled={busy||!isTransactionPin(pin)||!readyStates.includes(state)}>{busy?'Processing…':'Confirm payment'}</button><p className="pay-sheet-foot">Your transaction PIN protects every payment.</p></form>}
  </div></div>;
  return typeof document!=='undefined'?createPortal(content,document.body):null;
 }

@@ -1005,3 +1005,61 @@ input::placeholder,textarea::placeholder{color:#000000;opacity:1}
 [role="status"][aria-label*="Loading"],[role="status"][aria-label*="loading"]{animation:essPulse 1.6s ease-in-out infinite}
 button:focus-visible,a:focus-visible{outline:3px solid #d00032;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.content>*,.content .smartbalance,.content .smartservices,.content .smartactivity,.content .refwallet,.content .panel,.content .smart,.pc-skeleton i,.svc-skeleton i,.skeleton,.loading-skeleton,[role="status"][aria-label*="Loading"],[role="status"][aria-label*="loading"]{animation:none!important}.content button,.content a,.actions button,.wallethead button,.content .service,.content .gallerytile{transition:none!important}.content button:active,.actions button:active,.wallethead button:active,.content .service:hover,.content .gallerytile:hover{transform:none!important}}
+
+/* === EL SAYYEED SUB Unified Motion System === */
+@keyframes syOrbitSpin{to{transform:rotate(360deg)}}
+@keyframes syLogoBreath{0%,100%{transform:scale(1);box-shadow:0 6px 18px rgba(121,0,24,.26)}50%{transform:scale(1.06);box-shadow:0 10px 26px rgba(255,23,75,.38)}}
+@keyframes syShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes syFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes syCheckPop{0%{transform:scale(.55);opacity:0}65%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes syAmberPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,119,6,.36)}50%{transform:scale(1.04);box-shadow:0 0 0 12px rgba(217,119,6,0)}}
+@keyframes sySnapSpin{0%{transform:rotate(0deg) scale(1)}72%{transform:rotate(376deg) scale(1.06)}100%{transform:rotate(360deg) scale(1)}}
+
+/* Reusable Orbital Pulse loader */
+.sy-loader-wrap{display:flex;flex-direction:column;gap:12px;padding:6px 0}
+.sy-loader-compact{display:flex;justify-content:center;padding:8px 0}
+.sy-loader-head{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(165,0,37,.07),rgba(255,23,75,.04));border:1px solid rgba(165,0,37,.14)}
+.sy-loader-compact .sy-loader-head{padding:8px 14px;width:100%}
+.sy-orbit-badge{position:relative;width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center}
+.sy-orbit-badge.sm{width:40px;height:40px;flex:0 0 40px}
+.sy-orbit-ring{position:absolute;inset:0;width:100%;height:100%;animation:syOrbitSpin 1.1s linear infinite}
+.sy-orbit-core{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 30% 20%,#c90031,#790018 70%,#3d000e);animation:syLogoBreath 1.8s ease-in-out infinite}
+.sy-orbit-core.sm{width:28px;height:28px;border-radius:9px}
+.sy-loader-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sy-loader-copy strong{font-size:13px;letter-spacing:.04em;color:#790018}
+.sy-loader-copy small{font-size:12px;color:#64748b}
+.sy-skel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sy-skel-card{display:flex;flex-direction:column;gap:8px;padding:14px 12px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:#f8fafc}
+.sy-skel-line{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,#eef2f6 25%,#f9fafc 50%,#eef2f6 75%);background-size:200% 100%;animation:syShimmer 1.35s ease-in-out infinite}
+.sy-skel-line.lg{width:70%}
+.sy-skel-line.sm{width:42%;height:10px}
+
+/* Splash screen orbital ring */
+.sy-splash-orbit{position:relative;display:grid;place-items:center;width:116px;height:116px;margin:0 auto}
+.sy-splash-orbit .sy-orbit-ring{width:116px;height:116px}
+.sy-splash-orbit .auth-mark{margin:0;animation:syLogoBreath 1.8s ease-in-out infinite}
+
+/* Header & sidebar logo tap-to-refresh snap */
+.sy-brand-btn{all:unset;display:flex;align-items:center;gap:inherit;cursor:pointer;border-radius:12px}
+.sy-brand-btn:focus-visible{outline:2px solid #ff315b;outline-offset:3px}
+.sy-logo-snap img,.sy-logo-snap svg{animation:sySnapSpin .72s cubic-bezier(.22,1,.36,1)}
+
+/* Smooth tab/view entrance */
+.sy-view-enter{animation:syFadeUp .22s ease-out both}
+
+/* Balance shimmer pill while loading */
+.sy-bal-skel{display:inline-block;width:132px;height:28px;border-radius:10px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,255,255,.18) 25%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.18) 75%);background-size:200% 100%;animation:syShimmer 1.25s ease-in-out infinite}
+
+/* Checkout result status animations */
+.pay-sheet-result-icon.ok{animation:syCheckPop .45s cubic-bezier(.22,1,.36,1) both}
+.pay-sheet-result-icon.wait{animation:syAmberPulse 1.6s ease-in-out infinite}
+.pay-sheet-result-icon.fail{animation:syCheckPop .35s ease-out both}
+
+/* Subtle tactile feedback on interactive buttons */
+button:not(:disabled){transition:transform .12s ease,opacity .15s ease}
+button:active:not(:disabled){transform:scale(.97)}
+
+@media(prefers-reduced-motion:reduce){
+  .sy-orbit-ring,.sy-orbit-core,.sy-skel-line,.sy-splash-orbit .auth-mark,.sy-logo-snap img,.sy-logo-snap svg,.sy-view-enter,.sy-bal-skel,.pay-sheet-result-icon.ok,.pay-sheet-result-icon.wait,.pay-sheet-result-icon.fail{animation:none!important}
+  button:active:not(:disabled){transform:none!important}
+}

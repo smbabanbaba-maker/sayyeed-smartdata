@@ -61,7 +61,8 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
  const phoneValid=/^0[789]\d{9}$/.test(phone);
  const valid=!!plan&&phoneValid;
  function review(p:DataOption|undefined){
-  if(!p||!phoneValid||!fresh||p.enabled===false)return;
+  if(!p||!phoneValid)return;
+  if(!fresh||p.enabled===false){setNotice('This plan is currently unavailable for purchase. Please refresh availability or try again later. No money has been deducted.');return;}
   setNotice('');
   if(!p.sku){setNotice('We cannot complete this purchase right now. Please try again shortly. No money has been deducted.');return;}
   setOrder({service:'Data',network:p.network,phone,amount:p.price,sku:p.sku,bundle:p.title,ref:crypto.randomUUID(),customerData:true,ported});
@@ -84,7 +85,7 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
    {error&&<button type="button" className="ds-refresh" onClick={refresh}>Refresh availability</button>}
    <div className={'dataplans ds-grid ds-cols-'+columns} role="group" aria-label="Data plans">{filtered.map(p=>{
     const selected=p.id===chosen,info=describeDataPlan(p.title,p.network);
-    return <button type="button" className={'ds-plan '+(selected?'selected ':'')+(!info.unit?' ds-text-size':'')} key={p.id} disabled={!fresh||p.enabled===false} aria-pressed={selected} aria-label={p.title+' — ₦'+p.price.toLocaleString('en-NG')} title={p.title} onClick={e=>{setNotice('');setChosen(p.id);if(phoneValid)review(p);else e.currentTarget.form?.reportValidity()}}>
+    return <button type="button" className={'ds-plan '+(selected?'selected ':'')+(!info.unit?' ds-text-size':'')} key={p.id} aria-pressed={selected} aria-disabled={!fresh||p.enabled===false} aria-label={p.title+' — ₦'+p.price.toLocaleString('en-NG')} title={p.title} onClick={e=>{setChosen(p.id);if(!fresh||p.enabled===false){setNotice('This plan is currently unavailable for purchase. Please refresh availability or try again later. No money has been deducted.');return;}setNotice('');if(phoneValid)review(p);else e.currentTarget.form?.reportValidity()}}>
      <strong>{info.size}{info.unit&&<span className="ds-unit">{info.unit}</span>}</strong>
      <small className="ds-validity">{info.validity}</small>
      <b>₦{p.price.toLocaleString('en-NG')}</b>

@@ -6,7 +6,8 @@ import type {User} from '@supabase/supabase-js';
 import {supabase} from './account';
 type Props={user:User;dark:boolean;hidden:boolean;setDark:(v:boolean)=>void;setHidden:(v:boolean)=>void;go:(v:string)=>void;operator?:boolean;signOut:()=>Promise<void>};
 export default function SettingsPanel({user,dark,hidden,setDark,setHidden,go,signOut,operator}:Props){
- const [pinOpen,togglePin]=useState(false);\n const [openGroup,setOpenGroup]=useState('Account');
+ const [pinOpen,togglePin]=useState(false);
+ const [openGroup,setOpenGroup]=useState('Account');
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[passwordOpen,setPasswordOpen]=useState(false);
  async function changePassword(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;const f=new FormData(e.currentTarget);const current=String(f.get('current')||''),next=String(f.get('next')||'');if(next.length<6||next!==String(f.get('confirm'))||next===current){setMessage('Choose a different password of at least 6 characters and confirm it.');return;}if(!user.email){setMessage('Email authentication is unavailable.');return;}setBusy(true);setMessage('');try{const a=await supabase().auth.signInWithPassword({email:user.email,password:current});if(a.error)throw a.error;const b=await supabase().auth.updateUser({password:next});if(b.error)throw b.error;setPasswordOpen(false);setMessage('Password changed successfully.');}catch{setMessage('Unable to change password. Check your current password or account security requirements.');}finally{setBusy(false);}}
  const [passkeys,setPasskeys]=useState<{id:string;friendly_name?:string|null}[]>([]),[passkeyOpen,setPasskeyOpen]=useState(false);

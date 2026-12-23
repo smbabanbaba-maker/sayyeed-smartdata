@@ -62,6 +62,11 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [problem, setProblem] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [emailValid, setEmailValid] = useState(false);
+  const [fingerprintPrompt,setFingerprintPrompt]=useState(false);
+  const [fingerprintBusy,setFingerprintBusy]=useState(false);
+  const [fingerprintMessage,setFingerprintMessage]=useState('');
+  const [neverAskFingerprint,setNeverAskFingerprint]=useState(false);
+
 
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('account');
@@ -76,6 +81,54 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if(!session?.user || typeof window==='undefined')return;
+    const key='sy_fingerprint_prompt_never_'+session.user.id;
+    if(localStorage.getItem(key)==='1'||sessionStorage.getItem('sy_fingerprint_prompt_later_'+session.user.id)==='1')return;
+    let active=true;
+    void (async()=>{
+      try{
+        const {data,error}=await auth().passkey.list();
+        if(!active)return;
+        if(!error && data?.length)return;
+        setFingerprintPrompt(true);
+      }catch{
+        if(active)setFingerprintPrompt(true);
+      }
+    })();
+    return()=>{active=false};
+  },[session?.user.id]);
+
+  async function enableFingerprint(){
+    if(fingerprintBusy)return;
+    if(!window.isSecureContext||!window.PublicKeyCredential){
+      setFingerprintMessage('Fingerprint passkeys need a supported browser and HTTPS. Open EL SAYYEED SUB in Chrome.');
+      return;
+    }
+    if(!session?.user.email_confirmed_at){
+      setFingerprintMessage('Please verify your email before registering a fingerprint passkey.');
+      return;
+    }
+    setFingerprintBusy(true);setFingerprintMessage('');
+    try{
+      const {data,error}=await auth().registerPasskey();
+      if(error)throw error;
+      if(!data?.id)throw new Error('The device did not confirm passkey registration.');
+      localStorage.setItem('sy_fingerprint_prompt_never_'+session.user.id,'1');
+      setFingerprintPrompt(false);
+    }catch(error){
+      const detail=error instanceof Error?error.message:String(error);
+      setFingerprintMessage(detail.toLowerCase().includes('passkey_disabled')
+        ?'Fingerprint setup is not enabled on the app server yet. Please try again later.'
+        :'Fingerprint setup was not completed. Make sure a screen lock or fingerprint is set up on this phone, then try again.');
+    }finally{setFingerprintBusy(false)}
+  }
+
+  function laterFingerprint(){
+    if(session?.user.id)sessionStorage.setItem('sy_fingerprint_prompt_later_'+session.user.id,'1');
+    setFingerprintPrompt(false);
+  }
 
   function switchTo(next: Mode) {
     setMode(next);
@@ -159,7 +212,20 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   }
 
   if (!ready) return <main className="account-screen auth-splash" role="status"><div className="auth-splash-inner"><div className="sy-splash-orbit" aria-hidden="true"><svg className="sy-orbit-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="3.5"/><circle cx="60" cy="60" r="54" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="110 230"/></svg><span className="auth-mark"><svg viewBox="0 0 64 64" width="64" height="64" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff315b" strokeWidth="5" strokeLinecap="round"/></svg></span></div><strong>EL SAYYEED SUB</strong><small>Fast • Secure • Reliable</small><span className="auth-splash-track"><i/></span><span className="auth-sr-only">Opening your account</span></div></main>;
-  if (ready && session && mode!=='recovery') return children(session.user, signOut);
+  if (ready && session && mode!=='recovery') return <>
+    {children(session.user, signOut)}
+    {fingerprintPrompt&&<div className="sy-fingerprint-backdrop" role="presentation">
+      <section className="sy-fingerprint-dialog" role="dialog" aria-modal="true" aria-labelledby="sy-fingerprint-title">
+        <div className="sy-fingerprint-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg></div>
+        <h2 id="sy-fingerprint-title">Use Fingerprint</h2>
+        <p>Sign in and pay faster — without your PIN.</p>
+        <button type="button" className="sy-fingerprint-enable" disabled={fingerprintBusy} onClick={()=>void enableFingerprint()}>{fingerprintBusy?'Setting up…':'Enable Fingerprint'}</button>
+        {fingerprintMessage&&<p className="sy-fingerprint-error" role="status">{fingerprintMessage}</p>}
+        <button type="button" className="sy-fingerprint-later" disabled={fingerprintBusy} onClick={laterFingerprint}>Maybe later</button>
+        <label className="sy-fingerprint-never"><input type="checkbox" checked={neverAskFingerprint} onChange={e=>{const v=e.target.checked;setNeverAskFingerprint(v);if(v&&session?.user.id)localStorage.setItem('sy_fingerprint_prompt_never_'+session.user.id,'1');else if(session?.user.id)localStorage.removeItem('sy_fingerprint_prompt_never_'+session.user.id)}}/> Don't show this again</label>
+      </section>
+    </div>}
+  </>;
   const title = { login: 'Login', register: 'Create account',forgot:'Send reset link',recovery:'Update password' }[mode];
   return <main className={"account-screen auth-mode-"+mode}>
     <div className="auth-decor" aria-hidden="true"><svg viewBox="0 0 400 900" preserveAspectRatio="none"><defs><linearGradient id="waveRed" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff003f"/><stop offset=".5" stopColor="#a50025"/><stop offset="1" stopColor="#ff315b"/></linearGradient><linearGradient id="waveLight"><stop stopColor="#ff1647"/><stop offset=".55" stopColor="#fff0f4"/><stop offset="1" stopColor="#ff1647"/></linearGradient></defs><path d="M-30 100C100 40 110 320 265 240S420 115 460 120" fill="none" stroke="url(#waveRed)" strokeWidth="55"/><path d="M-30 80C110 35 115 295 265 220S420 90 460 100" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-30 305C115 190 180 460 430 270" fill="none" stroke="url(#waveRed)" strokeWidth="36"/><path d="M-30 290C115 175 180 445 430 255" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-20 790C120 675 200 970 430 770" fill="none" stroke="#ffb2c8" strokeWidth="65"/><path d="M-20 825C120 710 200 1000 430 805" fill="none" stroke="url(#waveRed)" strokeWidth="52"/><path d="M-20 810C120 695 200 985 430 790" fill="none" stroke="url(#waveLight)" strokeWidth="3"/></svg><i/><i/></div>

@@ -49,3 +49,44 @@
 .ds-skel-val{width:38%;height:10px}
 .ds-skel-price{width:62%;height:13px}
 @media(prefers-reduced-motion:reduce){.ds-orbit-ring,.ds-orbit-core,.ds-skel-card i{animation:none}}
+
+/* Clearer data bundle typography, red prices and a restrained plan-card pulse. */
+@keyframes dsPlanPulse{
+  0%,100%{border-color:rgba(169,0,46,.16);box-shadow:0 3px 10px rgba(121,0,24,.045)}
+  50%{border-color:rgba(220,0,55,.48);box-shadow:0 5px 16px rgba(169,0,46,.13)}
+}
+@keyframes dsPricePulse{
+  0%,100%{text-shadow:0 0 0 rgba(190,0,45,0)}
+  50%{text-shadow:0 0 10px rgba(190,0,45,.2)}
+}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan{
+  border:1px solid rgba(169,0,46,.2)!important;
+  animation:dsPlanPulse 3.2s ease-in-out infinite;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan>strong{
+  font-size:clamp(23px,5vw,31px)!important;
+  font-weight:850!important;
+  letter-spacing:-.8px!important;
+  line-height:1.08!important;
+  color:#790018!important;
+}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan>b{
+  color:#c40032!important;
+  font-size:clamp(16px,3.8vw,19px)!important;
+  font-weight:850!important;
+  letter-spacing:-.2px;
+  animation:dsPricePulse 2.4s ease-in-out infinite;
+}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan:active{
+  transform:scale(.975);
+}
+.shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan.selected{
+  border:2px solid #b00030!important;
+  background:linear-gradient(145deg,#fff 0%,#fff5f7 100%)!important;
+  box-shadow:0 5px 18px rgba(169,0,46,.18)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan,
+  .shell.servicepremium .content>.customer-data-shop.buydatareference.data-shop .ds-grid>button.ds-plan>b{animation:none!important}
+}

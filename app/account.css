@@ -427,3 +427,12 @@
 @keyframes sy-fp-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes sy-fp-shine{0%,65%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.sy-fingerprint-backdrop,.sy-fingerprint-dialog,.sy-fingerprint-icon,.sy-fingerprint-icon svg,.sy-fingerprint-dialog:before{animation:none!important}.sy-fingerprint-enable{transition:none!important}}
+
+/* Fingerprint artwork is also an action, not a decorative-only icon. */
+button.sy-fingerprint-icon{
+  appearance:none;-webkit-appearance:none;border:0;padding:0;margin:0 auto 16px;
+  display:grid;place-items:center;cursor:pointer;touch-action:manipulation;
+  pointer-events:auto;position:relative;z-index:2;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,.025) 68%,transparent 70%);
+}
+button.sy-fingerprint-icon:disabled{opacity:.65;cursor:wait}
+button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5px}

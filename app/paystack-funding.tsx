@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './account';
 import { DVA_CONSENT_TEXT } from '../lib/paystack-enrollment';
 
-type FundingState = { state: string; bank?: string; number?: string; name?: string; pilot?: boolean;
+type FundingState = { state: string; bank?: string; number?: string; name?: string; cached?: boolean; pilot?: boolean;
   autoRequested?: boolean; canTransfer?: boolean; creditPolicy?: 'gross'|'net'; maxKobo?: number; dailyKobo?: number };
 const money = (kobo: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(kobo/100);
 const statuses: Record<string,string> = {
@@ -18,7 +18,7 @@ const statuses: Record<string,string> = {
 };
 
 export function usePaystackFunding(userId: string) {
-  const [result, setResult] = useState<FundingState>({ state: 'loading' });
+  const cacheKey='sayyeed:bank-account:'+userId;\n  const [result, setResult] = useState<FundingState>(()=>{if(typeof window==='undefined')return {state:'loading'};try{const raw=sessionStorage.getItem(cacheKey);const saved=raw?JSON.parse(raw) as FundingState:null;return saved?.number?{...saved,state:'ready',canTransfer:true,cached:true}:{state:'loading'}}catch{return {state:'loading'}}});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const controller = useRef<AbortController|null>(null);
@@ -50,10 +50,10 @@ export function usePaystackFunding(userId: string) {
         setResult({state:'pending'});
         next = await request({ automatic: true });
       }
-      if (!signal?.aborted) setResult(next);
-    } catch { if (!signal?.aborted) setResult({ state: 'unavailable' }); }
+      if (!signal?.aborted) {\n        if(next.state==='ready'&&next.canTransfer&&next.number){const saved={state:'ready',bank:next.bank,number:next.number,name:next.name,canTransfer:true};try{sessionStorage.setItem(cacheKey,JSON.stringify(saved))}catch{}}\n        else if(next.state==='disabled'||next.state==='unavailable'||next.state==='review'){try{sessionStorage.removeItem(cacheKey)}catch{}}\n        setResult(next);\n      }
+    } catch { if (!signal?.aborted) setResult(current=>current.cached?current:{ state: 'unavailable' }); }
     finally { if (!signal?.aborted) { running.current = false; setBusy(false); } }
-  }, [userId]);
+  }, [userId,cacheKey]);
   useEffect(() => {
     const abort = new AbortController();
     controller.current = abort; running.current = false; autoAttempted.current = false; polls.current = 0;

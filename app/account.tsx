@@ -91,7 +91,10 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
       try{
         const {data,error}=await auth().passkey.list();
         if(!active)return;
-        if(!error && data?.length)return;
+        if(!error && Array.isArray(data) && data.length>0){
+          localStorage.setItem(key,'1');
+          return;
+        }
         setFingerprintPrompt(true);
       }catch{
         if(active)setFingerprintPrompt(true);

@@ -18,7 +18,8 @@ const statuses: Record<string,string> = {
 };
 
 export function usePaystackFunding(userId: string) {
-  const cacheKey='sayyeed:bank-account:'+userId;\n  const [result, setResult] = useState<FundingState>(()=>{if(typeof window==='undefined')return {state:'loading'};try{const raw=sessionStorage.getItem(cacheKey);const saved=raw?JSON.parse(raw) as FundingState:null;return saved?.number?{...saved,state:'ready',canTransfer:true,cached:true}:{state:'loading'}}catch{return {state:'loading'}}});
+  const cacheKey='sayyeed:bank-account:'+userId;
+  const [result, setResult] = useState<FundingState>(()=>{if(typeof window==='undefined')return {state:'loading'};try{const raw=sessionStorage.getItem(cacheKey);const saved=raw?JSON.parse(raw) as FundingState:null;return saved?.number?{...saved,state:'ready',canTransfer:true,cached:true}:{state:'loading'}}catch{return {state:'loading'}}});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const controller = useRef<AbortController|null>(null);
@@ -50,7 +51,11 @@ export function usePaystackFunding(userId: string) {
         setResult({state:'pending'});
         next = await request({ automatic: true });
       }
-      if (!signal?.aborted) {\n        if(next.state==='ready'&&next.canTransfer&&next.number){const saved={state:'ready',bank:next.bank,number:next.number,name:next.name,canTransfer:true};try{sessionStorage.setItem(cacheKey,JSON.stringify(saved))}catch{}}\n        else if(next.state==='disabled'||next.state==='unavailable'||next.state==='review'){try{sessionStorage.removeItem(cacheKey)}catch{}}\n        setResult(next);\n      }
+      if (!signal?.aborted) {
+        if(next.state==='ready'&&next.canTransfer&&next.number){const saved={state:'ready',bank:next.bank,number:next.number,name:next.name,canTransfer:true};try{sessionStorage.setItem(cacheKey,JSON.stringify(saved))}catch{}}
+        else if(next.state==='disabled'||next.state==='unavailable'||next.state==='review'){try{sessionStorage.removeItem(cacheKey)}catch{}}
+        setResult(next);
+      }
     } catch { if (!signal?.aborted) setResult(current=>current.cached?current:{ state: 'unavailable' }); }
     finally { if (!signal?.aborted) { running.current = false; setBusy(false); } }
   }, [userId,cacheKey]);

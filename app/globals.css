@@ -1063,3 +1063,21 @@ button:active:not(:disabled){transform:scale(.97)}
   .sy-orbit-ring,.sy-orbit-core,.sy-skel-line,.sy-splash-orbit .auth-mark,.sy-logo-snap img,.sy-logo-snap svg,.sy-view-enter,.sy-bal-skel,.pay-sheet-result-icon.ok,.pay-sheet-result-icon.wait,.pay-sheet-result-icon.fail{animation:none!important}
   button:active:not(:disabled){transform:none!important}
 }
+
+/* Profile layout: clear section order and consistent spacing. */
+.shell.refmode .sd-profile-groups{display:grid;gap:15px;width:100%;min-width:0}
+.shell.refmode .sd-profile-group{display:grid;gap:7px;min-width:0}
+.shell.refmode .sd-profile-group-heading{display:flex;align-items:center;gap:9px;margin:0 4px!important;color:#fff!important;font-size:12px!important;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.shell.refmode .sd-profile-group-heading:before{content:"";display:block;width:4px;height:15px;border-radius:8px;background:#ff315b;box-shadow:0 0 8px #ff315b88}
+.shell.refmode .sd-setting-group{overflow:hidden}
+.shell.refmode .sd-setting-row{transition:background .18s ease,transform .18s ease}
+.shell.refmode .sd-setting-row:not(:disabled):active{background:#fff0f4!important}
+.shell.refmode .sd-setting-row:focus-visible{outline:2px solid #ff315b!important;outline-offset:-2px;border-radius:9px!important}
+@media(max-width:600px){
+ .shell.refmode .sd-settings{gap:11px}
+ .shell.refmode .sd-settings-hero{padding:17px 14px}
+ .shell.refmode .sd-profile-groups{gap:13px}
+ .shell.refmode .sd-profile-group{gap:6px}
+ .shell.refmode .sd-setting-group{padding:3px 9px}
+ .shell.refmode .sd-setting-row{min-height:50px;padding:8px 2px}
+}

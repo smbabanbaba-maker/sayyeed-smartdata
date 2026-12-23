@@ -375,3 +375,55 @@
 .sy-fingerprint-never input{width:19px;height:19px;accent-color:#e6003d;margin:0}
 .sy-fingerprint-dialog .sy-fingerprint-error{margin:0 0 5px;color:#ff9db6;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:380px){.sy-fingerprint-dialog{padding:25px 18px 20px;border-radius:24px}.sy-fingerprint-icon{width:70px;height:70px}.sy-fingerprint-icon svg{width:66px;height:66px}}
+
+/* EL SAYYEED SUB branded fingerprint prompt — burgundy theme and motion */
+.sy-fingerprint-backdrop{
+  background:rgba(35,0,12,.70)!important;
+  backdrop-filter:blur(4px)!important;
+  -webkit-backdrop-filter:blur(4px)!important;
+  animation:sy-fp-backdrop-in .28s ease-out both;
+}
+.sy-fingerprint-dialog{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(255,105,145,.30),transparent 48%),
+    radial-gradient(ellipse at 100% 100%,rgba(110,0,35,.72),transparent 55%),
+    linear-gradient(155deg,#8d0027 0%,#65001d 52%,#410013 100%)!important;
+  border:1px solid rgba(255,178,198,.30)!important;
+  box-shadow:0 24px 75px rgba(25,0,8,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  animation:sy-fp-dialog-in .42s cubic-bezier(.2,.8,.2,1) both;
+  overflow:hidden;
+  position:relative;
+}
+.sy-fingerprint-dialog:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.20;
+  background:linear-gradient(125deg,transparent 15%,rgba(255,255,255,.18) 48%,transparent 70%);
+  transform:translateX(-110%);animation:sy-fp-shine 3.8s ease-in-out 1s infinite;
+}
+.sy-fingerprint-icon{
+  color:#fff!important;
+  width:90px!important;height:90px!important;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,.025) 68%,transparent 70%);
+  filter:drop-shadow(0 0 12px rgba(255,115,153,.45));
+  animation:sy-fp-pulse 2s ease-in-out infinite;
+}
+.sy-fingerprint-icon svg{width:74px!important;height:74px!important;stroke:#fff;animation:sy-fp-float 2.8s ease-in-out infinite}
+.sy-fingerprint-dialog h2{color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.20)}
+.sy-fingerprint-dialog>p{color:#ffe0e9!important}
+.sy-fingerprint-enable{
+  background:linear-gradient(105deg,#ff174f 0%,#d9003d 48%,#a90032 100%)!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  box-shadow:0 9px 24px rgba(20,0,8,.25),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
+}
+.sy-fingerprint-enable:active{transform:scale(.975);filter:brightness(1.12)}
+.sy-fingerprint-dialog .sy-fingerprint-later{color:#ffe0e9!important}
+.sy-fingerprint-never{color:#ffd2df!important}
+.sy-fingerprint-never input{accent-color:#ff2459!important}
+.sy-fingerprint-dialog .sy-fingerprint-error{color:#fff0a8!important}
+@keyframes sy-fp-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes sy-fp-dialog-in{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sy-fp-pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px rgba(255,140,170,.25))}50%{transform:scale(1.055);filter:drop-shadow(0 0 14px rgba(255,140,170,.7))}}
+@keyframes sy-fp-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes sy-fp-shine{0%,65%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.sy-fingerprint-backdrop,.sy-fingerprint-dialog,.sy-fingerprint-icon,.sy-fingerprint-icon svg,.sy-fingerprint-dialog:before{animation:none!important}.sy-fingerprint-enable{transition:none!important}}

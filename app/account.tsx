@@ -118,10 +118,18 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
       localStorage.setItem('sy_fingerprint_prompt_never_'+session.user.id,'1');
       setFingerprintPrompt(false);
     }catch(error){
-      const detail=error instanceof Error?error.message:String(error);
-      setFingerprintMessage(detail.toLowerCase().includes('passkey_disabled')
-        ?'Fingerprint setup is not enabled on the app server yet. Please try again later.'
-        :'Fingerprint setup was not completed. Make sure a screen lock or fingerprint is set up on this phone, then try again.');
+      const e=error as {message?:unknown;code?:unknown;name?:unknown};
+      const code=typeof e?.code==='string'?e.code:'';
+      const detail=typeof e?.message==='string'?e.message:error instanceof Error?error.message:String(error);
+      if(code==='passkey_disabled'||detail.toLowerCase().includes('passkey_disabled')){
+        setFingerprintMessage('Passkey authentication is disabled in Supabase. Enable it in Authentication → Passkeys and set the RP ID and allowed origin for elsayyeedsub.com.ng.');
+      }else if(code==='webauthn_credential_exists'){
+        setFingerprintMessage('A passkey for this device is already registered to this account. Check the passkey list in Profile → Biometric authentication.');
+      }else if(detail.toLowerCase().includes('notallowederror')||detail.toLowerCase().includes('cancel')){
+        setFingerprintMessage('The phone cancelled or did not complete the fingerprint prompt. Check that a screen lock or fingerprint is configured, then try again.');
+      }else{
+        setFingerprintMessage('Passkey error'+(code?' ('+code+')':'')+': '+detail.slice(0,220));
+      }
     }finally{setFingerprintBusy(false)}
   }
 

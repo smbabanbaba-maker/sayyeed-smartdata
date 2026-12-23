@@ -1,0 +1,11 @@
+.brand-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4f7f8;color:#172c28;animation:brand-splash-in .24s ease-out both}
+.brand-splash-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+.brand-splash-logo{width:104px;height:104px;object-fit:contain;border-radius:24px;box-shadow:0 12px 36px rgba(52,0,12,.16);animation:brand-logo-float 1.35s ease-in-out infinite alternate}
+.brand-splash-name{margin-top:22px;font-size:17px;font-weight:800;letter-spacing:2.6px}
+.brand-splash-caption{margin-top:7px;font-size:11px;letter-spacing:1.2px;color:#64748b}
+.brand-splash-track{width:112px;height:3px;margin-top:27px;overflow:hidden;border-radius:99px;background:#e3e9eb}
+.brand-splash-track span{display:block;width:42%;height:100%;border-radius:inherit;background:#d00032;animation:brand-splash-progress .85s ease-in-out infinite}
+@keyframes brand-splash-progress{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@keyframes brand-logo-float{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes brand-splash-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-splash,.brand-splash-logo,.brand-splash-track span{animation:none}}

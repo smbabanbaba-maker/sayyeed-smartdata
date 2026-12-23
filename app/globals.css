@@ -1162,3 +1162,24 @@ button:active:not(:disabled){transform:scale(.97)}
 .shell.dark .nav,.shell.dark .bottom button,.shell.dark .service small,.shell.dark .sd-setting-copy small{color:var(--muted)}
 .shell.dark .nav.active,.shell.dark .bottom .active{background:#d00032;color:#fff}
 .shell.dark .refquick button,.shell.dark .refservices strong{color:var(--ink)}
+
+/* Profile settings: keep each icon and its text firmly left-aligned. */
+.shell.refmode .sd-setting-row{
+  justify-content:flex-start!important;
+  text-align:left!important;
+}
+.shell.refmode .sd-setting-row>.sd-setting-icon{
+  margin-left:0!important;
+  margin-right:0!important;
+  flex:0 0 36px!important;
+}
+.shell.refmode .sd-setting-row>.sd-setting-copy{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  text-align:left!important;
+  justify-items:start!important;
+}
+.shell.refmode .sd-setting-row>.sd-setting-arrow{
+  margin-left:auto!important;
+  flex:0 0 auto!important;
+}

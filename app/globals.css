@@ -1153,3 +1153,12 @@ button:active:not(:disabled){transform:scale(.97)}
  .shell.refmode .sd-setting-copy strong{font-size:12.5px!important}
  .shell.refmode .sd-setting-copy small{font-size:10px!important}
 }
+
+/* Functional appearance themes: dark=true is genuinely dark; light mode uses the existing light palette. */
+.shell.dark{--bg:#101418;--card:#192127;--ink:#edf2f7;--muted:#a5b1bc;--line:#303b44;--accent:#d00032;color:var(--ink);background:var(--bg)}
+.shell.dark aside,.shell.dark header,.shell.dark .bottom{background:var(--card);color:var(--ink);border-color:var(--line)}
+.shell.dark .panel,.shell.dark .smart,.shell.dark .service,.shell.dark .sd-setting-row,.shell.dark .refservices{background:var(--card);color:var(--ink);border-color:var(--line)}
+.shell.dark input,.shell.dark select,.shell.dark textarea{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.shell.dark .nav,.shell.dark .bottom button,.shell.dark .service small,.shell.dark .sd-setting-copy small{color:var(--muted)}
+.shell.dark .nav.active,.shell.dark .bottom .active{background:#d00032;color:#fff}
+.shell.dark .refquick button,.shell.dark .refservices strong{color:var(--ink)}

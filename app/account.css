@@ -360,3 +360,18 @@
 @media(max-height:740px){.account-screen.auth-mode-login{padding-top:15px;padding-bottom:20px}.account-screen.auth-mode-login .auth-mast{padding-bottom:12px}.auth-biometric-preview{margin:10px 0;gap:4px}.auth-or{margin:8px auto}.auth-login-benefits{margin-top:16px}.account-screen.auth-mode-login .auth-login-heading{margin-bottom:10px}}
 
 .wallet-enrollment-consent{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:12px;line-height:1.5;color:inherit;text-align:left}.wallet-enrollment-consent input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;flex:0 0 18px;accent-color:#e91b48}
+
+/* First-login fingerprint enrollment dialog */
+.sy-fingerprint-backdrop{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.sy-fingerprint-dialog{width:min(100%,390px);box-sizing:border-box;border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:30px 24px 24px;background:#1d1d1f;color:#fff;text-align:center;box-shadow:0 22px 80px #0008;display:flex;flex-direction:column;align-items:center;gap:0}
+.sy-fingerprint-icon{width:82px;height:82px;display:grid;place-items:center;color:#080808;margin:0 auto 16px}
+.sy-fingerprint-icon svg{width:76px;height:76px}
+.sy-fingerprint-dialog h2{font-size:clamp(23px,6vw,29px);line-height:1.2;margin:0 0 12px;font-weight:750;letter-spacing:-.6px;color:#fff}
+.sy-fingerprint-dialog>p{font-size:15px;line-height:1.45;color:#a9a9b0;margin:0 0 30px}
+.sy-fingerprint-enable{width:100%;min-height:58px;border:0;border-radius:15px;background:linear-gradient(110deg,#f00043,#9b0029);color:#fff;font-size:17px;font-weight:750;cursor:pointer;touch-action:manipulation;position:relative;z-index:1}
+.sy-fingerprint-enable:disabled{opacity:.65;cursor:wait}
+.sy-fingerprint-dialog .sy-fingerprint-later{border:0;background:transparent;color:#b7b7be;font-size:16px;font-weight:600;padding:17px 20px 12px;cursor:pointer;touch-action:manipulation}
+.sy-fingerprint-never{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:13px;color:#a9a9b0;font-size:13px;cursor:pointer}
+.sy-fingerprint-never input{width:19px;height:19px;accent-color:#e6003d;margin:0}
+.sy-fingerprint-dialog .sy-fingerprint-error{margin:0 0 5px;color:#ff9db6;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:380px){.sy-fingerprint-dialog{padding:25px 18px 20px;border-radius:24px}.sy-fingerprint-icon{width:70px;height:70px}.sy-fingerprint-icon svg{width:66px;height:66px}}

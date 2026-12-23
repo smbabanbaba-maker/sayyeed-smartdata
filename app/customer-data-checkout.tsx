@@ -98,7 +98,6 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
      <strong>{info.size}{info.unit&&<span className="ds-unit">{info.unit}</span>}</strong>
      <small className="ds-validity">{info.validity}</small>
      <b>₦{p.price.toLocaleString('en-NG')}</b>
-     {info.detail&&<span className="ds-plan-category">{info.detail}</span>}
     </button>;
    })}</div>}
    {offers!==null&&!filtered.length&&<p className="ds-empty" role="status">No matching plans.</p>}

@@ -1081,3 +1081,24 @@ button:active:not(:disabled){transform:scale(.97)}
  .shell.refmode .sd-setting-group{padding:3px 9px}
  .shell.refmode .sd-setting-row{min-height:50px;padding:8px 2px}
 }
+
+
+/* Minimal Profile: one clean vertical panel, no stacked decorative cards. */
+.shell.refmode .sd-profile-groups{display:grid;gap:0;width:100%;max-width:720px;margin:0 auto;background:#fff;border:1px solid #f1dce3;border-radius:17px;overflow:hidden;box-shadow:0 8px 26px #34000c18}
+.shell.refmode .sd-profile-group{display:grid;gap:0;padding:13px 14px 8px}
+.shell.refmode .sd-profile-group+.sd-profile-group{border-top:1px solid #f0e5e9}
+.shell.refmode .sd-profile-group-heading{margin:0 0 6px!important;color:#a50025!important;font-size:11px!important;letter-spacing:1px;font-weight:800}
+.shell.refmode .sd-profile-group-heading:before{display:none}
+.shell.refmode .sd-setting-group{display:grid;gap:0;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+.shell.refmode .sd-setting-row{display:flex;min-height:43px;padding:7px 1px;gap:10px;border-bottom:1px solid #f3edf0!important}
+.shell.refmode .sd-setting-row:last-child{border-bottom:0!important}
+.shell.refmode .sd-setting-icon{width:27px;height:27px;border:0!important;border-radius:8px;font-size:15px;background:#fff0f4!important;color:#a50025!important}
+.shell.refmode .sd-setting-row strong{font-size:12px!important;color:#242024!important}
+.shell.refmode .sd-setting-row small{font-size:10px!important;color:#777!important}
+.shell.refmode .sd-setting-row>b{color:#a50025!important}
+.shell.refmode .sd-setting-form{padding:10px 0}
+@media(max-width:600px){
+ .shell.refmode .sd-profile-groups{border-radius:14px}
+ .shell.refmode .sd-profile-group{padding:11px 11px 6px}
+ .shell.refmode .sd-setting-row{min-height:42px}
+}

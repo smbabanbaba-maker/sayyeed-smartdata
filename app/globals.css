@@ -1183,3 +1183,20 @@ button:active:not(:disabled){transform:scale(.97)}
   margin-left:auto!important;
   flex:0 0 auto!important;
 }
+
+/* Move profile setting contents closer to the left edge of each card on mobile. */
+@media(max-width:600px){
+  .shell.refmode .sd-setting-row{
+    grid-template-columns:36px minmax(0,1fr) 14px!important;
+    padding-left:3px!important;
+    padding-right:8px!important;
+    column-gap:7px!important;
+  }
+  .shell.refmode .sd-setting-row>.sd-setting-icon{
+    margin-left:0!important;
+  }
+  .shell.refmode .sd-setting-row>.sd-setting-copy{
+    justify-self:start!important;
+    text-align:left!important;
+  }
+}

@@ -1200,3 +1200,39 @@ button:active:not(:disabled){transform:scale(.97)}
     text-align:left!important;
   }
 }
+
+/* Definitive mobile profile alignment: grid icon starts at the card's left inset. */
+@media screen and (max-width: 600px){
+  .shell.refmode .sd-settings .sd-setting-group > button.sd-setting-row{
+    display:grid!important;
+    grid-template-columns:36px minmax(0,1fr) 14px!important;
+    align-items:center!important;
+    justify-items:stretch!important;
+    padding:8px 8px 8px 3px!important;
+    column-gap:7px!important;
+    text-align:left!important;
+  }
+  .shell.refmode .sd-settings .sd-setting-group > button.sd-setting-row > .sd-setting-icon{
+    display:grid!important;
+    width:36px!important;
+    min-width:36px!important;
+    height:36px!important;
+    justify-self:start!important;
+    align-self:center!important;
+    margin:0!important;
+  }
+  .shell.refmode .sd-settings .sd-setting-group > button.sd-setting-row > .sd-setting-copy{
+    display:grid!important;
+    justify-self:start!important;
+    align-self:center!important;
+    min-width:0!important;
+    width:100%!important;
+    text-align:left!important;
+    justify-items:start!important;
+  }
+  .shell.refmode .sd-settings .sd-setting-group > button.sd-setting-row > .sd-setting-arrow{
+    justify-self:end!important;
+    margin:0!important;
+    text-align:right!important;
+  }
+}

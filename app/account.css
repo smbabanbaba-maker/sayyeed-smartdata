@@ -436,3 +436,9 @@ button.sy-fingerprint-icon{
 }
 button.sy-fingerprint-icon:disabled{opacity:.65;cursor:wait}
 button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5px}
+
+/* Registration logo and compact numeric credential fields */
+.account-screen .auth-mark img{display:block;width:100%;height:100%;object-fit:contain;border-radius:20px;filter:drop-shadow(0 5px 12px #ff174b35)}
+.account-screen.auth-mode-register .auth-panel form{gap:12px}
+.account-screen.auth-mode-register .auth-field .auth-password input{font-variant-numeric:tabular-nums;letter-spacing:.12em}
+.account-screen.auth-mode-register .auth-text-field input[name="username"]{text-transform:none}

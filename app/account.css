@@ -896,3 +896,32 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
  .account-screen.auth-mode-register *::before,
  .account-screen.auth-mode-register *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Login autofill: prevent the browser from painting a white field on the burgundy screen. */
+.account-screen.auth-mode-login .auth-panel input:-webkit-autofill,
+.account-screen.auth-mode-login .auth-panel input:-webkit-autofill:hover,
+.account-screen.auth-mode-login .auth-panel input:-webkit-autofill:focus,
+.account-screen.auth-mode-login .auth-panel input:-webkit-autofill:active,
+.account-screen.auth-mode-forgot .auth-panel input:-webkit-autofill,
+.account-screen.auth-mode-forgot .auth-panel input:-webkit-autofill:hover,
+.account-screen.auth-mode-forgot .auth-panel input:-webkit-autofill:focus,
+.account-screen.auth-mode-forgot .auth-panel input:-webkit-autofill:active,
+.account-screen.auth-mode-recovery .auth-panel input:-webkit-autofill,
+.account-screen.auth-mode-recovery .auth-panel input:-webkit-autofill:hover,
+.account-screen.auth-mode-recovery .auth-panel input:-webkit-autofill:focus,
+.account-screen.auth-mode-recovery .auth-panel input:-webkit-autofill:active{
+  -webkit-text-fill-color:#fff!important;
+  caret-color:#fff!important;
+  -webkit-box-shadow:0 0 0 1000px rgba(74,0,24,.98) inset!important;
+  box-shadow:0 0 0 1000px rgba(74,0,24,.98) inset!important;
+  border:1px solid rgba(255,255,255,.65)!important;
+  transition:background-color 999999s ease-out 0s!important;
+}
+.account-screen.auth-mode-login .auth-panel input,
+.account-screen.auth-mode-forgot .auth-panel input,
+.account-screen.auth-mode-recovery .auth-panel input{
+  color:#fff!important;
+  caret-color:#fff!important;
+  color-scheme:dark!important;
+}

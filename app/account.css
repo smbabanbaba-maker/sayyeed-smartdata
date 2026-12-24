@@ -451,3 +451,25 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 .account-screen.auth-mode-register .auth-panel .auth-submit{margin-top:7px!important;min-height:58px!important;border-radius:17px!important;background:linear-gradient(105deg,#f31650 0%,#b40036 58%,#65001e 100%)!important;box-shadow:0 10px 24px rgba(133,0,39,.18)!important}
 .account-screen.auth-mode-register .auth-footer{margin-top:18px!important}
 @media(max-width:540px){.account-screen.auth-mode-register{align-items:flex-start!important;padding:0 0 env(safe-area-inset-bottom)!important}.account-screen.auth-mode-register .auth-panel{padding:22px 20px max(26px,env(safe-area-inset-bottom))!important}.account-screen.auth-mode-register .auth-panel form{gap:13px!important}.account-screen.auth-mode-register .auth-panel input{height:54px!important}}
+
+/* Premium registration micro-interactions and inline agreement */
+.account-screen.auth-mode-register .auth-panel form{animation:sy-register-in .55s cubic-bezier(.2,.75,.25,1) both}
+.account-screen.auth-mode-register .auth-panel form>.auth-text-field{animation:sy-field-in .42s ease both}
+.account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(1){animation-delay:.03s}
+.account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(2){animation-delay:.07s}
+.account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(3){animation-delay:.11s}
+.account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(4){animation-delay:.15s}
+.account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(5){animation-delay:.19s}
+.account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(6){animation-delay:.23s}
+.account-screen.auth-mode-register .auth-panel form>.auth-field{animation:sy-field-in .42s ease both;animation-delay:.25s}
+.account-screen.auth-mode-register .auth-phone-wrap{display:flex;align-items:center}
+.account-screen.auth-mode-register .auth-phone-wrap .auth-country-code{position:absolute;left:48px;top:50%;transform:translateY(-50%);z-index:2;padding-right:9px;border-right:1px solid #eadde2;color:#8d1238;font-size:14px;font-weight:750;line-height:24px}
+.account-screen.auth-mode-register .auth-phone-wrap input{padding-left:104px!important}
+.account-screen.auth-mode-register .auth-terms{display:flex!important;align-items:flex-start;gap:10px!important;margin:2px 0 0;padding:12px 13px;border:1px solid #f0dce3;border-radius:14px;background:rgba(255,244,248,.78);font-size:12px!important;line-height:1.5!important;font-weight:500!important;color:#59434b!important;animation:sy-field-in .42s ease both;animation-delay:.28s}
+.account-screen.auth-mode-register .auth-terms input{appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 18px;width:18px!important;height:18px!important;min-height:18px;margin:1px 0 0;padding:0!important;accent-color:#c6003c;box-shadow:none!important}
+.account-screen.auth-mode-register .auth-terms a{color:#a90035;font-weight:750;text-decoration:underline;text-underline-offset:2px}
+.account-screen.auth-mode-register .auth-panel .auth-submit{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important}
+.account-screen.auth-mode-register .auth-panel .auth-submit:active{transform:scale(.975)!important;filter:brightness(1.08)}
+@keyframes sy-register-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sy-field-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.account-screen.auth-mode-register .auth-panel form,.account-screen.auth-mode-register .auth-panel form>.auth-text-field,.account-screen.auth-mode-register .auth-panel form>.auth-field,.account-screen.auth-mode-register .auth-terms{animation:none!important}}

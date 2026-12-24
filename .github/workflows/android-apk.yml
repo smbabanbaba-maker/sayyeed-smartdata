@@ -45,9 +45,13 @@ jobs:
           mkdir -p out
           printf '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body></body></html>' > out/index.html
 
-      - name: Generate Android project
+      - name: Generate Android project and official brand icons
         run: |
           npx cap add android
+          npm install --no-save @capacitor/assets sharp
+          mkdir -p assets
+          node -e "const sharp=require('sharp'); sharp('public/sayyeed-icon.svg').resize(1024,1024).png().toFile('assets/icon.png')"
+          npx capacitor-assets generate --android --iconBackgroundColor '#690020' --iconBackgroundColorDark '#350010'
           npx cap sync android
 
       - name: Build installable debug APK

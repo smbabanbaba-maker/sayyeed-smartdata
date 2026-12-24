@@ -33,6 +33,11 @@ jobs:
           npm install
           npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
 
+      - name: Prepare Capacitor web directory
+        run: |
+          mkdir -p out
+          printf '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body></body></html>' > out/index.html
+
       - name: Generate Android project
         run: |
           npx cap add android

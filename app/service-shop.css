@@ -108,11 +108,3 @@
 .service-directory-intro h1{margin:0 0 7px;font-size:clamp(21px,5.4vw,27px);line-height:1.15;font-weight:850;letter-spacing:-.5px}
 .service-directory-intro p{max-width:34rem;margin:0;color:rgba(255,255,255,.86);font-size:13px;line-height:1.5}
 
-/* Service availability labels sit above each icon, as requested. */
-.sp-directory-group .smartgrid>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:10px 7px 12px;min-width:0}
-.service-entry-caption{display:block;min-height:18px;max-width:100%;margin:0;font-size:12px;font-weight:750;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere}
-.sp-directory-group .smartgrid>button:nth-child(4n+1) .service-entry-caption{color:#b31243}
-.sp-directory-group .smartgrid>button:nth-child(4n+2) .service-entry-caption{color:#a85a08}
-.sp-directory-group .smartgrid>button:nth-child(4n+3) .service-entry-caption{color:#2865c7}
-.sp-directory-group .smartgrid>button:nth-child(4n) .service-entry-caption{color:#16804b}
-.service-entry-icon{margin-top:1px}

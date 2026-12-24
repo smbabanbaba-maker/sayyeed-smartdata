@@ -34,18 +34,14 @@ async function funding(req: Request, create: boolean) {
       const enrolled = hasEnrollmentConsent(user.user_metadata);
       if (!create) {
         const available = await availableBanks();
-        const requestedBank = user.user_metadata.paystack_dva_bank;
-        const selectedBank = isBank(requestedBank) ? requestedBank : 'wema-bank';
+        const selectedBank = 'wema-bank';
         return available.includes(selectedBank) ? reply({ state: 'missing', autoRequested: enrolled }) : reply({ state: 'unavailable' }, 503);
       }
       const input = await req.json().catch(() => null);
       if (!input || (input.automatic === true ? !enrolled : input.consent !== true)) return reply({ state: 'invalid' }, 400);
       const available = await availableBanks();
       // Old clients may still submit an explicit bank; new users use the default.
-      const requestedBank = input.automatic === true
-        ? (isBank(user.user_metadata.paystack_dva_bank) ? user.user_metadata.paystack_dva_bank : 'wema-bank')
-        : input.bank;
-      const selectedBank = isBank(requestedBank) && available.includes(requestedBank) ? requestedBank : undefined;
+      const selectedBank = available.includes('wema-bank') ? 'wema-bank' : undefined;
       if (!selectedBank) return reply({ state: 'bank-unavailable' }, 409);
       // Obtain and save an immutable claim before any external assignment request.
       const inserted = await db.from(accountTable).insert({

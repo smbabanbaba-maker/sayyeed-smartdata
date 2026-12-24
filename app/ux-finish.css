@@ -1,0 +1,80 @@
+/* EL SAYYEED SUB — final cross-screen UI refinement.
+   Additive overrides: preserve existing flows, data and provider integrations. */
+:root{--sy-brand:#b90035;--sy-deep:#510019;--sy-ink:#24151b;--sy-muted:#786871;--sy-line:#eee1e6;--sy-paper:#fff;--sy-soft:#fff7f9}
+html,body{max-width:100%;overflow-x:hidden}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.shell{--brand:var(--sy-brand);--brand-deep:var(--sy-deep);--brand-soft:#fff0f4;--surface:#fff;--surface-muted:#fff8fa;--text:var(--sy-ink);--muted:var(--sy-muted);--stroke:var(--sy-line);color:var(--sy-ink);background:linear-gradient(180deg,#fff8fa 0%,#fff 48%,#fff8fa 100%)}
+.shell main{min-width:0;max-width:100%;overflow-x:clip}
+.shell>main>header{position:sticky;top:0;z-index:12;min-height:64px;height:auto;padding:10px clamp(12px,2.5vw,28px);background:#fffdfef2;border-bottom:1px solid #f0e3e8;backdrop-filter:blur(16px)}
+.shell .content{width:100%;max-width:1160px;margin-inline:auto;padding:clamp(14px,2.4vw,28px) clamp(12px,2.5vw,28px) calc(112px + env(safe-area-inset-bottom,0px))}
+.shell .heading{align-items:flex-start;gap:14px;margin-bottom:16px}
+.shell .heading h1{color:var(--sy-ink);font-size:clamp(23px,3vw,32px);line-height:1.12;letter-spacing:-.9px;font-weight:800}
+.shell .heading p{max-width:58ch;color:var(--sy-muted);font-size:13px;line-height:1.55}
+.shell :is(.panel,.smart,.svc-card,.datahub,.data-shop,.techdirectory,.transactionhub,.sp-directory-group){border:1px solid var(--sy-line);border-radius:20px;box-shadow:0 5px 20px #51001908}
+.shell .servicegroup{margin:20px 0 24px}
+.shell .sectionhead{margin-bottom:11px}
+.shell .sectionhead h2,.shell .smartheading h2{font-size:15px;line-height:1.25;font-weight:800;letter-spacing:-.25px;color:var(--sy-ink)}
+.shell .hero{gap:14px;margin:18px 0 24px}
+.shell .wallet{border:1px solid #ffffff38;background:radial-gradient(circle at 92% 4%,#ed2857 0,transparent 34%),linear-gradient(125deg,#a90031 0%,#65001f 65%,#3e0016 100%);box-shadow:0 12px 28px #51001920}
+.shell .wallethead{color:#ffe4eb}
+.shell .wallet p{color:#ffe4eb}
+.shell .smart{border-radius:20px}
+.shell .service{min-width:0;border:1px solid var(--sy-line);border-radius:16px;background:#fff;color:var(--sy-ink);box-shadow:0 3px 12px #51001908}
+.shell .service:hover{border-color:#e5a9ba;box-shadow:0 8px 22px #51001910}
+.shell :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;border-color:#e9dce1;border-radius:12px;color:var(--sy-ink);background:#fff}
+.shell :is(input,select,textarea):focus{border-color:#b90035;box-shadow:0 0 0 3px #b9003514;outline:0}
+.shell :is(button.primary,.primary){background:linear-gradient(135deg,#cf0b43,#a50030);color:#fff;border:1px solid #a90031;border-radius:12px;box-shadow:0 5px 14px #b9003520}
+.shell :is(button.primary,.primary):disabled{opacity:.48;box-shadow:none}
+.shell :is(button.outline,.outline,.secondary){border-radius:12px}
+.shell a{color:#a90031}
+.shell .bottom{z-index:30;display:flex;gap:4px;align-items:center;justify-content:space-around;border:1px solid #f0dce3;border-bottom:0;border-radius:22px 22px 0 0;background:#fffafcf2;box-shadow:0 -8px 28px #51001912;backdrop-filter:blur(18px);padding:7px 5px max(8px,env(safe-area-inset-bottom))}
+.shell .bottom button{min-width:0;min-height:48px;flex:1;gap:4px;border:0;border-radius:14px;color:#66545c;font-weight:650}
+.shell .bottom button.active{background:linear-gradient(145deg,#d20a43,#850020);color:#fff;box-shadow:0 5px 15px #b9003538}
+.shell .bottom button span{font-size:11px;line-height:1.15}
+.shell .transactionhub{padding:clamp(10px,2vw,20px);background:#fff}
+.shell .transactionhub .sdanalytics-hero{border-radius:20px}
+.shell .transactionhub .sdanalytics-controls{min-width:0}
+.shell .transactionhub .sdanalytics-metrics>div{padding:14px;border-radius:16px}
+.shell .transactionhub :is(table,th,td){max-width:100%}
+.shell .techdirectory .directory-intro{padding:8px 4px 14px}
+.shell .techdirectory .sp-directory-group{overflow:hidden}
+.shell .techdirectory .sp-directory-group .smartgrid>button{min-width:0}
+.shell .sp-directory-group .smartgrid button small{overflow-wrap:anywhere}
+.shell .us-banner{box-shadow:inset 0 0 0 1px #ffffff18}
+.shell :is(.svc-card,.datahub,.data-shop){min-width:0;overflow-wrap:anywhere}
+.shell :is(.svc-card,.datahub) :is(button,input,select){min-width:0}
+.shell footer{padding:22px 4px 10px;color:#8a737c;font-size:11px}
+@media(min-width:801px){
+ .shell aside{background:#fff;border-right:1px solid var(--sy-line);box-shadow:4px 0 22px #51001905}
+ .shell aside .brand>b{background:linear-gradient(145deg,#d20a43,#70001e);color:#fff}
+ .shell .nav{border-radius:12px}
+ .shell .nav.active{background:#fff0f4;color:#a90031}
+}
+@media(max-width:800px){
+ .shell>main>header{position:sticky;top:0;min-height:58px;padding:7px 12px}
+ .shell .content{padding:12px 12px calc(108px + env(safe-area-inset-bottom,0px))}
+ .shell .hero{grid-template-columns:1fr;gap:11px;margin:14px 0 20px}
+ .shell .wallet{min-height:174px;padding:19px;border-radius:20px}
+ .shell .balance{font-size:clamp(29px,8vw,36px)}
+ .shell .smart,.shell .panel{padding:15px;border-radius:18px}
+ .shell .grid{gap:8px}
+ .shell .service{padding:12px;gap:9px}
+ .shell .bottom{position:fixed;left:9px;right:9px;bottom:max(6px,env(safe-area-inset-bottom,0px));width:auto}
+ .shell .transactionhub{padding:10px 8px calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:420px){
+ .shell .heading h1{font-size:23px}
+ .shell .heading p{font-size:12px}
+ .shell .smartgrid{gap:6px!important}
+ .shell .techdirectory .sp-directory-group{padding:11px 7px 9px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button{min-height:91px;padding:8px 2px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button small{font-size:10px}
+ .shell .transactionhub .sdanalytics-controls{grid-template-columns:minmax(0,1fr) auto auto}
+ .shell .transactionhub .sd-intel-nav{gap:4px}
+ .shell .transactionhub .sd-intel-nav button{padding:10px 2px;font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .shell .service,.shell .smartgrid>button,.shell .bottom button{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+ .shell .service:active,.shell .smartgrid>button:active{transform:scale(.98)}
+}
+@media(prefers-reduced-motion:reduce){.shell *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

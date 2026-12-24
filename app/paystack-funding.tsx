@@ -96,16 +96,12 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
 
 export default function PaystackFunding({ funding }: { funding: Funding }) {
   const {result,busy,message}=funding;
-  const [consent,setConsent]=useState(false);
-    if (result.state === 'disabled') return null;
+      if (result.state === 'disabled') return null;
   return <section id="bank-funding" className="wallet-bank-funding" aria-label="Wallet bank account">
     {result.state==='missing' ? <>
-      <strong className="wallet-bank-caption">Enable bank deposits</strong>
-      <label className="wallet-bank-consent">
-        <input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
-        <span>{DVA_CONSENT_TEXT}</span>
-      </label>
-      <button className="wallet-bank-button" disabled={busy||!consent} onClick={funding.consent}>{busy?'Submitting…':'Enable bank account'}</button>
+      <strong className="wallet-bank-caption">Preparing your Wema Bank account</strong>
+      <small>Your personal account will appear here when assignment is confirmed.</small>
+      <button className="wallet-bank-button" disabled={busy} onClick={funding.refresh}>{busy?'Checking…':'Check account'}</button>
     </> : result.state==='ready' && result.canTransfer && result.number ? <>
       <div className="wallet-bank-accountline">
         <div className="wallet-bank-name-and-number"><span className="wallet-bank-caption">{result.bank}</span><strong className="wallet-bank-number">{result.number}</strong></div>

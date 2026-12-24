@@ -11,7 +11,10 @@ export function OrbitLogoMark({ size = 28 }: { size?: number }) {
   );
 }
 
-export default function OrbitLoader() {
+type OrbitLoaderProps = { compact?: boolean; label?: string; detail?: string; cards?: number };
+
+// Keep legacy call-site props accepted while the visual loader remains logo-only.
+export default function OrbitLoader(_props: OrbitLoaderProps) {
   return (
     <div className="sy-refresh-overlay" role="status" aria-live="polite" aria-label="Loading">
       <section className="sy-refresh-card" aria-label="EL SAYYEED SUB loading">

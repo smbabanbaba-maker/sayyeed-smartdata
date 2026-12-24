@@ -1,5 +1,6 @@
 'use client';
-import {useEffect} from 'react';
+import {useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 import './splash-screen.css';
 
 const stars = [
@@ -11,11 +12,14 @@ const stars = [
 ];
 
 export default function SplashScreen({onDone}:{onDone:()=>void}) {
+  const [mounted,setMounted]=useState(false);
   useEffect(() => {
+    setMounted(true);
     const timer = window.setTimeout(onDone, 4200);
     return () => window.clearTimeout(timer);
   }, [onDone]);
-  return <div className="sy-launch-screen" role="status" aria-label="EL SAYYEED SUB is starting">
+  if(!mounted)return null;
+  return createPortal(<div className="sy-launch-screen" role="status" aria-label="EL SAYYEED SUB is starting">
     <div className="sy-launch-stars" aria-hidden="true">
       {stars.map(([left,top,delay,duration],i)=><i key={i} style={{left:left+'%',top:top+'px',animationDelay:delay+'s',animationDuration:duration+'s'}}/>)}
     </div>
@@ -37,5 +41,5 @@ export default function SplashScreen({onDone}:{onDone:()=>void}) {
       <div className="sy-launch-loading-label">Preparing your experience…</div>
     </div>
     <div className="sy-launch-waves" aria-hidden="true"><i/><i/><i/></div>
-  </div>;
+  </div>,document.body);
 }

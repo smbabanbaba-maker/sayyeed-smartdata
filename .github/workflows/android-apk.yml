@@ -8,6 +8,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'app/account.tsx'
+      - 'app/page.tsx'
       - 'app/splash-screen.tsx'
       - 'app/splash-screen.css'
       - 'app/account.css'

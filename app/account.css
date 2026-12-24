@@ -809,3 +809,15 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 .account-screen.auth-mode-register .auth-phone-wrap>input{display:block!important;position:static!important;grid-column:3!important;grid-row:1!important;width:100%!important;min-width:0!important;height:100%!important;margin:0!important;padding:0 4px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;color:#fff!important;font-size:15px!important}
 .account-screen.auth-mode-register .auth-phone-wrap>input::placeholder{color:#f1c8d4!important;opacity:.9!important;text-align:left!important}
 .account-screen.auth-mode-register .auth-phone-wrap:focus-within{border-color:#ffb2c6!important;box-shadow:0 0 0 2px #ff8eae38!important}
+
+
+/* Center authentication errors as a focused branded dialog. */
+.auth-alert-backdrop{position:fixed!important;inset:0!important;z-index:100200!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(20,0,8,.72)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;animation:authAlertFade .18s ease-out both}
+.auth-alert-dialog{width:min(100%,390px)!important;padding:28px 24px 22px!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:24px!important;background:linear-gradient(150deg,#790027 0%,#390014 100%)!important;box-shadow:0 24px 80px rgba(0,0,0,.48)!important;text-align:center!important;color:#fff!important;animation:authAlertPop .22s cubic-bezier(.2,.8,.2,1) both}
+.auth-alert-mark{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;margin:0 auto 14px!important;border:1.5px solid #ff9bb8!important;border-radius:50%!important;color:#ffd4e0!important;font-size:30px!important;font-weight:700!important}
+.auth-alert-dialog h2{margin:0 0 9px!important;color:#fff!important;font-size:20px!important;font-weight:800!important}
+.auth-alert-dialog p{margin:0 0 22px!important;color:#ffe5ed!important;font-size:15px!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+.auth-alert-dialog button{width:100%!important;min-height:48px!important;border:0!important;border-radius:14px!important;background:#fff!important;color:#85002d!important;font-size:16px!important;font-weight:800!important}
+@keyframes authAlertFade{from{opacity:0}to{opacity:1}}
+@keyframes authAlertPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.auth-alert-backdrop,.auth-alert-dialog{animation:none!important}}

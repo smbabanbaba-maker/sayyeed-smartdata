@@ -194,7 +194,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         if (!fullName) throw new Error('Enter your full name.');
         if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
         const { data, error } = await auth().signUp({ email: address, password, options: {
-          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), username, ...(fields.get('walletConsent') === 'on' ? { paystack_dva_consent: DVA_CONSENT_VERSION } : {}) }
+          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), username }
         } });
         if (error) throw error;
         if (!data.session) {
@@ -276,7 +276,7 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
             {mode!=='recovery'&&<label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => {setEmail(e.target.value);setEmailValid(e.target.validity.valid);}} autoComplete="email" required/>{email && emailValid && <span className="auth-email-check" aria-label="Email format valid">✓</span>}</div></label>}
             {mode!=='forgot'&&<PasswordField register={mode==='register'||mode==='recovery'}/>}
             {(mode==='register'||mode==='recovery')&&<PasswordField register confirm/>}{mode==='login'&&<button type="button" className="account-link" disabled={busy} onClick={()=>switchTo('forgot')}>Forgot password?</button>}
-            {mode==='register'&&<label className="wallet-enrollment-consent"><input type="checkbox" name="walletConsent"/><span>{DVA_CONSENT_TEXT} If eligible, your account number will appear automatically after email verification and provider approval.</span></label>}
+            
             <button className="auth-submit" disabled={busy || accepted || (mode==='recovery'&&!recoveryVerified)} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{mode === 'register' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'recovery' ? 'Update password' : 'Sign in'}<span aria-hidden="true">→</span></>}</button>
           </form>}
         {(mode==='forgot'||mode==='recovery')?<button className="account-link" type="button" disabled={busy} onClick={()=>{if(mode==='recovery'){void auth().signOut({scope:'local'}).then(({error})=>{if(error){setMessage('Unable to sign out. Try again.');return;}history.replaceState(null,'',location.pathname);setRecoveryVerified(false);switchTo('login')})}else switchTo('login')}}>Back to sign in</button>:ready && <p className="auth-footer">{mode === 'login' ? 'Don’t have an account?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Sign Up' : 'Sign in'}</button></p>}

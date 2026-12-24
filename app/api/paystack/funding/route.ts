@@ -1,5 +1,5 @@
 import { admin } from '../../../../lib/nomba';
-import { depositPolicy, fundingEnabled, isBank, profileDetails, defaultBank } from '../../../../lib/paystack';
+import { depositPolicy, fundingEnabled, profileDetails } from '../../../../lib/paystack';
 import { hasEnrollmentConsent } from '../../../../lib/paystack-enrollment';
 import { accountTable, availableBanks, claimColumns, paystack, reconcile, type Claim } from '../../../../lib/paystack-provider';
 

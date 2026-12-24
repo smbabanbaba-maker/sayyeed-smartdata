@@ -287,6 +287,7 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
     </div>
     {(!showApp || !dashboardReady) && <SplashScreen/>}
   </>;
+}
 
 export function AccountDetails({ user, security, back }: { user: User, security: boolean, back: () => void }) {
   const [message, setMessage] = useState('');

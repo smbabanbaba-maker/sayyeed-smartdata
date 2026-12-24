@@ -731,3 +731,23 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 .account-screen.auth-mode-register .auth-password button{position:absolute!important;top:0!important;right:2px!important;bottom:0!important;display:grid!important;place-items:center!important;width:44px!important;min-width:44px!important;padding:0!important;color:#fff!important;background:transparent!important;border:0!important}
 .account-screen.auth-mode-register .auth-terms{margin:3px 0 0!important}
 @media(max-width:380px){.account-screen.auth-mode-register .auth-panel form{gap:10px!important}.account-screen.auth-mode-register .auth-input-wrap,.account-screen.auth-mode-register .auth-password{height:51px!important;min-height:51px!important}.account-screen.auth-mode-register .auth-panel .auth-text-field>span,.account-screen.auth-mode-register .auth-panel .auth-field>label{font-size:12px!important}}
+
+
+/* Final registration polish: restore original line icons and center example text. */
+.account-screen.auth-mode-register .auth-panel .auth-icon{
+  box-sizing:border-box!important;width:23px!important;height:23px!important;
+  padding:0!important;margin:0!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  color:#fff!important;opacity:1!important;stroke-width:1.9!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-input-wrap input:not([type="checkbox"]),
+.account-screen.auth-mode-register .auth-panel .auth-password input{
+  text-align:center!important;padding-left:58px!important;padding-right:48px!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-phone-wrap input{
+  text-align:left!important;padding-left:112px!important;padding-right:42px!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-password input{text-align:center!important;padding-left:58px!important;padding-right:48px!important}
+.account-screen.auth-mode-register .auth-panel .auth-password .auth-icon{left:15px!important}
+.account-screen.auth-mode-register .auth-panel .auth-text-field>span,
+.account-screen.auth-mode-register .auth-panel .auth-field>label{margin-left:4px!important}

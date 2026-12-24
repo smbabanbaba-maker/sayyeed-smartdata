@@ -56,7 +56,8 @@ export function useWallet(userId: string, view: string) {
     const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void checkPending()},30000);
     return()=>{active=false;window.clearInterval(timer)};
   },[userId,view]);
-  return {balance:data?naira(data.balance_kobo):error?'Unavailable':'Loading…',userId,entries:data?.entries,depositReview,error,refresh:()=>setRevision(v=>v+1)};
+  const refresh=async()=>{window.dispatchEvent(new Event('sayyeed:refresh-start'));try{await read();}finally{window.dispatchEvent(new Event('sayyeed:refresh-finish'));}};
+  return {balance:data?naira(data.balance_kobo):error?'Unavailable':'Loading…',userId,entries:data?.entries,depositReview,error,refresh};
 }
 
 function ServiceCodes({uid}:{uid:string}){

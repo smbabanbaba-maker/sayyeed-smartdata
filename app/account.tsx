@@ -283,7 +283,7 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
     </div>
   </main>;
   return <>
-    <div className="sy-account-stage" style={{visibility: showApp ? (dashboardReady ? 'visible' : 'hidden') : showAuth ? 'visible' : 'hidden', opacity: showApp && dashboardReady ? 1 : showAuth ? 1 : 0, pointerEvents: showApp && dashboardReady || showAuth ? 'auto' : 'none', transition: 'opacity .35s ease'}}>
+    <div className="sy-account-stage" style={{visibility: showApp ? (dashboardReady ? 'visible' : 'hidden') : showAuth ? 'visible' : 'hidden', opacity: showApp && dashboardReady ? 1 : showAuth ? 1 : 0, pointerEvents: showApp && dashboardReady || showAuth ? 'auto' : 'none'}}>
       {showApp ? appContent : showAuth ? authContent : null}
     </div>
     {splashVisible && <div className="sy-launch-handoff" onTransitionEnd={e => { if (e.propertyName === 'opacity' && (showAuth || (showApp && dashboardReady))) setSplashVisible(false); }} style={{opacity: showAuth || (showApp && dashboardReady) ? 0 : 1, pointerEvents: showAuth || (showApp && dashboardReady) ? 'none' : 'auto'}}><SplashScreen/></div>}

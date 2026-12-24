@@ -32,7 +32,7 @@ assert.deepEqual(faizPurchaseReceipt(airtime,{status:'success'},200),{reportedSt
 assert.equal(providerFor('data'),'tosy');
 assert.equal(providerFor('faizdata'),'tosy');
 assert.deepEqual(providerPriority,['tosy','alrahuz']);
-for(const service of ['data','airtime','cable','electricity','recharge','sms','exam','airtimecash','validation'])assert.equal(providerFor(service),'tosy',service);
+for(const service of ['data','faizdata','airtime','cable','electricity','validation'])assert.equal(providerFor(service),'tosy',service);
 for(const service of ['faizdata','transfer','kyc','virtualcards'])assert.equal(providerFor(service),'faiz',service);
 for(const service of ['offline','recharge','sms','exam','giftcards','datacard','esim','smile','alpha','kirani','coupon','router','voice','international','airtimecash'])assert.equal(providerFor(service),'alrahuz',service);
 for(const service of ['flights','transfer','kyc','virtualcards'])assert.equal(providerFor(service),'pending',service);

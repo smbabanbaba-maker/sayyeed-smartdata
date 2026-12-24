@@ -925,3 +925,18 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
   caret-color:#fff!important;
   color-scheme:dark!important;
 }
+
+
+/* Secure in-app PIN lock overlay — retains the signed-in session. */
+.sy-app-lock-backdrop{position:fixed!important;inset:0!important;z-index:100500!important;display:grid!important;place-items:center!important;padding:24px!important;background:linear-gradient(145deg,rgba(48,0,17,.97),rgba(116,0,38,.98))!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+.sy-app-lock-card{width:min(100%,370px)!important;padding:32px 25px 25px!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:26px!important;background:linear-gradient(150deg,#85002d,#430018)!important;box-shadow:0 24px 90px #16000988!important;text-align:center!important;color:#fff!important}
+.sy-app-lock-mark{display:grid!important;place-items:center!important;width:66px!important;height:66px!important;margin:0 auto 18px!important;border:1.5px solid #ff9bb8!important;border-radius:50%!important;font-size:27px!important}
+.sy-app-lock-card h2{margin:0 0 9px!important;color:#fff!important;font-size:25px!important;font-weight:850!important}
+.sy-app-lock-card>p{margin:0 0 22px!important;color:#ffe0e9!important;font-size:14px!important;line-height:1.55!important}
+.sy-app-lock-card form{display:grid!important;gap:13px!important}
+.sy-app-lock-card form input{width:100%!important;height:58px!important;border:1px solid #ff9bb8!important;border-radius:14px!important;background:#4c001c!important;color:#fff!important;text-align:center!important;font-size:27px!important;letter-spacing:13px!important;padding:0 12px 0 25px!important;outline:none!important}
+.sy-app-lock-card form input::placeholder{color:#e9a9bc!important;letter-spacing:8px!important}
+.sy-app-lock-card form button{height:52px!important;border:0!important;border-radius:14px!important;background:#fff!important;color:#85002d!important;font-size:16px!important;font-weight:850!important}
+.sy-app-lock-card form button:disabled{opacity:.5!important}
+.sy-app-lock-error{margin:13px 0 0!important;color:#ffd0dc!important;font-size:13px!important}
+.sy-app-lock-signout{margin-top:18px!important;border:0!important;background:transparent!important;color:#ffd7e2!important;text-decoration:underline!important;font-size:14px!important}

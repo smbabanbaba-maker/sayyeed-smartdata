@@ -473,3 +473,104 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 @keyframes sy-register-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes sy-field-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.account-screen.auth-mode-register .auth-panel form,.account-screen.auth-mode-register .auth-panel form>.auth-text-field,.account-screen.auth-mode-register .auth-panel form>.auth-field,.account-screen.auth-mode-register .auth-terms{animation:none!important}}
+
+
+/* Clean registration refinement: tighter rhythm, less visual clutter. */
+.account-screen.auth-mode-register{
+  align-items:flex-start!important;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(145deg,#3b0012 0%,#720020 48%,#a90036 100%)!important;
+}
+.account-screen.auth-mode-register .auth-layout{
+  width:min(100%,430px)!important;
+  margin:0 auto!important;
+}
+.account-screen.auth-mode-register .auth-mast{
+  padding:10px 8px 18px!important;
+  min-height:0!important;
+}
+.account-screen.auth-mode-register .auth-wordmark{
+  gap:10px!important;
+  margin:0 0 12px!important;
+  font-size:23px!important;
+}
+.account-screen.auth-mode-register .auth-mark,
+.account-screen.auth-mode-register .auth-mark img{
+  width:46px!important;height:46px!important;
+}
+.account-screen.auth-mode-register .auth-mast h1{
+  font-size:clamp(27px,7vw,32px)!important;
+  line-height:1.1!important;
+  margin:0 0 5px!important;
+}
+.account-screen.auth-mode-register .auth-intro{font-size:13px!important;margin:0!important}
+.account-screen.auth-mode-register .auth-panel{
+  border-radius:22px!important;
+  padding:18px 16px 18px!important;
+  box-shadow:0 12px 34px rgba(35,0,12,.22)!important;
+}
+.account-screen.auth-mode-register .auth-panel form{
+  gap:11px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  animation:none!important;
+}
+.account-screen.auth-mode-register .auth-panel :is(.auth-text-field,.auth-field){
+  margin:0!important;
+  min-height:0!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-text-field>span,
+.account-screen.auth-mode-register .auth-field>label{
+  top:-6px!important;left:43px!important;
+  font-size:12px!important;line-height:1!important;
+  padding:0 4px!important;
+}
+.account-screen.auth-mode-register .auth-panel input:not([type="checkbox"]){
+  height:49px!important;min-height:49px!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  border:1px solid #eadde3!important;
+  box-shadow:none!important;
+  font-size:15px!important;
+  padding-top:5px!important;
+}
+.account-screen.auth-mode-register .auth-panel input::placeholder{font-size:13px!important;letter-spacing:0!important}
+.account-screen.auth-mode-register .auth-panel .auth-icon{width:19px!important;height:19px!important;left:13px!important}
+.account-screen.auth-mode-register .auth-phone-wrap .auth-country-code{left:42px!important;font-size:12px!important}
+.account-screen.auth-mode-register .auth-phone-wrap input{padding-left:91px!important}
+.account-screen.auth-mode-register .auth-password input{padding-right:48px!important;letter-spacing:.08em!important}
+.account-screen.auth-mode-register .auth-password button{min-width:40px!important;right:2px!important}
+.account-screen.auth-mode-register .auth-terms{
+  margin:3px 0 0!important;padding:10px 11px!important;
+  border-radius:12px!important;background:#fff7fa!important;
+  font-size:11px!important;line-height:1.4!important;
+  animation:none!important;
+}
+.account-screen.auth-mode-register .auth-terms input{
+  width:17px!important;height:17px!important;min-height:17px!important;
+  flex:0 0 17px!important;margin:1px 0 0!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-submit{
+  min-height:52px!important;margin:3px 0 0!important;
+  border-radius:13px!important;font-size:17px!important;
+  box-shadow:0 7px 16px rgba(133,0,39,.16)!important;
+}
+.account-screen.auth-mode-register .auth-footer{
+  margin:12px 0 0!important;font-size:13px!important;
+}
+.account-screen.auth-mode-register .auth-panel input:focus{
+  outline:2px solid #e85a82!important;outline-offset:1px!important;
+}
+@media(max-width:380px){
+ .account-screen.auth-mode-register{padding-left:10px!important;padding-right:10px!important}
+ .account-screen.auth-mode-register .auth-panel{padding:16px 13px!important}
+ .account-screen.auth-mode-register .auth-panel form{gap:10px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .account-screen.auth-mode-register .auth-panel{animation:sy-card-enter .32s ease-out both}
+ .account-screen.auth-mode-register .auth-panel .auth-submit{transition:transform .16s ease,filter .16s ease!important}
+ .account-screen.auth-mode-register .auth-panel .auth-submit:active{transform:scale(.985)!important}
+}
+@keyframes sy-card-enter{from{opacity:.88;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}

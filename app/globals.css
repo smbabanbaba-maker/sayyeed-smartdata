@@ -1315,3 +1315,67 @@ button:active:not(:disabled){transform:scale(.97)}
 @keyframes sy-loader-dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.2)}}
 @keyframes sy-loader-wave{0%,100%{transform:translateX(-2%) rotate(-13deg)}50%{transform:translateX(2%) rotate(-10deg)}}
 @media(prefers-reduced-motion:reduce){.sy-brand-loader,.sy-loader-logo,.sy-loader-logo:before,.sy-loader-glow,.sy-loader-dots i,.sy-brand-loader:before,.sy-brand-loader:after{animation:none!important}}
+
+
+/* 2026 final UX polish — shared by the website and Capacitor app */
+.shell{--brand:#b90035;--brand-deep:#520019;--brand-soft:#fff0f4;--surface:#fff;--surface-muted:#fff8fa;--text:#23151a;--muted:#806b73;--stroke:#f0dfe5}
+.shell main{min-width:0}
+.shell .content{width:100%;max-width:1180px;margin-inline:auto;padding:clamp(14px,2.5vw,28px) clamp(12px,2.8vw,30px) 116px}
+.shell .sdhomebrand{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 12px 12px;color:#fff;font-size:17px;line-height:1.05;letter-spacing:-.35px}
+.shell .sdhomebrand img{width:42px;height:42px;object-fit:contain}
+.shell .smartbalance{border:1px solid #ffffff55;box-shadow:0 14px 32px #51001924}
+.shell .smartservices,.shell .sp-directory-group{border:1px solid var(--stroke);box-shadow:0 8px 24px #5100190b}
+.shell .smartheading{align-items:center}
+.shell .smartheading h2,.shell .sp-directory-group>h2{font-size:15px;font-weight:800;letter-spacing:-.25px}
+.shell .smartgrid{gap:10px}
+.shell .smartgrid>button{min-width:0;min-height:112px;border:1px solid #f1e6e9;border-radius:18px;background:linear-gradient(160deg,#fff 0%,#fff9fb 100%);box-shadow:0 4px 13px #51001908;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.shell .smartgrid>button:active{transform:scale(.975)}
+.shell .smartgrid>button:hover{border-color:#e6a8ba;box-shadow:0 8px 20px #51001912}
+.shell .smartgrid>button .service-entry-icon,.shell .smartgrid>button>span:first-child{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#fff,#fff0f4);box-shadow:inset 0 0 0 1px #f8e7ec,0 5px 12px #5100190a}
+.shell .smartgrid>button .service-entry-icon svg,.shell .smartgrid>button>span:first-child svg{width:22px;height:22px}
+.shell .techdirectory .directory-intro{display:flex;flex-direction:column;gap:5px;padding:4px 3px 14px}
+.shell .techdirectory .directory-intro strong{font-size:21px;letter-spacing:-.6px;color:#fff}
+.shell .techdirectory .directory-intro span{font-size:12px;color:#ffe0e9}
+.shell .techdirectory .sp-directory-groups{display:grid;gap:14px}
+.shell .techdirectory .sp-directory-group{margin:0;padding:15px 12px 13px;border-radius:22px;background:linear-gradient(160deg,#fff 0%,#fffafb 100%)}
+.shell .techdirectory .sp-directory-group>h2{margin:0 0 12px;padding:0 2px;color:#28151c}
+.shell .techdirectory .sp-directory-group .smartgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.shell .techdirectory .sp-directory-group .smartgrid>button{min-height:108px;padding:12px 5px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.shell .techdirectory .sp-directory-group .smartgrid>button small{font-size:11px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;color:#28151c}
+.shell .techdirectory .servicesearch{position:sticky;top:6px;z-index:4;margin:0 0 12px;padding:11px 14px;border:1px solid #f0dfe5;border-radius:16px;background:#fff;box-shadow:0 6px 20px #51001912}
+.shell .techdirectory .servicesearch input{width:100%;min-width:0;color:#28151c}
+.shell .transactionhub{width:100%;max-width:100%;overflow:hidden}
+.shell .transactionhub .sdanalytics{display:grid;gap:13px}
+.shell .transactionhub .sdanalytics-hero{padding:22px 19px;border-radius:22px;background:radial-gradient(circle at 90% 5%,#ed2857 0,transparent 36%),linear-gradient(135deg,#a90031,#4c0019);box-shadow:0 12px 28px #51001920}
+.shell .transactionhub .sdanalytics-hero h2{font-size:25px;letter-spacing:-.7px}
+.shell .transactionhub .sdanalytics-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:9px}
+.shell .transactionhub .sdanalytics-controls label{min-width:0}
+.shell .transactionhub .sdanalytics-controls select,.shell .transactionhub .sdanalytics-controls button{min-height:44px;border-radius:13px}
+.shell .transactionhub .sd-intel-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:6px;border-radius:16px;background:#fff0f4}
+.shell .transactionhub .sd-intel-nav button{min-width:0;padding:11px 4px;border:1px solid #f2dce4;border-radius:12px;background:#fff;color:#4e2633;font-size:12px;font-weight:700}
+.shell .transactionhub .sd-intel-nav button[aria-pressed=true]{border-color:#a90031;background:#a90031;color:#fff}
+.shell .transactionhub .sdanalytics-metrics{gap:9px}
+.shell .transactionhub .sdanalytics-metrics>div{min-width:0;border-radius:17px;border:1px solid #f0e3e7;box-shadow:0 4px 14px #51001908}
+.shell .transactionhub .sdanalytics-chart,.shell .transactionhub .sdanalytics section{min-width:0;border-radius:18px}
+.shell .transactionhub table{width:100%;border-collapse:collapse}
+.shell .transactionhub th,.shell .transactionhub td{padding:11px 8px;border-bottom:1px solid #f2e5e9;text-align:left;font-size:12px;overflow-wrap:anywhere}
+.shell .bottom{padding:8px 5px max(8px,env(safe-area-inset-bottom));border:1px solid #f1dce3;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px #51001912;backdrop-filter:blur(18px);background:#fffafcF2}
+.shell .bottom button{min-width:0;flex:1;font-weight:650}
+.shell .bottom button.active{border-radius:15px;background:linear-gradient(145deg,#d60040,#850020);color:#fff;box-shadow:0 5px 15px #b9003540}
+@media(max-width:600px){
+ .shell .content{padding:12px 12px 108px}
+ .shell .techdirectory .sp-directory-group{padding:13px 9px 11px;border-radius:19px}
+ .shell .techdirectory .sp-directory-group .smartgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button{min-height:101px;padding:9px 3px;border-radius:15px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button .service-entry-icon{width:42px;height:42px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button small{font-size:10px}
+ .shell .transactionhub{padding:0 2px 108px!important}
+ .shell .transactionhub .sdanalytics-controls{grid-template-columns:minmax(0,1fr) auto auto}
+ .shell .transactionhub .sd-intel-nav button{font-size:11px}
+}
+@media(max-width:360px){
+ .shell .techdirectory .sp-directory-group .smartgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .shell .transactionhub .sdanalytics-controls{grid-template-columns:1fr 1fr}
+ .shell .transactionhub .sdanalytics-controls label{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.shell .smartgrid>button{transition:none}}

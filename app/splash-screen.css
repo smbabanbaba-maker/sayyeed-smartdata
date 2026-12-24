@@ -32,3 +32,8 @@
 
 /* Keep the launch experience above the entire application, including mobile navigation. */
 body:has(.sy-launch-screen) .bottom{visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
+
+/* Keep the branded splash above the dashboard while the two layers cross-fade. */
+.sy-launch-handoff{position:fixed;inset:0;z-index:100001;opacity:1;transition:opacity .42s ease;will-change:opacity;}
+.sy-launch-handoff .sy-launch-screen{position:absolute;inset:0;}
+@media(prefers-reduced-motion:reduce){.sy-launch-handoff{transition:none}}

@@ -973,3 +973,32 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 .sy-lock-footer span+span{border-left:1px solid #ead7df!important}
 @media(max-height:740px){.sy-app-lock-screen{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}.sy-lock-main{padding:4px 0!important}.sy-lock-main h1{margin:0 0 10px!important;font-size:27px!important}.sy-lock-logo{width:64px!important;height:64px!important}.sy-lock-instruction{margin:13px 0 10px!important}.sy-lock-indicators{margin-bottom:12px!important}.sy-lock-keypad{gap:5px 10px!important;margin-bottom:7px!important}.sy-lock-keypad button{min-height:43px!important;font-size:25px!important}.sy-lock-forgot{margin-top:8px!important}}
 @media(prefers-reduced-motion:reduce){.sy-lock-indicators span,.sy-lock-keypad button{transition:none!important}}
+
+/* App Lock theme: switch from white sample styling to EL SAYYEED SUB burgundy. */
+.sy-app-lock-screen{
+  background:
+    radial-gradient(ellipse at 18% 8%,rgba(231,22,78,.42),transparent 34%),
+    radial-gradient(ellipse at 88% 88%,rgba(214,0,65,.34),transparent 38%),
+    linear-gradient(145deg,#8f002f 0%,#650020 48%,#3d0017 100%)!important;
+  color:#fff!important;
+}
+.sy-lock-topline{color:#ffe0e9!important}
+.sy-lock-dots{color:#ff8fb1!important}
+.sy-lock-main h1{color:#fff!important}
+.sy-lock-brand{color:#fff!important}
+.sy-lock-user{color:#ffb2ca!important}
+.sy-lock-instruction{color:#ffe0e9!important}
+.sy-lock-indicators span{border-color:#ff9fbd!important}
+.sy-lock-indicators span.filled{background:#fff!important;box-shadow:0 0 0 4px #ffffff24!important}
+.sy-lock-keypad button{color:#fff!important}
+.sy-lock-keypad button:active:not(:disabled){background:#ffffff22!important;color:#fff!important}
+.sy-lock-keypad .sy-lock-fingerprint{color:#ff9fbd!important}
+.sy-lock-keypad .sy-lock-delete{color:#fff!important}
+.sy-lock-submit{background:linear-gradient(100deg,#fff 0%,#ffe4ed 100%)!important;color:#85002d!important;box-shadow:0 10px 28px #24000e55!important}
+.sy-lock-forgot{color:#ffc0d3!important}
+.sy-lock-logout{color:#f4cbd8!important}
+.sy-lock-logout button{color:#fff!important}
+.sy-lock-footer{border-top-color:#ffffff38!important;color:#ffe0e9!important}
+.sy-lock-footer span+span{border-left-color:#ffffff38!important}
+.sy-lock-error{color:#ffe0e9!important}
+.sy-lock-logo{filter:drop-shadow(0 8px 18px #21000c66)!important}

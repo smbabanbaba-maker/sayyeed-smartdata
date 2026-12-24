@@ -821,3 +821,78 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 @keyframes authAlertFade{from{opacity:0}to{opacity:1}}
 @keyframes authAlertPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.auth-alert-backdrop,.auth-alert-dialog{animation:none!important}}
+
+
+/* EL SAYYEED SUB — refined Register-only motion system. */
+@media(prefers-reduced-motion:no-preference){
+  .account-screen.auth-mode-register .auth-mast{
+    animation:syRegHeaderIn .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .account-screen.auth-mode-register .auth-mark{
+    animation:syRegLogoIn .7s cubic-bezier(.18,.9,.25,1) both;
+  }
+  .account-screen.auth-mode-register .auth-mast h1,
+  .account-screen.auth-mode-register .auth-intro,
+  .account-screen.auth-mode-register .auth-tagline{
+    animation:syRegTextIn .45s ease both;
+    animation-delay:.12s;
+  }
+  .account-screen.auth-mode-register .auth-panel form>*{
+    animation:syRegFieldIn .42s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(1){animation-delay:.08s}
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(2){animation-delay:.13s}
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(3){animation-delay:.18s}
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(4){animation-delay:.23s}
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(5){animation-delay:.28s}
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(6){animation-delay:.33s}
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(7){animation-delay:.38s}
+  .account-screen.auth-mode-register .auth-panel form>*:nth-child(8){animation-delay:.43s}
+  .account-screen.auth-mode-register .auth-input-wrap,
+  .account-screen.auth-mode-register .auth-password{
+    transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+  }
+  .account-screen.auth-mode-register .auth-input-wrap:focus-within,
+  .account-screen.auth-mode-register .auth-password:focus-within{
+    transform:translateY(-1px)!important;
+    box-shadow:0 0 0 3px #ff5c8730,0 7px 20px #18000b30!important;
+  }
+  .account-screen.auth-mode-register .auth-panel .auth-submit{
+    position:relative!important;overflow:hidden!important;
+    transition:transform .18s ease,box-shadow .2s ease,background .2s ease!important;
+  }
+  .account-screen.auth-mode-register .auth-panel .auth-submit::after{
+    content:"";position:absolute;top:-60%;left:-45%;width:34%;height:220%;
+    transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffffa8,transparent);
+    animation:syRegButtonShine 4.5s ease-in-out infinite;pointer-events:none;
+  }
+  .account-screen.auth-mode-register .auth-panel .auth-submit:active{
+    transform:scale(.985)!important;box-shadow:0 3px 12px #19000b55!important;
+  }
+  .account-screen.auth-mode-register .auth-panel .auth-icon{
+    transition:transform .2s ease,color .2s ease!important;
+  }
+  .account-screen.auth-mode-register .auth-input-wrap:focus-within .auth-icon{
+    transform:scale(1.08)!important;color:#ffb5c9!important;
+  }
+  .account-screen.auth-mode-register .auth-password button{
+    transition:transform .18s ease,color .18s ease!important;
+  }
+  .account-screen.auth-mode-register .auth-password button:active{transform:scale(.9)!important}
+  .account-screen.auth-mode-register .auth-terms{
+    transition:border-color .2s ease,background .2s ease!important;
+  }
+  .account-screen.auth-mode-register .auth-terms:focus-within{
+    border-color:#ff9bb8!important;background:#ffffff16!important;
+  }
+}
+@keyframes syRegHeaderIn{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes syRegLogoIn{0%{opacity:0;transform:scale(.78) rotate(-5deg)}70%{opacity:1;transform:scale(1.06) rotate(1deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes syRegTextIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes syRegFieldIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes syRegButtonShine{0%,65%{left:-45%}85%,100%{left:125%}}
+@media(prefers-reduced-motion:reduce){
+ .account-screen.auth-mode-register *,
+ .account-screen.auth-mode-register *::before,
+ .account-screen.auth-mode-register *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

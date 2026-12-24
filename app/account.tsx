@@ -80,7 +80,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLaunchElapsed(true), 900);
+    const timer = window.setTimeout(() => setLaunchElapsed(true), 2600);
     const onDashboardReady = () => setDashboardReady(true);
     window.addEventListener('sayyeed:dashboard-ready', onDashboardReady);
     return () => { window.clearTimeout(timer); window.removeEventListener('sayyeed:dashboard-ready', onDashboardReady); };

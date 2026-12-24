@@ -574,3 +574,141 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
  .account-screen.auth-mode-register .auth-panel .auth-submit:active{transform:scale(.985)!important}
 }
 @keyframes sy-card-enter{from{opacity:.88;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* Design B — match the EL SAYYEED SUB login screen: burgundy, clean outlines, white CTA. */
+.account-screen.auth-mode-register{
+  position:relative;display:flex;align-items:flex-start;justify-content:center;
+  min-height:100svh;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))!important;
+  overflow-x:hidden;background:radial-gradient(ellipse at 50% 18%,#9c0033 0%,#720020 42%,#390010 100%)!important;
+  color:#fff!important;
+}
+.account-screen.auth-mode-register .auth-decor{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.62}
+.account-screen.auth-mode-register .auth-decor svg{width:100%;height:100%}
+.account-screen.auth-mode-register .auth-decor i{opacity:.18}
+.account-screen.auth-mode-register .auth-layout{
+  position:relative;z-index:1;width:min(100%,460px)!important;margin:0 auto!important;
+  overflow:visible!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.account-screen.auth-mode-register .auth-mast{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  min-height:0!important;padding:8px 8px 22px!important;text-align:center!important;
+  color:#fff!important;background:transparent!important;overflow:visible!important;
+}
+.account-screen.auth-mode-register .auth-wordmark{
+  display:flex!important;flex-direction:column!important;gap:8px!important;
+  align-items:center!important;justify-content:center!important;margin:0 0 10px!important;
+  color:#fff!important;font-size:25px!important;font-weight:850!important;letter-spacing:-.7px!important;
+}
+.account-screen.auth-mode-register .auth-mark,
+.account-screen.auth-mode-register .auth-mark img{
+  display:grid!important;place-items:center!important;width:68px!important;height:68px!important;
+  border-radius:20px!important;background:linear-gradient(145deg,#ff174d,#870027)!important;
+  box-shadow:0 8px 28px #ff174b38!important;object-fit:contain!important;
+}
+.account-screen.auth-mode-register .auth-subbrand{display:inline!important;margin:0!important;color:#fff!important;font-size:inherit!important;letter-spacing:inherit!important}
+.account-screen.auth-mode-register .auth-tagline{
+  display:inline-flex!important;margin:0 0 19px!important;padding:7px 13px!important;
+  border:1px solid #ffffff38!important;border-radius:999px!important;
+  color:#ffe8ef!important;background:#ffffff0b!important;font-size:12px!important;
+}
+.account-screen.auth-mode-register .auth-mast h1{
+  margin:0 0 6px!important;color:#fff!important;font-size:clamp(27px,7vw,33px)!important;
+  font-weight:800!important;line-height:1.12!important;letter-spacing:-.8px!important;
+}
+.account-screen.auth-mode-register .auth-mast h1::after{display:none!important}
+.account-screen.auth-mode-register .auth-intro{margin:0!important;color:#ffe7ee!important;font-size:14px!important}
+.account-screen.auth-mode-register .auth-back{position:absolute!important;left:0;top:8px;border:1px solid #ffffff42;background:#ffffff10;color:#fff;border-radius:12px;padding:8px 12px}
+.account-screen.auth-mode-register .auth-panel{
+  position:relative!important;z-index:1;width:100%!important;max-width:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.account-screen.auth-mode-register .auth-panel form{
+  display:grid!important;gap:11px!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  animation:none!important;
+}
+.account-screen.auth-mode-register .auth-panel :is(.auth-text-field,.auth-field){
+  position:relative!important;display:block!important;min-width:0!important;margin:0!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-text-field>span,
+.account-screen.auth-mode-register .auth-field>label{
+  position:absolute!important;z-index:2!important;top:7px!important;left:53px!important;
+  padding:0!important;background:transparent!important;color:#fff!important;
+  font-size:12px!important;font-weight:700!important;line-height:1.2!important;
+}
+.account-screen.auth-mode-register .auth-input-wrap,
+.account-screen.auth-mode-register .auth-password{position:relative!important;min-width:0!important}
+.account-screen.auth-mode-register .auth-panel input:not([type="checkbox"]){
+  display:block!important;width:100%!important;height:61px!important;min-height:61px!important;
+  margin:0!important;padding:24px 48px 6px 53px!important;
+  border:1px solid #ffffff40!important;border-radius:14px!important;
+  background:rgba(48,0,17,.35)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 #ffffff0c!important;font-size:15px!important;
+}
+.account-screen.auth-mode-register .auth-panel input::placeholder{color:#f1c8d4!important;font-size:13px!important;opacity:.9}
+.account-screen.auth-mode-register .auth-panel .auth-icon{
+  position:absolute!important;top:50%!important;left:16px!important;transform:translateY(-50%)!important;
+  width:21px!important;height:21px!important;color:#fff!important;opacity:.96!important;
+}
+.account-screen.auth-mode-register .auth-panel input:focus{
+  outline:2px solid #ff8eae!important;outline-offset:1px!important;border-color:#ffb2c6!important;
+  background:rgba(48,0,17,.55)!important;
+}
+.account-screen.auth-mode-register .auth-phone-wrap .auth-country-code{
+  top:50%!important;left:51px!important;transform:translateY(-50%)!important;
+  color:#fff!important;border-color:#ffffff55!important;font-size:13px!important;
+}
+.account-screen.auth-mode-register .auth-phone-wrap input{padding-left:111px!important}
+.account-screen.auth-mode-register .auth-password input{padding-right:58px!important;letter-spacing:.08em!important}
+.account-screen.auth-mode-register .auth-password button{
+  top:3px!important;right:3px!important;bottom:3px!important;min-width:44px!important;
+  color:#fff!important;background:transparent!important;
+}
+.account-screen.auth-mode-register .auth-terms{
+  display:flex!important;align-items:flex-start!important;gap:9px!important;
+  margin:2px 0 0!important;padding:10px 11px!important;border:1px solid #ffffff2c!important;
+  border-radius:12px!important;background:#ffffff0c!important;color:#ffeaf0!important;
+  font-size:11px!important;line-height:1.45!important;animation:none!important;
+}
+.account-screen.auth-mode-register .auth-terms input{
+  appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 17px!important;
+  width:17px!important;height:17px!important;min-height:17px!important;margin:1px 0 0!important;
+  padding:0!important;accent-color:#ff174b!important;background:#fff!important;
+}
+.account-screen.auth-mode-register .auth-terms a{color:#fff!important;font-weight:800!important;text-decoration:underline!important}
+.account-screen.auth-mode-register .auth-panel .auth-submit{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;
+  min-height:57px!important;margin:5px 0 0!important;padding:0 20px!important;
+  border:0!important;border-radius:999px!important;background:#fff!important;color:#800027!important;
+  box-shadow:0 9px 28px #19000b55!important;font-size:17px!important;font-weight:800!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-submit:hover{background:#fff1f5!important}
+.account-screen.auth-mode-register .auth-footer{
+  margin:18px 0 0!important;color:#ffe7ee!important;text-align:center!important;font-size:14px!important;
+}
+.account-screen.auth-mode-register .auth-footer button{
+  color:#fff!important;text-decoration:underline!important;text-underline-offset:3px!important;
+}
+.account-screen.auth-mode-register .auth-message{background:#ffffff15!important;color:#fff!important;border:1px solid #ffffff30!important}
+.account-screen.auth-mode-register .auth-message[role=alert]{color:#fff!important}
+@media(max-width:380px){
+ .account-screen.auth-mode-register{padding-left:14px!important;padding-right:14px!important}
+ .account-screen.auth-mode-register .auth-wordmark{font-size:22px!important}
+ .account-screen.auth-mode-register .auth-mark,.account-screen.auth-mode-register .auth-mark img{width:58px!important;height:58px!important}
+ .account-screen.auth-mode-register .auth-panel form{gap:9px!important}
+ .account-screen.auth-mode-register .auth-panel input:not([type="checkbox"]){height:57px!important;min-height:57px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .account-screen.auth-mode-register .auth-panel form>.auth-text-field,
+ .account-screen.auth-mode-register .auth-panel form>.auth-field,
+ .account-screen.auth-mode-register .auth-terms{animation:sy-design-b-enter .28s ease both}
+ .account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(2){animation-delay:.025s}
+ .account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(3){animation-delay:.05s}
+ .account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(4){animation-delay:.075s}
+ .account-screen.auth-mode-register .auth-panel form>.auth-text-field:nth-child(5){animation-delay:.1s}
+}
+@keyframes sy-design-b-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.account-screen.auth-mode-register *{animation:none!important;transition:none!important}}

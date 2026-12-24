@@ -37,3 +37,12 @@ body:has(.sy-launch-screen) .bottom{visibility:hidden!important;opacity:0!import
 .sy-launch-handoff{position:fixed;inset:0;z-index:100001;opacity:1;transition:opacity .42s ease;will-change:opacity;}
 .sy-launch-handoff .sy-launch-screen{position:absolute;inset:0;}
 @media(prefers-reduced-motion:reduce){.sy-launch-handoff{transition:none}}
+
+/* Android WebView performance mode: one branded surface, no particle layers or continuous effects. */
+.sy-launch-screen:before,.sy-launch-stars,.sy-launch-glow,.sy-launch-waves,.sy-launch-flare,.sy-launch-orbit{display:none!important;animation:none!important;filter:none!important}
+.sy-launch-content,.sy-launch-emblem,.sy-launch-name,.sy-launch-tagline,.sy-launch-services,.sy-launch-services span,.sy-launch-loading i,.sy-launch-loading-label{animation:none!important;filter:none!important;transform:none!important}
+.sy-launch-emblem{width:140px;height:140px;margin-bottom:18px}
+.sy-launch-emblem img{width:112px;height:112px;box-shadow:0 8px 24px #18000c44}
+.sy-launch-services{margin-top:28px}
+.sy-launch-loading{margin-top:28px}
+.sy-launch-screen{background:#690020!important}

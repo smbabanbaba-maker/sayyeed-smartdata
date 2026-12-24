@@ -1293,3 +1293,25 @@ button:active:not(:disabled){transform:scale(.97)}
 .shell .transactionhub>.sdanalytics{margin-top:0!important;padding-top:0!important}
 .shell .transactionhub .sdanalytics-hero{margin-top:0!important}
 .shell .transactionhub .sdanalytics-controls{margin-top:2px!important}
+
+/* EL SAYYEED SUB lightweight network-aware branded loading screen */
+.sy-brand-loader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#7c062c 0%,#4b001b 48%,#26000d 100%);color:#fff;animation:sy-loader-enter .35s ease-out both}
+.sy-brand-loader:before,.sy-brand-loader:after{content:"";position:absolute;left:-15%;width:130%;height:32%;border:1px solid rgba(255,65,119,.28);border-radius:50%;transform:rotate(-13deg);animation:sy-loader-wave 5s ease-in-out infinite;pointer-events:none}
+.sy-brand-loader:before{bottom:4%;box-shadow:0 -12px 38px rgba(255,20,80,.12)}
+.sy-brand-loader:after{bottom:-8%;animation-delay:-2.5s;opacity:.55}
+.sy-loader-glow{position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,16,82,.22);filter:blur(58px);animation:sy-loader-pulse 2.4s ease-in-out infinite}
+.sy-loader-logo{position:relative;width:132px;height:132px;display:grid;place-items:center;border-radius:34px;animation:sy-loader-float 2.8s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,40,112,.42))}
+.sy-loader-logo:before{content:"";position:absolute;inset:-7px;border:2px solid rgba(255,102,148,.78);border-right-color:transparent;border-radius:38px;animation:sy-loader-orbit 3s linear infinite}
+.sy-loader-logo img{width:100%;height:100%;display:block;border-radius:30px}
+.sy-brand-loader>strong{position:relative;font-size:23px;letter-spacing:2px;font-weight:800}
+.sy-loader-dots{position:relative;display:flex;gap:10px}
+.sy-loader-dots i{width:9px;height:9px;border-radius:50%;background:#ff8aaa;opacity:.28;animation:sy-loader-dot 1s ease-in-out infinite}
+.sy-loader-dots i:nth-child(2){animation-delay:.16s}.sy-loader-dots i:nth-child(3){animation-delay:.32s}
+.sy-brand-loader>span{position:relative;font-size:14px;color:#ffe1e9;letter-spacing:.3px}
+@keyframes sy-loader-enter{from{opacity:0}to{opacity:1}}
+@keyframes sy-loader-orbit{to{transform:rotate(360deg)}}
+@keyframes sy-loader-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes sy-loader-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes sy-loader-dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.2)}}
+@keyframes sy-loader-wave{0%,100%{transform:translateX(-2%) rotate(-13deg)}50%{transform:translateX(2%) rotate(-10deg)}}
+@media(prefers-reduced-motion:reduce){.sy-brand-loader,.sy-loader-logo,.sy-loader-logo:before,.sy-loader-glow,.sy-loader-dots i,.sy-brand-loader:before,.sy-brand-loader:after{animation:none!important}}

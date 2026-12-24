@@ -1062,3 +1062,14 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 @keyframes syLockOrbDrift{from{transform:translate3d(0,-12px,0) scale(.92)}to{transform:translate3d(22px,20px,0) scale(1.12)}}
 @keyframes syLockFingerprintPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes syLockFingerprintRing{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.65);opacity:0}}
+
+/* Lightweight Android lock screen: keep transitions GPU-friendly and avoid decorative shimmer. */
+.sy-lock-fingerprint-top{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-height:84px!important;margin:0 auto 12px!important;padding:12px!important;border:1px solid #ffffff55!important;border-radius:18px!important;background:#ffffff12!important;color:#fff!important;animation:syFingerprintRise .38s ease-out both!important}
+.sy-lock-fingerprint-top svg{width:38px!important;height:38px!important;fill:none!important;stroke:currentColor!important;stroke-width:3.2!important;stroke-linecap:round!important}
+.sy-lock-fingerprint-top span{font-size:13px!important;font-weight:700!important}
+.sy-lock-keypad-spacer{display:block!important}
+.sy-lock-keypad .sy-lock-fingerprint{display:none!important}
+.sy-app-lock-screen:before,.sy-app-lock-screen:after{display:none!important;animation:none!important}
+.sy-lock-logo,.sy-lock-keypad button,.sy-lock-main h1{animation:none!important}
+@keyframes syFingerprintRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.sy-lock-fingerprint-top{animation:none!important}}

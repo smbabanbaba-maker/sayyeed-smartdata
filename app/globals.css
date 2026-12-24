@@ -1249,3 +1249,41 @@ button:active:not(:disabled){transform:scale(.97)}
 .shell.homeview.refmode .sdhomebrand{padding:calc(env(safe-area-inset-top) + 30px) 12px 10px!important;gap:12px!important}
 .shell.homeview.refmode .sdhomebrand img{width:48px!important;height:48px!important}
 .shell.homeview.refmode .sdhomebrand strong{font-size:21px!important;line-height:1.04!important}
+
+/* Digital transaction centre — compact, readable and safe above mobile navigation */
+.shell .transactionhub{display:grid;gap:14px;padding:14px 12px 112px!important;overflow:visible!important}
+.shell .transactionhub-head{display:flex;align-items:center;gap:12px;padding:8px 2px 14px;min-width:0}
+.shell .transactionhub-mark{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:15px;background:linear-gradient(145deg,#fce6ed,#f7b7c9);color:#a50025;box-shadow:0 5px 16px #79001818}
+.shell .transactionhub-mark svg{width:23px;height:23px}
+.shell .transactionhub-head>div{flex:1;min-width:0}
+.shell .transactionhub-head p{margin:0 0 4px!important;color:#a50025!important;font-size:9px!important;font-weight:800;letter-spacing:1.5px}
+.shell .transactionhub-head h2{margin:0!important;font-size:clamp(20px,5vw,25px)!important;line-height:1.15}
+.shell .transactionhub-head small{display:block;margin-top:5px;color:#78636b;font-size:11px;line-height:1.4}
+.shell .transactionhub-refresh{width:40px;height:40px;flex:none;border:1px solid #f0cbd6;border-radius:13px;background:#fff;color:#a50025;display:grid;place-items:center}
+.shell .transactionhub-refresh svg{width:18px;height:18px}
+.shell .transactionhub .sdanalytics{gap:12px;min-width:0}
+.shell .transactionhub .sdanalytics-hero{position:relative;overflow:hidden;padding:19px 17px;border-radius:19px;background:radial-gradient(circle at 90% 0,#f52d5b 0,transparent 43%),linear-gradient(135deg,#a50025,#4a0015);box-shadow:0 9px 24px #79001824}
+.shell .transactionhub .sdanalytics-hero:after{content:"";position:absolute;width:130px;height:130px;border:1px solid #ffffff25;border-radius:50%;right:-44px;bottom:-76px;box-shadow:0 0 0 16px #ffffff0a,0 0 0 32px #ffffff08}
+.shell .transactionhub .sdanalytics-live{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 10px;border:1px solid #ffffff35;border-radius:99px;background:#ffffff12;color:#fff;font-size:10px}
+.shell .transactionhub .sdanalytics-live i{width:7px;height:7px;border-radius:50%;background:#65e6a3;box-shadow:0 0 0 4px #65e6a326}
+.shell .transactionhub .sdanalytics-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:7px}
+.shell .transactionhub .sdanalytics-controls label{font-weight:700}
+.shell .transactionhub .sd-intel-nav{position:sticky;top:4px;z-index:3;box-shadow:0 4px 14px #79001810}
+.shell .transactionhub .sdanalytics-metrics>div{min-height:86px;align-content:space-between;border-radius:16px;padding:13px;background:linear-gradient(145deg,#fff,#fff0f4);box-shadow:0 3px 12px #7900180a}
+.shell .transactionhub .sdanalytics-metrics>div:nth-child(1) strong{color:#13834b!important}
+.shell .transactionhub .sdanalytics-metrics>div:nth-child(2) strong{color:#a50025!important}
+.shell .transactionhub .sdanalytics-chart{border-radius:17px;padding:16px;box-shadow:0 5px 18px #7900180b}
+.shell .transactionhub .sdwalletrow-digital{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;margin:8px 0;padding:13px;border:1px solid #f0dce3;border-radius:15px;background:linear-gradient(135deg,#fff,#fff8fa);box-shadow:0 3px 12px #79001809}
+.shell .transactionhub .sdwalletrow-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px}
+.shell .transactionhub .sdwalletrow-digital.is-credit .sdwalletrow-icon{background:#e5f8ed;color:#12834a}
+.shell .transactionhub .sdwalletrow-digital.is-debit .sdwalletrow-icon{background:#fdebf0;color:#b00032}
+.shell .transactionhub .sdwalletrow-icon svg{width:19px;height:19px}
+.shell .transactionhub .sdwalletrow-main{display:grid;gap:4px;min-width:0}
+.shell .transactionhub .sdwalletrow-main strong{font-size:13px;overflow-wrap:anywhere}
+.shell .transactionhub .sdwalletrow-main small{font-size:10px;overflow-wrap:anywhere;color:#76636b}
+.shell .transactionhub .sdwalletrow-amount{font-size:13px;white-space:nowrap;color:#a50025!important}
+.shell .transactionhub .sdwalletrow-digital.is-credit .sdwalletrow-amount{color:#12834a!important}
+.shell .transactionhub .sdwalletrow-digital details{grid-column:2/4;width:100%;font-size:11px}
+.shell .transactionhub .sdwalletrow-digital details summary{color:#a50025;font-weight:700;padding:5px 0}
+.shell .transactionhub-back{margin-bottom:14px}
+@media(max-width:390px){.shell .transactionhub .sdanalytics-controls{grid-template-columns:minmax(0,1fr) auto}.shell .transactionhub .sdanalytics-controls label{grid-column:1/-1}.shell .transactionhub .sdwalletrow-digital{grid-template-columns:36px minmax(0,1fr)}.shell .transactionhub .sdwalletrow-icon{width:36px;height:36px}.shell .transactionhub .sdwalletrow-amount{grid-column:2;justify-self:start}.shell .transactionhub .sdwalletrow-digital details{grid-column:1/-1}}

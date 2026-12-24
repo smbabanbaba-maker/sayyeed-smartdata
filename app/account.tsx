@@ -247,7 +247,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         <label className="sy-fingerprint-never"><input type="checkbox" checked={neverAskFingerprint} onChange={e=>{const v=e.target.checked;setNeverAskFingerprint(v);if(v&&session?.user.id)localStorage.setItem('sy_fingerprint_prompt_never_'+session.user.id,'1');else if(session?.user.id)localStorage.removeItem('sy_fingerprint_prompt_never_'+session.user.id)}}/> Don't show this again</label>
       </section>
     </div>}
-  </>;
+  </> : null;
 
 const authContent = <main className={"account-screen auth-mode-"+mode}>
     <div className="auth-decor" aria-hidden="true"><svg viewBox="0 0 400 900" preserveAspectRatio="none"><defs><linearGradient id="waveRed" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff003f"/><stop offset=".5" stopColor="#a50025"/><stop offset="1" stopColor="#ff315b"/></linearGradient><linearGradient id="waveLight"><stop stopColor="#ff1647"/><stop offset=".55" stopColor="#fff0f4"/><stop offset="1" stopColor="#ff1647"/></linearGradient></defs><path d="M-30 100C100 40 110 320 265 240S420 115 460 120" fill="none" stroke="url(#waveRed)" strokeWidth="55"/><path d="M-30 80C110 35 115 295 265 220S420 90 460 100" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-30 305C115 190 180 460 430 270" fill="none" stroke="url(#waveRed)" strokeWidth="36"/><path d="M-30 290C115 175 180 445 430 255" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-20 790C120 675 200 970 430 770" fill="none" stroke="#ffb2c8" strokeWidth="65"/><path d="M-20 825C120 710 200 1000 430 805" fill="none" stroke="url(#waveRed)" strokeWidth="52"/><path d="M-20 810C120 695 200 985 430 790" fill="none" stroke="url(#waveLight)" strokeWidth="3"/></svg><i/><i/></div>

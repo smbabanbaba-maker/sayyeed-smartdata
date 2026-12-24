@@ -1287,3 +1287,9 @@ button:active:not(:disabled){transform:scale(.97)}
 .shell .transactionhub .sdwalletrow-digital details summary{color:#a50025;font-weight:700;padding:5px 0}
 .shell .transactionhub-back{margin-bottom:14px}
 @media(max-width:390px){.shell .transactionhub .sdanalytics-controls{grid-template-columns:minmax(0,1fr) auto}.shell .transactionhub .sdanalytics-controls label{grid-column:1/-1}.shell .transactionhub .sdwalletrow-digital{grid-template-columns:36px minmax(0,1fr)}.shell .transactionhub .sdwalletrow-icon{width:36px;height:36px}.shell .transactionhub .sdwalletrow-amount{grid-column:2;justify-self:start}.shell .transactionhub .sdwalletrow-digital details{grid-column:1/-1}}
+
+/* Tighten transaction screen: analytics begins directly under the app header */
+.shell .transactionhub{padding:4px 12px 112px!important;gap:10px!important}
+.shell .transactionhub>.sdanalytics{margin-top:0!important;padding-top:0!important}
+.shell .transactionhub .sdanalytics-hero{margin-top:0!important}
+.shell .transactionhub .sdanalytics-controls{margin-top:2px!important}

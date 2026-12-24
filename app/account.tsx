@@ -285,6 +285,19 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const showAuth = ready && launchElapsed && !showApp;
   const appContent = session ? <>
     {children(session.user, signOut)}
+    {appLocked&&<div className="sy-app-lock-backdrop">
+      <section className="sy-app-lock-card" role="dialog" aria-modal="true" aria-labelledby="sy-app-lock-title">
+        <div className="sy-app-lock-mark" aria-hidden="true">🔒</div>
+        <h2 id="sy-app-lock-title">{appPinConfigured===false?'Set your App Lock PIN':'Welcome back'}</h2>
+        <p>{appPinConfigured===false?'Create a 4-digit PIN to protect your account whenever you leave the app.':'Enter your 4-digit Transaction PIN to continue.'}</p>
+        <form onSubmit={submitAppPin}>
+          <input aria-label="4-digit PIN" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{4}" maxLength={4} value={appPin} onChange={e=>setAppPin(e.target.value.replace(/\D/g,"").slice(0,4))} placeholder="••••" required/>
+          <button type="submit" disabled={appPinBusy||appPin.length!==4||appPinConfigured===null}>{appPinBusy?'Please wait…':appPinConfigured===false?'Set PIN':'Unlock account'}</button>
+        </form>
+        {appPinError&&<p className="sy-app-lock-error" role="alert">{appPinError}</p>}
+        <button type="button" className="sy-app-lock-signout" onClick={()=>void signOut()}>Sign out instead</button>
+      </section>
+    </div>}
     {fingerprintPrompt&&<div className="sy-fingerprint-backdrop" role="presentation">
       <section className="sy-fingerprint-dialog" role="dialog" aria-modal="true" aria-labelledby="sy-fingerprint-title">
         <button type="button" className="sy-fingerprint-icon" aria-label="Enable fingerprint" disabled={fingerprintBusy} onClick={()=>void enableFingerprint()}><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg></button>

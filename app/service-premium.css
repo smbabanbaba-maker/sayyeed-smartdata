@@ -364,3 +364,19 @@
 .shell.servicepremium .cardshub .cardnetworks{padding:6px 0!important}
 @media(min-width:650px){.shell.servicepremium .sp-disco-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.shell.servicepremium .sp-carrier-grid .sp-carrier{min-height:70px}.shell.servicepremium .premium-catalog .pc-readonly{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:350px){.sp-carrier-check{width:11px;height:11px;top:2px;right:2px;font-size:8px}.shell.servicepremium .sp-carrier-grid .sp-carrier strong{font-size:9px!important}.shell.servicepremium .premium-catalog .pc-readonly .pc-plan{grid-template-columns:24px minmax(0,1fr) auto;gap:5px!important}.shell.servicepremium .premium-catalog .pc-readonly .pc-plan-price{font-size:12px!important}.shell.servicepremium .premium-catalog .pc-readonly .pc-plan-icon{width:24px;height:24px}}
+
+
+/* Refined All Services directory */
+.shell.refmode.servicesview .content>.techdirectory{padding:8px 10px 22px!important}
+.directory-intro{display:flex;flex-direction:column;gap:4px;margin:2px 2px 14px;padding:13px 15px;border-radius:15px;background:linear-gradient(110deg,#fff 0%,#fff5f8 100%);border:1px solid #f4dce5}
+.directory-intro strong{font-size:15px;line-height:1.25;font-weight:800;color:#4a1025}
+.directory-intro span{font-size:12px;line-height:1.4;color:#735765}
+.shell.refmode.servicesview .sp-directory-groups{gap:13px!important}
+.shell.refmode.servicesview .sp-directory-group{padding:13px 10px 11px!important;border-radius:18px!important;border:1px solid #f2e2e8!important;box-shadow:0 3px 12px #4000180c!important}
+.shell.refmode.servicesview .sp-directory-group h2{font-size:14px!important;margin:0 4px 11px!important;color:#4a1025!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid{gap:8px!important;row-gap:9px!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid button{min-height:100px!important;padding:12px 4px 9px!important;border-radius:14px!important;border:1px solid #f1e8ec!important;background:linear-gradient(180deg,#fff 0%,#fffafd 100%)!important;gap:8px!important;transition:transform .16s ease,border-color .16s ease}
+.shell.refmode.servicesview .sp-directory-group .smartgrid button:active{transform:scale(.97);border-color:#dca5b8!important;background:#fff4f8!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid button>.service-entry-icon{width:43px!important;height:43px!important;border-radius:14px!important}
+.shell.refmode.servicesview .sp-directory-group .smartgrid button small{font-size:11.5px!important;line-height:1.28!important;font-weight:650!important}
+@media(prefers-reduced-motion:reduce){.shell.refmode.servicesview .sp-directory-group .smartgrid button{transition:none!important}}

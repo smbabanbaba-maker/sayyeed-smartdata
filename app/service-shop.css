@@ -108,7 +108,7 @@
 .service-directory-intro h1{margin:0 0 7px;font-size:clamp(21px,5.4vw,27px);line-height:1.15;font-weight:850;letter-spacing:-.5px}
 .service-directory-intro p{max-width:34rem;margin:0;color:rgba(255,255,255,.86);font-size:13px;line-height:1.5}
 
-/* Compact per-service status labels above every service tile */
+/* Keep service availability as simple text below each service name. */
 .sp-directory-group .smartgrid>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:10px 7px 12px;min-width:0}
-.service-entry-status{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:18px;max-width:calc(100% - 12px);margin-top:5px;padding:2px 8px;border-radius:999px;background:#fff0f4;color:#9d123d;border:1px solid rgba(157,18,61,.14);font-size:10px;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.service-entry-caption{display:block;max-width:100%;margin:0;color:#111;font-size:12px;font-weight:650;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere}
 .service-entry-icon{margin-top:1px}

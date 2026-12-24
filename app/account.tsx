@@ -1,6 +1,8 @@
 'use client';
 
 import { createClient, type Session, type User } from '@supabase/supabase-js';
+import { Capacitor } from '@capacitor/core';
+import { NativeBiometric } from '@capgo/capacitor-native-biometric';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import './account.css';
 import SplashScreen from './splash-screen';
@@ -122,23 +124,32 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
   async function unlockWithFingerprint(){
     if(fingerprintBusy)return;
-    if(!window.isSecureContext||!window.PublicKeyCredential){setAppPinError('Fingerprint unlock requires a supported device and a secure HTTPS connection.');return;}
-    const expectedUserId=session?.user.id;
-    if(!expectedUserId)return;
+    if(!Capacitor.isNativePlatform()){
+      setAppPinError('Fingerprint unlock is available in the EL SAYYEED SUB Android app. Use your PIN on the website.');
+      return;
+    }
     setFingerprintBusy(true);setAppPinError('');
     try{
-      const {data,error}=await auth().signInWithPasskey();
-      if(error)throw error;
-      const authenticatedUserId=data.session?.user?.id;
-      if(!authenticatedUserId)throw new Error('The device did not complete passkey verification.');
-      if(authenticatedUserId!==expectedUserId){
-        await auth().signOut({scope:'local'});
-        throw new Error('This fingerprint or passkey belongs to a different account. Please sign in to the correct account.');
-      }
+      const availability=await NativeBiometric.isAvailable();
+      if(!availability.isAvailable)throw new Error('No fingerprint or supported biometric is enrolled on this device. Use your 4-digit PIN.');
+      await NativeBiometric.verifyIdentity({
+        title:'EL SAYYEED SUB',
+        subtitle:'Secure account access',
+        description:'Confirm your identity to unlock your account.',
+        reason:'Unlock your EL SAYYEED SUB account',
+        negativeButtonText:'Use PIN',
+        maxAttempts:3,
+      });
       setAppPin('');setAppLocked(false);
       if(typeof navigator.vibrate==='function')navigator.vibrate([20,35,20]);
-    }catch(error){setAppPinError(error instanceof Error?error.message:'Fingerprint verification failed. Please use your PIN.');}
-    finally{setFingerprintBusy(false);}
+    }catch(error){
+      const detail=error instanceof Error?error.message:'Fingerprint verification was not completed.';
+      if(/cancel|negative|user_canceled|authentication canceled/i.test(detail)){
+        setAppPinError('Fingerprint cancelled. You can unlock with your 4-digit PIN.');
+      }else{
+        setAppPinError(detail+' Use your 4-digit PIN if needed.');
+      }
+    }finally{setFingerprintBusy(false);}
   }
   async function submitAppPin(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
@@ -155,7 +166,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     finally{setAppPinBusy(false);}
   }
   useEffect(() => {
-    if(!session?.user || typeof window==='undefined')return;
+    if(!session?.user || typeof window==='undefined' || !Capacitor.isNativePlatform())return;
     const key='sy_fingerprint_prompt_never_'+session.user.id;
     if(localStorage.getItem(key)==='1'||sessionStorage.getItem('sy_fingerprint_prompt_later_'+session.user.id)==='1')return;
     let active=true;
@@ -177,35 +188,28 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
   async function enableFingerprint(){
     if(fingerprintBusy)return;
-    if(!window.isSecureContext||!window.PublicKeyCredential){
-      setFingerprintMessage('Fingerprint passkeys need a supported browser and HTTPS. Open EL SAYYEED SUB in Chrome.');
-      return;
-    }
-    if(!session?.user.email_confirmed_at){
-      setFingerprintMessage('Please verify your email before registering a fingerprint passkey.');
+    if(!Capacitor.isNativePlatform()){
+      setFingerprintMessage('Open EL SAYYEED SUB on your Android app to enable native fingerprint unlock.');
       return;
     }
     setFingerprintBusy(true);setFingerprintMessage('');
     try{
-      const {data,error}=await auth().registerPasskey();
-      if(error)throw error;
-      if(!data?.id)throw new Error('The device did not confirm passkey registration.');
-      localStorage.setItem('sy_fingerprint_prompt_never_'+session.user.id,'1');
+      const availability=await NativeBiometric.isAvailable();
+      if(!availability.isAvailable)throw new Error('No supported fingerprint or biometric is enrolled. Set up fingerprint in Android Settings first.');
+      await NativeBiometric.verifyIdentity({
+        title:'Enable EL SAYYEED SUB fingerprint',
+        subtitle:'Confirm your identity',
+        description:'Verify your fingerprint to enable biometric app unlock.',
+        reason:'Enable fingerprint unlock for EL SAYYEED SUB',
+        negativeButtonText:'Cancel',
+        maxAttempts:3,
+      });
+      if(session?.user.id)localStorage.setItem('sy_fingerprint_prompt_never_'+session.user.id,'1');
       setFingerprintPrompt(false);
+      setFingerprintMessage('');
     }catch(error){
-      const e=error as {message?:unknown;code?:unknown;name?:unknown};
-      const code=typeof e?.code==='string'?e.code:'';
-      const detail=typeof e?.message==='string'?e.message:error instanceof Error?error.message:String(error);
-      if(code==='passkey_disabled'||detail.toLowerCase().includes('passkey_disabled')){
-        setFingerprintMessage('Passkey authentication is disabled in Supabase. Enable it in Authentication → Passkeys and set the RP ID and allowed origin for elsayyeedsub.com.ng.');
-      }else if(code==='webauthn_credential_exists'){
-        setFingerprintMessage('A passkey for this device is already registered to this account. Check the passkey list in Profile → Biometric authentication.');
-      }else if(detail.toLowerCase().includes('notallowederror')||detail.toLowerCase().includes('cancel')){
-        setFingerprintMessage('The phone cancelled or did not complete the fingerprint prompt. Check that a screen lock or fingerprint is configured, then try again.');
-      }else{
-        setFingerprintMessage('Passkey error'+(code?' ('+code+')':'')+': '+detail.slice(0,220));
-      }
-    }finally{setFingerprintBusy(false)}
+      setFingerprintMessage(error instanceof Error?error.message:'Unable to enable fingerprint. Use your PIN for now.');
+    }finally{setFingerprintBusy(false);}
   }
 
   function laterFingerprint(){

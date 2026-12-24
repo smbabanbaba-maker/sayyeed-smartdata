@@ -212,7 +212,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     } catch (error) {
       setProblem(true);
       const detail = error instanceof Error ? error.message : 'Unable to connect. Please try again.';
-      setMessage(/already registered|user already exists/i.test(detail) ? 'This email is already registered. Please sign in or use a different email address.' : detail);
+      setMessage(/already registered|user already exists|email.*already|duplicate.*email/i.test(detail) ? 'This email address is already in use. Please sign in or use a different email address.' : /username.*already|registration username/i.test(detail) ? 'This username is already in use. Please choose another username.' : /phone.*already|registration phone/i.test(detail) ? 'This phone number is already in use. Please use another phone number.' : /database error saving new user|23505|duplicate key/i.test(detail) ? 'This email, phone number, or username may already be in use. Please check your details and try again.' : detail);
     } finally {
       setBusy(false);
     }

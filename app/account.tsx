@@ -285,18 +285,28 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const showAuth = ready && launchElapsed && !showApp;
   const appContent = session ? <>
     {children(session.user, signOut)}
-    {appLocked&&<div className="sy-app-lock-backdrop">
-      <section className="sy-app-lock-card" role="dialog" aria-modal="true" aria-labelledby="sy-app-lock-title">
-        <div className="sy-app-lock-mark" aria-hidden="true">🔒</div>
-        <h2 id="sy-app-lock-title">{appPinConfigured===false?'Set your App Lock PIN':'Welcome back'}</h2>
-        <p>{appPinConfigured===false?'Create a 4-digit PIN to protect your account whenever you leave the app.':'Enter your 4-digit Transaction PIN to continue.'}</p>
-        <form onSubmit={submitAppPin}>
-          <input aria-label="4-digit PIN" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{4}" maxLength={4} value={appPin} onChange={e=>setAppPin(e.target.value.replace(/\D/g,"").slice(0,4))} placeholder="••••" required/>
-          <button type="submit" disabled={appPinBusy||appPin.length!==4||appPinConfigured===null}>{appPinBusy?'Please wait…':appPinConfigured===false?'Set PIN':'Unlock account'}</button>
-        </form>
-        {appPinError&&<p className="sy-app-lock-error" role="alert">{appPinError}</p>}
-        <button type="button" className="sy-app-lock-signout" onClick={()=>void signOut()}>Sign out instead</button>
-      </section>
+    {appLocked&&<div className="sy-app-lock-screen">
+      <div className="sy-lock-topline"><span className="sy-lock-secure">SECURE ACCESS</span><span className="sy-lock-dots">•••</span></div>
+      <main className="sy-lock-main">
+        <h1 id="sy-app-lock-title">{appPinConfigured===false?"Set Your PIN":"Welcome Back"} <span aria-hidden="true">👋</span></h1>
+        <img className="sy-lock-logo" src="/sayyeed-icon.svg" alt="EL SAYYEED SUB logo"/>
+        <strong className="sy-lock-brand">EL SAYYEED SUB</strong>
+        <span className="sy-lock-user">{String(session.user.user_metadata?.username||session.user.user_metadata?.full_name||session.user.email?.split("@")[0]||"Account")}</span>
+        <p className="sy-lock-instruction">{appPinConfigured===false?"Create a 4-digit App Lock PIN":"Enter your 4-digit Transaction PIN"}</p>
+        <div className="sy-lock-indicators" aria-label={appPin.length+" of 4 digits entered"}>{[0,1,2,3].map(i=><span key={i} className={appPin.length>i?"filled":""}/>)}</div>
+        <div className="sy-lock-keypad" aria-label="PIN keypad">
+          {[1,2,3,4,5,6,7,8,9].map(n=><button type="button" key={n} onClick={()=>{setAppPin(v=>(v+n).slice(0,4));setAppPinError("");}} disabled={appPinBusy||appPin.length>=4}>{n}</button>)}
+          <button type="button" className="sy-lock-fingerprint" aria-label="Fingerprint sign in" disabled>{/* Biometric unlock can be enabled separately. */}<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg></button>
+          <button type="button" onClick={()=>setAppPin(v=>(v+"0").slice(0,4))} disabled={appPinBusy||appPin.length>=4}>0</button>
+          <button type="button" className="sy-lock-delete" aria-label="Delete last digit" onClick={()=>setAppPin(v=>v.slice(0,-1))} disabled={appPinBusy||!appPin.length}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H21V20H9L2 12Z"/><path d="m12 9 6 6m0-6-6 6"/></svg></button>
+        </div>
+        {appPinError&&<p className="sy-lock-error" role="alert">{appPinError}</p>}
+        <button type="button" className="sy-lock-submit" onClick={()=>{const form=document.getElementById("sy-lock-submit-form") as HTMLFormElement|null;form?.requestSubmit();}} disabled={appPinBusy||appPin.length!==4||appPinConfigured===null}>{appPinBusy?"Please wait…":appPinConfigured===false?"Set PIN":"Unlock account"}</button>
+        <form id="sy-lock-submit-form" className="sy-lock-hidden-form" onSubmit={submitAppPin}><button type="submit" aria-hidden="true" tabIndex={-1}/></form>
+        <button type="button" className="sy-lock-forgot" onClick={()=>void signOut()}>Forgot PIN?</button>
+        <p className="sy-lock-logout">Have another account? <button type="button" onClick={()=>void signOut()}>Logout</button></p>
+      </main>
+      <footer className="sy-lock-footer"><span>◈ Secure access</span><span>⚡ Digital services</span><span>◉ Support</span></footer>
     </div>}
     {fingerprintPrompt&&<div className="sy-fingerprint-backdrop" role="presentation">
       <section className="sy-fingerprint-dialog" role="dialog" aria-modal="true" aria-labelledby="sy-fingerprint-title">

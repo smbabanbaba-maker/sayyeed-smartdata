@@ -196,7 +196,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         if (!fullName) throw new Error('Enter your full name.');
         if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
         const { data, error } = await auth().signUp({ email: address, password, options: {
-          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), username, ...(referralCode ? { referral_code: referralCode } : {}) }
+          emailRedirectTo: location.origin, data: { full_name: fullName, phone: '+234' + String(fields.get('phone')), username, ...(referralCode ? { referral_code: referralCode } : {}) }
         } });
         if (error) throw error;
         if (!data.session) {

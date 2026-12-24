@@ -254,8 +254,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         if (fields.get('terms') !== 'on') throw new Error('Please accept the Terms of Service and Privacy Policy.');
         const referralCode = String(fields.get('referralCode') || '').trim();
         const paystackDvaConsent = fields.get('paystackDvaConsent') === 'on';
-        const paystackDvaBank = String(fields.get('paystackDvaBank') || 'wema-bank');
-        if (paystackDvaConsent && !['wema-bank', 'titan-paystack'].includes(paystackDvaBank)) throw new Error('Choose Wema Bank or Titan Bank for your deposit account.');
+        const paystackDvaBank = 'wema-bank';
         const fullName = String(fields.get('name') || '').trim();
         const username = String(fields.get('username') || '').trim().toLowerCase();
         if (!fullName) throw new Error('Enter your full name.');

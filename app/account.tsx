@@ -3,6 +3,7 @@
 import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import './account.css';
+import SplashScreen from './splash-screen';
 import { DVA_CONSENT_TEXT, DVA_CONSENT_VERSION } from '../lib/paystack-enrollment';
 
 type Mode = 'login' | 'register' | 'forgot' | 'recovery';
@@ -53,6 +54,7 @@ function PasswordField({ confirm = false, register }: { confirm?: boolean; regis
 export function AccountGate({ children }: { children: (user: User, signOut: () => Promise<void>) => ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [launchElapsed, setLaunchElapsed] = useState(false);
   const [mode, setMode] = useState<Mode>('login');
   const [recoveryVerified,setRecoveryVerified]=useState(false);
   const [message, setMessage] = useState('');
@@ -67,6 +69,11 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [fingerprintMessage,setFingerprintMessage]=useState('');
   const [neverAskFingerprint,setNeverAskFingerprint]=useState(false);
 
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLaunchElapsed(true), 4200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('account');
@@ -222,7 +229,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     } finally { setBusy(false); }
   }
 
-  if (!ready) return <main className="account-screen auth-splash" role="status"><div className="auth-splash-inner"><div className="sy-splash-orbit" aria-hidden="true"><svg className="sy-orbit-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="3.5"/><circle cx="60" cy="60" r="54" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="110 230"/></svg><span className="auth-mark"><svg viewBox="0 0 64 64" width="64" height="64" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff315b" strokeWidth="5" strokeLinecap="round"/></svg></span></div><strong>EL SAYYEED SUB</strong><small>Fast • Secure • Reliable</small><span className="auth-splash-track"><i/></span><span className="auth-sr-only">Opening your account</span></div></main>;
+  if (!ready || !launchElapsed) return <SplashScreen/>;
   if (ready && session && mode!=='recovery') return <>
     {children(session.user, signOut)}
     {fingerprintPrompt&&<div className="sy-fingerprint-backdrop" role="presentation">

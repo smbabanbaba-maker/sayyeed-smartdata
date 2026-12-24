@@ -55,6 +55,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [launchElapsed, setLaunchElapsed] = useState(false);
+  const [dashboardReady, setDashboardReady] = useState(false);
   const [mode, setMode] = useState<Mode>('login');
   const [recoveryVerified,setRecoveryVerified]=useState(false);
   const [message, setMessage] = useState('');
@@ -72,7 +73,9 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLaunchElapsed(true), 4200);
-    return () => window.clearTimeout(timer);
+    const onDashboardReady = () => setDashboardReady(true);
+    window.addEventListener('sayyeed:dashboard-ready', onDashboardReady);
+    return () => { window.clearTimeout(timer); window.removeEventListener('sayyeed:dashboard-ready', onDashboardReady); };
   }, []);
 
   useEffect(() => {
@@ -232,6 +235,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   if (!ready || !launchElapsed) return <SplashScreen/>;
   if (ready && session && mode!=='recovery') return <>
     {children(session.user, signOut)}
+    {!dashboardReady && <SplashScreen/>}
     {fingerprintPrompt&&<div className="sy-fingerprint-backdrop" role="presentation">
       <section className="sy-fingerprint-dialog" role="dialog" aria-modal="true" aria-labelledby="sy-fingerprint-title">
         <button type="button" className="sy-fingerprint-icon" aria-label="Enable fingerprint" disabled={fingerprintBusy} onClick={()=>void enableFingerprint()}><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg></button>

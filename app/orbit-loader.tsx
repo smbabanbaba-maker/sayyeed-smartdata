@@ -11,33 +11,19 @@ export function OrbitLogoMark({ size = 28 }: { size?: number }) {
   );
 }
 
-export default function OrbitLoader({
-  label = 'EL SAYYEED SUB',
-  detail = 'Please wait a moment…',
-  cards = 0,
-  compact = false,
-}: {
-  label?: string;
-  detail?: string;
-  cards?: number;
-  compact?: boolean;
-}) {
+export default function OrbitLoader() {
   return (
-    <div className="sy-refresh-overlay" role="status" aria-live="polite" aria-label={detail}>
-      <section className={'sy-refresh-card' + (compact ? ' is-compact' : '')}>
+    <div className="sy-refresh-overlay" role="status" aria-live="polite" aria-label="Loading">
+      <section className="sy-refresh-card" aria-label="EL SAYYEED SUB loading">
         <div className="sy-refresh-orbit" aria-hidden="true">
           <svg className="sy-refresh-ring" viewBox="0 0 120 120">
             <circle className="sy-refresh-track" cx="60" cy="60" r="49" />
             <circle className="sy-refresh-progress" cx="60" cy="60" r="49" />
           </svg>
           <span className="sy-refresh-core">
-            <OrbitLogoMark size={compact ? 28 : 38} />
+            <OrbitLogoMark size={32} />
           </span>
-          <i className="sy-refresh-spark" />
         </div>
-        <strong className="sy-refresh-title">Refreshing...</strong>
-        <span className="sy-refresh-detail">{detail || 'Please wait a moment…'}</span>
-        <div className="sy-refresh-glowbar" aria-hidden="true"><i /></div>
       </section>
     </div>
   );

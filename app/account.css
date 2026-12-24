@@ -751,3 +751,25 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 .account-screen.auth-mode-register .auth-panel .auth-password .auth-icon{left:15px!important}
 .account-screen.auth-mode-register .auth-panel .auth-text-field>span,
 .account-screen.auth-mode-register .auth-panel .auth-field>label{margin-left:4px!important}
+
+
+/* Align registration placeholders naturally beside their icons. */
+.account-screen.auth-mode-register .auth-panel .auth-input-wrap input:not([type="checkbox"]),
+.account-screen.auth-mode-register .auth-panel .auth-password input{
+  text-align:left!important;
+  padding-left:68px!important;
+  padding-right:48px!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-phone-wrap input{
+  text-align:left!important;
+  padding-left:112px!important;
+  padding-right:42px!important;
+}
+.account-screen.auth-mode-register .auth-panel .auth-password input{
+  text-align:left!important;
+  padding-left:68px!important;
+  padding-right:56px!important;
+}
+.account-screen.auth-mode-register .auth-panel input::placeholder{
+  text-align:left!important;
+}

@@ -34,20 +34,19 @@ function AuthIcon({name}: {name: 'user' | 'phone' | 'mail' | 'lock'}) {
 
 function PasswordField({ confirm = false, register }: { confirm?: boolean; register: boolean }) {
   const [visible, setVisible] = useState(false);
-  const [value, setValue] = useState('');
-  const strength = Number(value.length >= 8) + Number(value.length >= 12) + Number(/[A-Z]/.test(value) && /[a-z]/.test(value)) + Number(/[0-9]/.test(value) && /[^a-zA-Z0-9]/.test(value));
   const name = confirm ? 'confirm' : 'password';
-  const label = confirm ? 'Confirm password' : 'Password';
+  const label = confirm ? 'Confirm Password (6 digits)' : register ? 'Password (6 digits)' : 'Password';
   return <div className="auth-field">
     <label htmlFor={name}>{label}</label>
     <div className="auth-password"><AuthIcon name="lock"/>
       <input id={name} name={name} type={visible ? 'text' : 'password'}
-        placeholder={confirm ? 'Re-enter your password' : register ? 'At least 6 characters' : 'Enter your password'}
-        onChange={e => setValue(e.target.value)} minLength={register ? 6 : 1} autoComplete={register ? 'new-password' : 'current-password'} required/>
+        placeholder={confirm ? 'Re-enter your 6-digit password' : register ? 'Enter 6 digits' : 'Enter your password'}
+        inputMode={register ? 'numeric' : 'text'} pattern={register ? '[0-9]{6}' : undefined}
+        minLength={register ? 6 : 1} maxLength={register ? 6 : undefined}
+        autoComplete={register ? 'new-password' : 'current-password'} required/>
       <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
         aria-pressed={visible} onClick={() => setVisible(!visible)}><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="M3 3l18 18"/>}</svg></button>
     </div>
-    {register && !confirm && value.length > 0 && <div className="auth-strength" aria-live="polite" data-strength={strength}><div className="auth-strength-bars">{[1,2,3,4].map(n => <i key={n} className={n <= strength ? "filled" : ""}/>)}</div><small>Password strength: {["Very weak","Weak","Fair","Good","Strong"][strength]}</small></div>}
   </div>;
 }
 
@@ -187,11 +186,15 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         const result=await auth().signOut({scope:'global'});if(result.error)throw result.error;
         setRecoveryVerified(false);history.replaceState(null,'',location.pathname);switchTo('login');setMessage('Password updated. Sign in with your new password.');
       }else if (mode === 'register') {
+        if (!/^\d{6}$/.test(password)) throw new Error('Your password must contain exactly 6 digits.');
         if (password !== fields.get('confirm')) throw new Error('Your passwords do not match.');
+        if (!/^\d{4}$/.test(String(fields.get('transactionPin') || ''))) throw new Error('Your Transaction PIN must contain exactly 4 digits.');
         const fullName = String(fields.get('name') || '').trim();
+        const username = String(fields.get('username') || '').trim().toLowerCase();
         if (!fullName) throw new Error('Enter your full name.');
+        if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
         const { data, error } = await auth().signUp({ email: address, password, options: {
-          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), ...(fields.get('walletConsent') === 'on' ? { paystack_dva_consent: DVA_CONSENT_VERSION } : {}) }
+          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), username, ...(fields.get('walletConsent') === 'on' ? { paystack_dva_consent: DVA_CONSENT_VERSION } : {}) }
         } });
         if (error) throw error;
         if (!data.session) {
@@ -254,7 +257,7 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
     <div className="auth-decor" aria-hidden="true"><svg viewBox="0 0 400 900" preserveAspectRatio="none"><defs><linearGradient id="waveRed" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff003f"/><stop offset=".5" stopColor="#a50025"/><stop offset="1" stopColor="#ff315b"/></linearGradient><linearGradient id="waveLight"><stop stopColor="#ff1647"/><stop offset=".55" stopColor="#fff0f4"/><stop offset="1" stopColor="#ff1647"/></linearGradient></defs><path d="M-30 100C100 40 110 320 265 240S420 115 460 120" fill="none" stroke="url(#waveRed)" strokeWidth="55"/><path d="M-30 80C110 35 115 295 265 220S420 90 460 100" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-30 305C115 190 180 460 430 270" fill="none" stroke="url(#waveRed)" strokeWidth="36"/><path d="M-30 290C115 175 180 445 430 255" fill="none" stroke="url(#waveLight)" strokeWidth="2"/><path d="M-20 790C120 675 200 970 430 770" fill="none" stroke="#ffb2c8" strokeWidth="65"/><path d="M-20 825C120 710 200 1000 430 805" fill="none" stroke="url(#waveRed)" strokeWidth="52"/><path d="M-20 810C120 695 200 985 430 790" fill="none" stroke="url(#waveLight)" strokeWidth="3"/></svg><i/><i/></div>
     <div className="auth-layout" key={mode}>
       <div className="auth-mast">
-        <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="58" height="58" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff174b" strokeWidth="5" strokeLinecap="round"/></svg></span>
+        <div className="auth-wordmark"><span className="auth-mark" aria-hidden="true"><img src="/sayyeed-icon.svg" alt="" width="76" height="76"/></span>
           <span>EL SAYYEED<span className="auth-subbrand">SUB</span></span>
         </div>
         <p className="auth-tagline">{mode==='login'?'Digital Services Platform · elsayyeedsub.com.ng':'Digital services and wallet'}</p>
@@ -266,7 +269,9 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
           <form key={mode} onSubmit={submit} onInvalid={() => {if (typeof navigator.vibrate === "function") navigator.vibrate(30);}}>
             {mode === 'register' && <>
               <label className="auth-text-field"><span>Full name</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="name" placeholder="e.g. Ahmed Sayyeed" autoComplete="name" required maxLength={100}/></div></label>
-              <label className="auth-text-field"><span>Phone number</span><div className="auth-input-wrap"><AuthIcon name="phone"/><input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="e.g. 08031234567" autoComplete="tel-national" required/></div></label>
+              <label className="auth-text-field"><span>Phone Number</span><div className="auth-input-wrap"><AuthIcon name="phone"/><input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="e.g. 08031234567" autoComplete="tel-national" required/></div></label>
+              <label className="auth-text-field"><span>Username</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="username" type="text" inputMode="text" pattern="[A-Za-z0-9_]{3,20}" minLength={3} maxLength={20} placeholder="e.g. ahmedsayyeed" autoComplete="username" required/></div></label>
+              <label className="auth-text-field"><span>Transaction PIN (4 digits)</span><div className="auth-input-wrap"><AuthIcon name="lock"/><input name="transactionPin" type="password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} placeholder="Enter 4-digit PIN" autoComplete="off" required/></div></label>
             </>}
             {mode!=='recovery'&&<label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => {setEmail(e.target.value);setEmailValid(e.target.validity.valid);}} autoComplete="email" required/>{email && emailValid && <span className="auth-email-check" aria-label="Email format valid">✓</span>}</div></label>}
             {mode!=='forgot'&&<PasswordField register={mode==='register'||mode==='recovery'}/>}

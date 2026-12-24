@@ -86,6 +86,14 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     return () => { window.clearTimeout(timer); window.removeEventListener('sayyeed:dashboard-ready', onDashboardReady); };
   }, []);
 
+  // Reveal the app as soon as Supabase has resolved the initial auth state.
+  // Do not hold the entire WebView behind wallet/catalog readiness requests.
+  useEffect(() => {
+    if (!ready || !launchElapsed) return;
+    setDashboardReady(true);
+    window.dispatchEvent(new Event('sayyeed:dashboard-ready'));
+  }, [ready, launchElapsed]);
+
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('account');
     if (requested === 'register') setMode(requested);

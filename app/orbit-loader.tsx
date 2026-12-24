@@ -1,5 +1,7 @@
 'use client';
 
+import './orbit-loader.css';
+
 export function OrbitLogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} fill="currentColor" aria-hidden="true">
@@ -11,7 +13,7 @@ export function OrbitLogoMark({ size = 28 }: { size?: number }) {
 
 export default function OrbitLoader({
   label = 'EL SAYYEED SUB',
-  detail = 'Loading…',
+  detail = 'Please wait a moment…',
   cards = 0,
   compact = false,
 }: {
@@ -21,32 +23,22 @@ export default function OrbitLoader({
   compact?: boolean;
 }) {
   return (
-    <div className={compact ? 'sy-loader-compact' : 'sy-loader-wrap'} role="status" aria-live="polite" aria-label={detail}>
-      <div className="sy-loader-head">
-        <div className={compact ? 'sy-orbit-badge sm' : 'sy-orbit-badge'} aria-hidden="true">
-          <svg className="sy-orbit-ring" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(165,0,37,.14)" strokeWidth="3.5" />
-            <circle cx="40" cy="40" r="35" fill="none" stroke="#e11d48" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="72 150" />
+    <div className="sy-refresh-overlay" role="status" aria-live="polite" aria-label={detail}>
+      <section className={'sy-refresh-card' + (compact ? ' is-compact' : '')}>
+        <div className="sy-refresh-orbit" aria-hidden="true">
+          <svg className="sy-refresh-ring" viewBox="0 0 120 120">
+            <circle className="sy-refresh-track" cx="60" cy="60" r="49" />
+            <circle className="sy-refresh-progress" cx="60" cy="60" r="49" />
           </svg>
-          <span className={compact ? 'sy-orbit-core sm' : 'sy-orbit-core'}>
-            <OrbitLogoMark size={compact ? 18 : 26} />
+          <span className="sy-refresh-core">
+            <OrbitLogoMark size={compact ? 28 : 38} />
           </span>
+          <i className="sy-refresh-spark" />
         </div>
-        <div className="sy-loader-copy">
-          <strong>{label}</strong>
-          <small>{detail}</small>
-        </div>
-      </div>
-      {cards > 0 && (
-        <div className="sy-skel-grid" aria-hidden="true">
-          {Array.from({ length: cards }, (_, i) => (
-            <div key={i} className="sy-skel-card">
-              <i className="sy-skel-line lg" />
-              <i className="sy-skel-line sm" />
-            </div>
-          ))}
-        </div>
-      )}
+        <strong className="sy-refresh-title">Refreshing...</strong>
+        <span className="sy-refresh-detail">{detail || 'Please wait a moment…'}</span>
+        <div className="sy-refresh-glowbar" aria-hidden="true"><i /></div>
+      </section>
     </div>
   );
 }

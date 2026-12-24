@@ -20,7 +20,7 @@ export default function SplashScreen() {
       <div className="sy-launch-emblem">
         <span className="sy-launch-orbit sy-launch-orbit-one"/>
         <span className="sy-launch-orbit sy-launch-orbit-two"/>
-        <img src="/sayyeed-icon.svg" alt="EL SAYYEED SUB logo"/>
+        <img src="/sayyeed-icon.svg" alt="EL SAYYEED SUB logo" fetchPriority="high" decoding="async"/>
         <i className="sy-launch-flare"/>
       </div>
       <div className="sy-launch-name">EL SAYYEED SUB</div>

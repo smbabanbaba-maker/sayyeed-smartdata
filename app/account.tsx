@@ -189,12 +189,14 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         if (!/^\d{6}$/.test(password)) throw new Error('Your password must contain exactly 6 digits.');
         if (password !== fields.get('confirm')) throw new Error('Your passwords do not match.');
         if (!/^\d{4}$/.test(String(fields.get('transactionPin') || ''))) throw new Error('Your Transaction PIN must contain exactly 4 digits.');
+        if (fields.get('terms') !== 'on') throw new Error('Please accept the Terms of Service and Privacy Policy.');
+        const referralCode = String(fields.get('referralCode') || '').trim();
         const fullName = String(fields.get('name') || '').trim();
         const username = String(fields.get('username') || '').trim().toLowerCase();
         if (!fullName) throw new Error('Enter your full name.');
         if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
         const { data, error } = await auth().signUp({ email: address, password, options: {
-          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), username }
+          emailRedirectTo: location.origin, data: { full_name: fullName, phone: String(fields.get('phone')), username, ...(referralCode ? { referral_code: referralCode } : {}) }
         } });
         if (error) throw error;
         if (!data.session) {
@@ -269,11 +271,13 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
           <form key={mode} onSubmit={submit} onInvalid={() => {if (typeof navigator.vibrate === "function") navigator.vibrate(30);}}>
             {mode === 'register' && <>
               <label className="auth-text-field"><span>Full name</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="name" placeholder="e.g. Ahmed Sayyeed" autoComplete="name" required maxLength={100}/></div></label>
-              <label className="auth-text-field"><span>Phone Number</span><div className="auth-input-wrap"><AuthIcon name="phone"/><input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="e.g. 08031234567" autoComplete="tel-national" required/></div></label>
+              <label className="auth-text-field"><span>Phone Number</span><div className="auth-input-wrap auth-phone-wrap"><AuthIcon name="phone"/><span className="auth-country-code">+234</span><input name="phone" type="tel" inputMode="tel" pattern="0[0-9]{10}" maxLength={11} placeholder="8031234567" autoComplete="tel-national" required/></div></label>
               <label className="auth-text-field"><span>Username</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="username" type="text" inputMode="text" pattern="[A-Za-z0-9_]{3,20}" minLength={3} maxLength={20} placeholder="e.g. ahmedsayyeed" autoComplete="username" required/></div></label>
               <label className="auth-text-field"><span>Transaction PIN (4 digits)</span><div className="auth-input-wrap"><AuthIcon name="lock"/><input name="transactionPin" type="password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} placeholder="Enter 4-digit PIN" autoComplete="off" required/></div></label>
+              <label className="auth-text-field"><span>Referral Code (Optional)</span><div className="auth-input-wrap"><AuthIcon name="user"/><input name="referralCode" type="text" inputMode="text" maxLength={24} placeholder="Enter referral code if you have one" autoComplete="off"/></div></label>
             </>}
             {mode!=='recovery'&&<label className="auth-text-field"><span>Email address</span><div className="auth-input-wrap"><AuthIcon name="mail"/><input type="email" name="email" placeholder="you@example.com" value={email} onChange={e => {setEmail(e.target.value);setEmailValid(e.target.validity.valid);}} autoComplete="email" required/>{email && emailValid && <span className="auth-email-check" aria-label="Email format valid">✓</span>}</div></label>}
+            {mode==='register'&&<label className="auth-terms"><input type="checkbox" name="terms" required/><span>I agree to the <a href="/terms" target="_blank" rel="noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>. Email verification will be required to activate my account.</span></label>}
             {mode!=='forgot'&&<PasswordField register={mode==='register'||mode==='recovery'}/>}
             {(mode==='register'||mode==='recovery')&&<PasswordField register confirm/>}{mode==='login'&&<button type="button" className="account-link" disabled={busy} onClick={()=>switchTo('forgot')}>Forgot password?</button>}
             

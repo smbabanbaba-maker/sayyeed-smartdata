@@ -1241,3 +1241,11 @@ button:active:not(:disabled){transform:scale(.97)}
 /* Ensure the passkey action remains tappable on mobile, above decorative layers. */
 .shell.refmode .sd-setting-form button.primary{position:relative!important;z-index:30!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;}
 .shell.refmode .sd-setting-form{position:relative!important;z-index:10!important;pointer-events:auto!important;}
+
+/* Home brand row: keep the real mark below Android's status bar, centered like the approved reference. */
+.shell.homeview .sdhomebrand{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:100%!important;min-height:66px!important;padding:calc(env(safe-area-inset-top) + 30px) 12px 10px!important;margin:0!important;position:relative!important;z-index:2!important;text-align:left!important;color:#fff!important}
+.shell.homeview .sdhomebrand img{display:block!important;width:48px!important;height:48px!important;object-fit:contain!important;flex:none!important;border-radius:0!important;filter:drop-shadow(0 4px 12px #22000c55)!important}
+.shell.homeview .sdhomebrand strong{display:block!important;font-size:21px!important;line-height:1.04!important;letter-spacing:-.5px!important;font-weight:850!important;text-align:left!important}
+.shell.homeview.refmode .sdhomebrand{padding:calc(env(safe-area-inset-top) + 30px) 12px 10px!important;gap:12px!important}
+.shell.homeview.refmode .sdhomebrand img{width:48px!important;height:48px!important}
+.shell.homeview.refmode .sdhomebrand strong{font-size:21px!important;line-height:1.04!important}

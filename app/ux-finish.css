@@ -78,3 +78,47 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
  .shell .service:active,.shell .smartgrid>button:active{transform:scale(.98)}
 }
 @media(prefers-reduced-motion:reduce){.shell *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Final quality pass: predictable contrast, spacing, touch targets and narrow screens. */
+.shell{color-scheme:light;--brand:#b90035;--brand-deep:#510019;--surface:#fff;--surface-muted:#fff7f9;--text:#24151b;--muted:#786871;--stroke:#eee1e6}
+.shell :is(h1,h2,h3,h4,strong,label,th){color:var(--sy-ink)}
+.shell :is(p,.muted,small,.helper,.description){color:var(--sy-muted)}
+.shell :is(button,a,[role=button]){-webkit-tap-highlight-color:transparent}
+.shell :is(button,a,[role=button]):focus-visible{outline:3px solid #d20a43;outline-offset:3px}
+.shell :is(.panel,.smart,.svc-card,.datahub,.data-shop,.techdirectory,.transactionhub,.sp-directory-group){min-width:0;overflow-wrap:anywhere}
+.shell :is(.sp-directory-group,.smart,.panel,.transactionhub){scroll-margin-top:84px}
+.shell .techdirectory .directory-intro{display:flex;flex-direction:column;gap:5px}
+.shell .techdirectory .directory-intro strong{font-size:18px;font-weight:800;letter-spacing:-.35px;color:var(--sy-ink)}
+.shell .techdirectory .directory-intro span{font-size:13px;line-height:1.5;color:var(--sy-muted)}
+.shell .techdirectory .sp-directory-groups{display:grid;gap:14px}
+.shell .techdirectory .sp-directory-group{background:#fff;padding:15px;border-radius:20px}
+.shell .techdirectory .sp-directory-group h2{margin:0 0 12px;font-size:15px;font-weight:800;letter-spacing:-.2px}
+.shell .techdirectory .sp-directory-group .smartgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.shell .techdirectory .sp-directory-group .smartgrid>button{display:flex;min-width:0;min-height:106px;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px 5px;border:1px solid #f0e6ea;border-radius:15px;background:linear-gradient(180deg,#fff 0%,#fff9fb 100%);color:var(--sy-ink);font-weight:650;text-align:center}
+.shell .techdirectory .sp-directory-group .smartgrid>button .service-entry-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#fff1f5;color:var(--service-accent,var(--sy-brand))}
+.shell .techdirectory .sp-directory-group .smartgrid>button .service-entry-icon svg{width:22px;height:22px}
+.shell .techdirectory .sp-directory-group .smartgrid>button small{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+.shell .servicesearch{display:flex;align-items:center;gap:10px;padding:0 13px;margin:10px 0 14px;border:1px solid var(--sy-line);border-radius:14px;background:#fff}
+.shell .servicesearch input{width:100%;min-height:46px;border:0!important;box-shadow:none!important}
+.shell .transactionhub{overflow:hidden}
+.shell .transactionhub table{width:100%;border-collapse:separate;border-spacing:0}
+.shell .transactionhub :is(th,td){padding:11px 9px;border-bottom:1px solid #f1e7eb;text-align:left;vertical-align:middle}
+.shell .transactionhub th{font-size:11px;letter-spacing:.35px;color:#786871;background:#fff9fb}
+.shell .transactionhub td{font-size:13px;color:#24151b}
+.shell :is(.notice,[role=status]){overflow-wrap:anywhere}
+@media(max-width:560px){
+ .shell .techdirectory .sp-directory-group{padding:12px 9px}
+ .shell .techdirectory .sp-directory-group .smartgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button{min-height:94px;padding:8px 2px;border-radius:13px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button .service-entry-icon{width:38px;height:38px}
+ .shell .techdirectory .sp-directory-group .smartgrid>button small{font-size:10.5px}
+ .shell .content{padding-left:10px;padding-right:10px}
+ .shell .heading{gap:9px}
+ .shell .bottom button{min-height:52px}
+ .shell .transactionhub :is(th,td){padding:9px 6px;font-size:11px}
+}
+@media(min-width:801px){
+ .shell .techdirectory .sp-directory-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .shell .techdirectory .sp-directory-group{height:100%}
+}

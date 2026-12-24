@@ -14,6 +14,9 @@ on:
       - 'app/splash-screen.css'
       - 'app/account.css'
       - 'app/globals.css'
+      - 'app/orbit-loader.tsx'
+      - 'app/orbit-loader.css'
+      - 'app/global-refresh-overlay.tsx'
       - 'scripts/**'
       - '.github/workflows/android-apk.yml'
 

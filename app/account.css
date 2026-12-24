@@ -940,3 +940,36 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 .sy-app-lock-card form button:disabled{opacity:.5!important}
 .sy-app-lock-error{margin:13px 0 0!important;color:#ffd0dc!important;font-size:13px!important}
 .sy-app-lock-signout{margin-top:18px!important;border:0!important;background:transparent!important;color:#ffd7e2!important;text-decoration:underline!important;font-size:14px!important}
+
+/* Full-screen branded EL SAYYEED SUB PIN keypad. */
+.sy-app-lock-screen{position:fixed!important;inset:0!important;z-index:100500!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:center!important;min-height:100vh!important;min-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:calc(env(safe-area-inset-top,0px) + 16px) 24px calc(env(safe-area-inset-bottom,0px) + 16px)!important;background:radial-gradient(ellipse at 50% 28%,#fff 0%,#fff 52%,#fff7fa 100%)!important;color:#171717!important;font-family:inherit!important}
+.sy-lock-topline{width:min(100%,480px)!important;display:flex!important;justify-content:space-between!important;align-items:center!important;color:#8b123e!important;font-size:11px!important;font-weight:850!important;letter-spacing:2px!important}
+.sy-lock-dots{font-size:16px!important;letter-spacing:4px!important;color:#c82e69!important}
+.sy-lock-main{width:min(100%,430px)!important;display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;margin:auto!important;padding:18px 0 14px!important}
+.sy-lock-main h1{margin:4px 0 22px!important;color:#151515!important;font-size:clamp(27px,7vw,36px)!important;line-height:1.15!important;font-weight:850!important;letter-spacing:-1.2px!important}
+.sy-lock-logo{width:88px!important;height:88px!important;object-fit:contain!important;border-radius:23px!important;margin:0 auto 9px!important;filter:drop-shadow(0 6px 12px #8d16401c)!important}
+.sy-lock-brand{color:#920d40!important;font-size:19px!important;font-weight:900!important}
+.sy-lock-user{margin-top:5px!important;color:#bd3268!important;font-size:15px!important;font-weight:700!important}
+.sy-lock-instruction{margin:26px 0 15px!important;color:#7c8583!important;font-size:15px!important;font-weight:550!important}
+.sy-lock-indicators{display:flex!important;justify-content:center!important;gap:17px!important;margin:0 auto 22px!important}
+.sy-lock-indicators span{width:14px!important;height:14px!important;border:2px solid #c72e68!important;border-radius:50%!important;background:transparent!important;transition:background .16s ease,transform .16s ease!important}
+.sy-lock-indicators span.filled{background:#a30e48!important;transform:scale(1.08)!important;box-shadow:0 0 0 4px #a30e4814!important}
+.sy-lock-keypad{width:100%!important;max-width:390px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(48px,1fr))!important;gap:clamp(8px,2.2vh,20px) 12px!important;margin:0 auto 14px!important}
+.sy-lock-keypad button{min-width:0!important;min-height:56px!important;border:0!important;border-radius:18px!important;background:transparent!important;color:#171d1b!important;font-size:29px!important;font-weight:650!important;box-shadow:none!important;transition:background .14s ease,transform .14s ease,color .14s ease!important}
+.sy-lock-keypad button:active:not(:disabled){background:#f7e5ed!important;color:#930d42!important;transform:scale(.94)!important}
+.sy-lock-keypad button:disabled{opacity:.35!important}
+.sy-lock-keypad .sy-lock-fingerprint{display:grid!important;place-items:center!important;color:#bd2862!important}
+.sy-lock-fingerprint svg{width:34px!important;height:34px!important;fill:none!important;stroke:currentColor!important;stroke-width:3.4!important;stroke-linecap:round!important}
+.sy-lock-keypad .sy-lock-delete{display:grid!important;place-items:center!important}
+.sy-lock-delete svg{width:27px!important;height:27px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.sy-lock-error{margin:0 0 9px!important;color:#b00036!important;font-size:13px!important;font-weight:650!important}
+.sy-lock-submit{width:100%!important;max-width:350px!important;min-height:48px!important;border:0!important;border-radius:15px!important;background:linear-gradient(100deg,#a90e49,#d12d6c)!important;color:white!important;font-size:15px!important;font-weight:850!important;box-shadow:0 9px 22px #a90e4930!important}
+.sy-lock-submit:disabled{opacity:.45!important;box-shadow:none!important}
+.sy-lock-hidden-form{display:none!important}
+.sy-lock-forgot{margin:17px 0 0!important;padding:4px 8px!important;border:0!important;background:transparent!important;color:#b51e5a!important;font-size:14px!important;font-weight:800!important}
+.sy-lock-logout{margin:9px 0 0!important;color:#89918e!important;font-size:13px!important}
+.sy-lock-logout button{border:0!important;background:transparent!important;color:#b51e5a!important;font-weight:850!important;padding:0 2px!important}
+.sy-lock-footer{width:min(100%,480px)!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding-top:12px!important;border-top:1px solid #f0dce4!important;color:#7e7478!important;font-size:10px!important;font-weight:650!important;text-align:center!important}
+.sy-lock-footer span+span{border-left:1px solid #ead7df!important}
+@media(max-height:740px){.sy-app-lock-screen{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}.sy-lock-main{padding:4px 0!important}.sy-lock-main h1{margin:0 0 10px!important;font-size:27px!important}.sy-lock-logo{width:64px!important;height:64px!important}.sy-lock-instruction{margin:13px 0 10px!important}.sy-lock-indicators{margin-bottom:12px!important}.sy-lock-keypad{gap:5px 10px!important;margin-bottom:7px!important}.sy-lock-keypad button{min-height:43px!important;font-size:25px!important}.sy-lock-forgot{margin-top:8px!important}}
+@media(prefers-reduced-motion:reduce){.sy-lock-indicators span,.sy-lock-keypad button{transition:none!important}}

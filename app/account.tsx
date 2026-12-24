@@ -211,7 +211,8 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
       }
     } catch (error) {
       setProblem(true);
-      setMessage(error instanceof Error ? error.message : 'Unable to connect. Please try again.');
+      const detail = error instanceof Error ? error.message : 'Unable to connect. Please try again.';
+      setMessage(/already registered|user already exists/i.test(detail) ? 'This email is already registered. Please sign in or use a different email address.' : detail);
     } finally {
       setBusy(false);
     }
@@ -285,7 +286,8 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
             <button className="auth-submit" disabled={busy || accepted || (mode==='recovery'&&!recoveryVerified)} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{mode === 'register' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'recovery' ? 'Update password' : 'Sign in'}<span aria-hidden="true">→</span></>}</button>
           </form>}
         {(mode==='forgot'||mode==='recovery')?<button className="account-link" type="button" disabled={busy} onClick={()=>{if(mode==='recovery'){void auth().signOut({scope:'local'}).then(({error})=>{if(error){setMessage('Unable to sign out. Try again.');return;}history.replaceState(null,'',location.pathname);setRecoveryVerified(false);switchTo('login')})}else switchTo('login')}}>Back to sign in</button>:ready && <p className="auth-footer">{mode === 'login' ? 'Don’t have an account?' : 'Have an account?'}{' '}<button type="button" disabled={busy} onClick={() => switchTo(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Sign Up' : 'Sign in'}</button></p>}
-        {message && <p className="auth-message" role={problem ? 'alert' : 'status'}>{message}</p>}
+        {message && !problem && <p className="auth-message" role="status">{message}</p>}
+        {message && problem && <div className="auth-alert-backdrop" role="presentation" onClick={()=>{setMessage('');setProblem(false);}}><section className="auth-alert-dialog" role="alertdialog" aria-modal="true" aria-labelledby="auth-alert-title" onClick={e=>e.stopPropagation()}><div className="auth-alert-mark" aria-hidden="true">!</div><h2 id="auth-alert-title">Unable to create account</h2><p>{message}</p><button type="button" onClick={()=>{setMessage('');setProblem(false);}}>Okay</button></section></div>}
         {pendingEmail && <button className="account-link" disabled={busy} onClick={resend}>Resend confirmation email</button>}
         {mode==='login'&&<div className="auth-login-benefits"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg>Secure access</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m13 2-10 12h8l-1 8 11-12h-8z"/></svg>Digital services</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13h4v7H3zM17 13h4v7h-4z"/></svg>Support</span></div>}
         <div hidden className="auth-security"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-6"/></svg><span>Secure account access</span></div>

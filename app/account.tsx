@@ -3,7 +3,7 @@
 import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { Capacitor } from '@capacitor/core';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import './account.css';
 import SplashScreen from './splash-screen';
 import { DVA_CONSENT_TEXT, DVA_CONSENT_VERSION } from '../lib/paystack-enrollment';
@@ -76,6 +76,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [appPin,setAppPin]=useState('');
   const [appPinBusy,setAppPinBusy]=useState(false);
   const [appPinError,setAppPinError]=useState('');
+  const biometricAttempted=useRef(false);
 
 
   useEffect(() => {
@@ -166,11 +167,12 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     finally{setAppPinBusy(false);}
   }
   useEffect(() => {
-    if(!session?.user || typeof window==='undefined' || !Capacitor.isNativePlatform())return;
-    const key='sy_fingerprint_prompt_never_'+session.user.id;
-    if(localStorage.getItem(key)==='1'||sessionStorage.getItem('sy_fingerprint_prompt_later_'+session.user.id)==='1')return;
-    setFingerprintPrompt(true);
-  },[session?.user.id]);
+    if(!appLocked){biometricAttempted.current=false;return;}
+    if(!Capacitor.isNativePlatform()||appPinConfigured!==true||biometricAttempted.current)return;
+    biometricAttempted.current=true;
+    const timer=window.setTimeout(()=>{void unlockWithFingerprint();},350);
+    return()=>window.clearTimeout(timer);
+  },[appLocked,appPinConfigured]);
 
   async function enableFingerprint(){
     if(fingerprintBusy)return;
@@ -303,10 +305,11 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         <strong className="sy-lock-brand">EL SAYYEED SUB</strong>
         <span className="sy-lock-user">{String(session.user.user_metadata?.username||session.user.user_metadata?.full_name||session.user.email?.split("@")[0]||"Account")}</span>
         <p className="sy-lock-instruction">{appPinConfigured===false?"Create a 4-digit App Lock PIN":"Enter your 4-digit Transaction PIN"}</p>
+        {appPinConfigured===true&&<button type="button" className="sy-lock-fingerprint" aria-label="Unlock with fingerprint" title="Unlock with fingerprint" onClick={()=>void unlockWithFingerprint()} disabled={fingerprintBusy||appPinBusy}><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg><span>{fingerprintBusy?"Verifying…":"Use fingerprint"}</span></button>}
         <div className="sy-lock-indicators" aria-label={appPin.length+" of 4 digits entered"}>{[0,1,2,3].map(i=><span key={i} className={appPin.length>i?"filled":""}/>)}</div>
         <div className="sy-lock-keypad" aria-label="PIN keypad">
           {[1,2,3,4,5,6,7,8,9].map(n=><button type="button" key={n} onClick={()=>{setAppPin(v=>(v+n).slice(0,4));setAppPinError("");}} disabled={appPinBusy||appPin.length>=4}>{n}</button>)}
-          <button type="button" className="sy-lock-fingerprint" aria-label="Unlock with fingerprint or device passkey" title="Unlock with fingerprint / device passkey" onClick={()=>void unlockWithFingerprint()} disabled={fingerprintBusy||appPinBusy}><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg></button>
+          <span className="sy-lock-keypad-spacer" aria-hidden="true"/>
           <button type="button" onClick={()=>setAppPin(v=>(v+"0").slice(0,4))} disabled={appPinBusy||appPin.length>=4}>0</button>
           <button type="button" className="sy-lock-delete" aria-label="Delete last digit" onClick={()=>setAppPin(v=>v.slice(0,-1))} disabled={appPinBusy||!appPin.length}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H21V20H9L2 12Z"/><path d="m12 9 6 6m0-6-6 6"/></svg></button>
         </div>

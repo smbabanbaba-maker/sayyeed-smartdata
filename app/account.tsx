@@ -10,7 +10,7 @@ type Mode = 'login' | 'register' | 'forgot' | 'recovery';
 type WalletDatabase = {
   public: {
     Tables: {}; Views: {}; Enums: {}; CompositeTypes: {};
-    Functions: { sayyeed_wallet_summary: { Args: { before_id?: string }; Returns: import('./wallet').Snapshot } };
+    Functions: { sayyeed_wallet_summary: { Args: { before_id?: string }; Returns: import('./wallet').Snapshot }; has_my_app_pin: { Args: Record<string, never>; Returns: boolean }; set_my_app_pin: { Args: { p_pin: string }; Returns: boolean }; verify_my_app_pin: { Args: { p_pin: string }; Returns: boolean } };
   };
 };
 let client: ReturnType<typeof createClient<WalletDatabase>> | undefined;
@@ -69,6 +69,11 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [fingerprintBusy,setFingerprintBusy]=useState(false);
   const [fingerprintMessage,setFingerprintMessage]=useState('');
   const [neverAskFingerprint,setNeverAskFingerprint]=useState(false);
+  const [appLocked,setAppLocked]=useState(false);
+  const [appPinConfigured,setAppPinConfigured]=useState<boolean|null>(null);
+  const [appPin,setAppPin]=useState('');
+  const [appPinBusy,setAppPinBusy]=useState(false);
+  const [appPinError,setAppPinError]=useState('');
 
 
   useEffect(() => {
@@ -87,11 +92,48 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     const { data } = auth().onAuthStateChange((event, current) => {
       if(event==='PASSWORD_RECOVERY' && current){setRecoveryVerified(true);setMode('recovery');}
       setSession(current);
+      if(event==='SIGNED_IN')setAppLocked(false);
+      if(event==='INITIAL_SESSION'&&current)setAppLocked(true);
+      if(!current){setAppLocked(false);setAppPinConfigured(null);setAppPin('');}
       setReady(true);
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if(!session?.user)return;
+    let active=true;
+    void supabase().rpc('has_my_app_pin').then(({data,error})=>{
+      if(!active)return;
+      if(error){setAppPinConfigured(false);setAppPinError('Unable to check App Lock. Please refresh and try again.');return;}
+      setAppPinConfigured(Boolean(data));
+    });
+    return()=>{active=false};
+  },[session?.user.id]);
+
+  useEffect(()=>{
+    if(!session?.user||typeof document==='undefined')return;
+    const lockOnReturn=()=>{if(document.visibilityState==='visible')setAppLocked(true);};
+    const lockOnPageHide=()=>setAppLocked(true);
+    document.addEventListener('visibilitychange',lockOnReturn);
+    window.addEventListener('pagehide',lockOnPageHide);
+    return()=>{document.removeEventListener('visibilitychange',lockOnReturn);window.removeEventListener('pagehide',lockOnPageHide);};
+  },[session?.user.id]);
+
+  async function submitAppPin(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    if(appPinBusy||!/^\d{4}$/.test(appPin))return;
+    setAppPinBusy(true);setAppPinError('');
+    try{
+      const action=appPinConfigured?'verify_my_app_pin':'set_my_app_pin';
+      const {data,error}=await supabase().rpc(action,{p_pin:appPin} as never);
+      if(error)throw error;
+      if(appPinConfigured){if(data!==true)throw new Error('Incorrect PIN. Try again in a moment.');setAppLocked(false);}
+      else{if(data!==true)throw new Error('Unable to set your App Lock PIN. Please try again.');setAppPinConfigured(true);setAppLocked(false);}
+      setAppPin('');
+    }catch(err){setAppPinError(err instanceof Error?err.message:'PIN verification failed.');}
+    finally{setAppPinBusy(false);}
+  }
   useEffect(() => {
     if(!session?.user || typeof window==='undefined')return;
     const key='sy_fingerprint_prompt_never_'+session.user.id;

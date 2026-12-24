@@ -20,7 +20,7 @@
 .sy-launch-stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #ffb1ce,0 0 20px 5px #ff2b79;animation-name:syLaunchFall;animation-timing-function:linear;animation-iteration-count:infinite}
 .sy-launch-stars i:nth-child(3n){width:8px;height:8px;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)}
 .sy-launch-glow{position:absolute;width:55vw;height:55vw;max-width:620px;max-height:620px;border-radius:50%;filter:blur(52px);opacity:.24;pointer-events:none}
-.sy-launch-glow-a{background:#ff075e;top:48%;left:-24%;animation:syLaunchGlow 7s ease-in-out infinite alternate}.sy-launch-glow-b{background:#ff6b9f;right:-28%;bottom:-20%;animation:syLaunchGlow 8s ease-in-out infinite alternate-reverse}
+.sy-launch-glow-a{background:#ff075e;top:48%;left:-24%;animation:none}.sy-launch-glow-b{background:#ff6b9f;right:-28%;bottom:-20%;animation:none}
 .sy-launch-waves{position:absolute;left:-12%;right:-12%;bottom:-85px;height:220px;z-index:1;transform:rotate(-5deg)}
 .sy-launch-waves i{position:absolute;inset:0;border:2px solid #ff8fb8aa;border-radius:50% 50% 0 0/40% 40% 0 0;background:linear-gradient(180deg,#ff4d8a2b,transparent 70%);animation:syLaunchWave 5s ease-in-out infinite}
 .sy-launch-waves i:nth-child(2){inset:20px -5% -20px;border-color:#ffb4cb88;animation-delay:-1.5s}.sy-launch-waves i:nth-child(3){inset:40px -10% -40px;border-color:#ff397a77;animation-delay:-3s}

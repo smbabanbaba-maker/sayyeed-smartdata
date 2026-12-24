@@ -120,6 +120,26 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     return()=>{document.removeEventListener('visibilitychange',lockOnReturn);window.removeEventListener('pagehide',lockOnPageHide);};
   },[session?.user.id]);
 
+  async function unlockWithFingerprint(){
+    if(fingerprintBusy)return;
+    if(!window.isSecureContext||!window.PublicKeyCredential){setAppPinError('Fingerprint unlock requires a supported device and a secure HTTPS connection.');return;}
+    const expectedUserId=session?.user.id;
+    if(!expectedUserId)return;
+    setFingerprintBusy(true);setAppPinError('');
+    try{
+      const {data,error}=await auth().signInWithPasskey();
+      if(error)throw error;
+      const authenticatedUserId=data.session?.user?.id;
+      if(!authenticatedUserId)throw new Error('The device did not complete passkey verification.');
+      if(authenticatedUserId!==expectedUserId){
+        await auth().signOut({scope:'local'});
+        throw new Error('This fingerprint or passkey belongs to a different account. Please sign in to the correct account.');
+      }
+      setAppPin('');setAppLocked(false);
+      if(typeof navigator.vibrate==='function')navigator.vibrate([20,35,20]);
+    }catch(error){setAppPinError(error instanceof Error?error.message:'Fingerprint verification failed. Please use your PIN.');}
+    finally{setFingerprintBusy(false);}
+  }
   async function submitAppPin(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     if(appPinBusy||!/^\d{4}$/.test(appPin))return;
@@ -296,7 +316,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         <div className="sy-lock-indicators" aria-label={appPin.length+" of 4 digits entered"}>{[0,1,2,3].map(i=><span key={i} className={appPin.length>i?"filled":""}/>)}</div>
         <div className="sy-lock-keypad" aria-label="PIN keypad">
           {[1,2,3,4,5,6,7,8,9].map(n=><button type="button" key={n} onClick={()=>{setAppPin(v=>(v+n).slice(0,4));setAppPinError("");}} disabled={appPinBusy||appPin.length>=4}>{n}</button>)}
-          <button type="button" className="sy-lock-fingerprint" aria-label="Fingerprint sign in" disabled>{/* Biometric unlock can be enabled separately. */}<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg></button>
+          <button type="button" className="sy-lock-fingerprint" aria-label="Unlock with fingerprint or device passkey" title="Unlock with fingerprint / device passkey" onClick={()=>void unlockWithFingerprint()} disabled={fingerprintBusy||appPinBusy}><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7c-13 0-23 10-23 23v5M32 15c-9 0-16 7-16 16v7M32 23c-5 0-9 4-9 9v9M32 7c13 0 23 10 23 23v3M32 15c9 0 16 7 16 16v7M32 23c5 0 9 4 9 9v12c0 8-4 13-9 13M23 41v4c0 6 3 10 9 12M16 44c0 10 5 16 12 18M48 44c0 7-2 12-6 15"/></svg></button>
           <button type="button" onClick={()=>setAppPin(v=>(v+"0").slice(0,4))} disabled={appPinBusy||appPin.length>=4}>0</button>
           <button type="button" className="sy-lock-delete" aria-label="Delete last digit" onClick={()=>setAppPin(v=>v.slice(0,-1))} disabled={appPinBusy||!appPin.length}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H21V20H9L2 12Z"/><path d="m12 9 6 6m0-6-6 6"/></svg></button>
         </div>

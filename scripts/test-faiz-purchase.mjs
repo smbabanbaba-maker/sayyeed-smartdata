@@ -30,9 +30,11 @@ assert.deepEqual(faizPurchaseReceipt(data,{status:'pending'},200),{reportedState
 assert.deepEqual(faizPurchaseReceipt(airtime,{status:'success',transaction_id:'TEST123'},200),{reportedState:'success',reference:'TEST123'});
 assert.deepEqual(faizPurchaseReceipt(airtime,{status:'success'},200),{reportedState:'unknown'});
 assert.equal(providerFor('data'),'tosy');
-assert.equal(providerFor('faizdata'),'faiz');
-assert.deepEqual(providerPriority,['tosy','faiz','bilal']);
+assert.equal(providerFor('faizdata'),'tosy');
+assert.deepEqual(providerPriority,['tosy','alrahuz']);
 for(const service of ['data','airtime','cable','electricity','recharge','sms','exam','airtimecash','validation'])assert.equal(providerFor(service),'tosy',service);
 for(const service of ['faizdata','transfer','kyc','virtualcards'])assert.equal(providerFor(service),'faiz',service);
-for(const service of ['giftcards','datacard','esim','smile','alpha','kirani','flights'])assert.equal(providerFor(service),'bilal',service);
+for(const service of ['offline','recharge','sms','exam','giftcards','datacard','esim','smile','alpha','kirani','coupon','router','voice','international','airtimecash'])assert.equal(providerFor(service),'alrahuz',service);
+for(const service of ['flights','transfer','kyc','virtualcards'])assert.equal(providerFor(service),'pending',service);
+assert.equal(providerFor('funding'),'nomba');
 console.log('Faiz purchase: documented request bodies, Bearer auth, response parsing, invalid input and provider routing passed.');

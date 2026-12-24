@@ -56,6 +56,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
   const [ready, setReady] = useState(false);
   const [launchElapsed, setLaunchElapsed] = useState(false);
   const [dashboardReady, setDashboardReady] = useState(false);
+  const [splashVisible, setSplashVisible] = useState(true);
   const [mode, setMode] = useState<Mode>('login');
   const [recoveryVerified,setRecoveryVerified]=useState(false);
   const [message, setMessage] = useState('');
@@ -285,7 +286,7 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
     <div className="sy-account-stage" style={{visibility: showApp ? (dashboardReady ? 'visible' : 'hidden') : showAuth ? 'visible' : 'hidden', opacity: showApp && dashboardReady ? 1 : showAuth ? 1 : 0, pointerEvents: showApp && dashboardReady || showAuth ? 'auto' : 'none', transition: 'opacity .35s ease'}}>
       {showApp ? appContent : showAuth ? authContent : null}
     </div>
-    {(!showApp || !dashboardReady) && <SplashScreen/>}
+    {splashVisible && <div className="sy-launch-handoff" onTransitionEnd={e => { if (e.propertyName === 'opacity' && (showAuth || (showApp && dashboardReady))) setSplashVisible(false); }} style={{opacity: showAuth || (showApp && dashboardReady) ? 0 : 1, pointerEvents: showAuth || (showApp && dashboardReady) ? 'none' : 'auto'}}><SplashScreen/></div>}
   </>;
 }
 

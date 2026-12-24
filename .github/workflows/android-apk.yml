@@ -42,6 +42,9 @@ jobs:
           npm install
           npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
 
+      - name: Run application regression tests
+        run: npm test
+
       - name: Prepare Capacitor web directory
         run: |
           mkdir -p out

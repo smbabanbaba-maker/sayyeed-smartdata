@@ -5,6 +5,11 @@ on:
   push:
     paths:
       - 'capacitor.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'app/account.tsx'
+      - 'app/splash-screen.tsx'
+      - 'app/splash-screen.css'
       - '.github/workflows/android-apk.yml'
 
 permissions:

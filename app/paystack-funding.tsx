@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './account';
-import { DVA_CONSENT_TEXT } from '../lib/paystack-enrollment';
 
 type FundingState = { state: string; bank?: string; number?: string; name?: string; cached?: boolean; pilot?: boolean;
   autoRequested?: boolean; canTransfer?: boolean; creditPolicy?: 'gross'|'net'; maxKobo?: number; dailyKobo?: number };

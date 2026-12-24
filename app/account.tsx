@@ -170,7 +170,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     if(!appLocked){biometricAttempted.current=false;return;}
     if(!Capacitor.isNativePlatform()||appPinConfigured!==true||biometricAttempted.current)return;
     biometricAttempted.current=true;
-    const timer=window.setTimeout(()=>{void unlockWithFingerprint();},350);
+    const timer=window.setTimeout(()=>{void unlockWithFingerprint();},1000);
     return()=>window.clearTimeout(timer);
   },[appLocked,appPinConfigured]);
 

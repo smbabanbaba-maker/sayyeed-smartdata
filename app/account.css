@@ -1041,3 +1041,24 @@ button.sy-fingerprint-icon:focus-visible{outline:3px solid #fff;outline-offset:5
 @keyframes syLockShine{0%,68%,100%{left:-45%}82%{left:125%}}
 @keyframes syLockFingerprintGlow{0%,100%{filter:drop-shadow(0 0 0 #ff9fbd00)}50%{filter:drop-shadow(0 0 7px #ff9fbdcc)}}
 @media(prefers-reduced-motion:reduce){.sy-app-lock-screen,.sy-lock-topline,.sy-lock-main h1,.sy-lock-logo,.sy-lock-brand,.sy-lock-user,.sy-lock-instruction,.sy-lock-indicators,.sy-lock-keypad button,.sy-lock-submit,.sy-lock-footer,.sy-lock-fingerprint svg{animation:none!important}}
+
+/* Extra branded motion and an active biometric affordance on the PIN screen. */
+.sy-app-lock-screen{isolation:isolate!important}
+.sy-app-lock-screen:before,.sy-app-lock-screen:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px);opacity:.45}
+.sy-app-lock-screen:before{width:220px;height:220px;top:13%;left:-115px;background:radial-gradient(circle,#ff6b9b55 0%,transparent 72%)}
+.sy-app-lock-screen:after{width:260px;height:260px;right:-140px;bottom:17%;background:radial-gradient(circle,#ff2e7250 0%,transparent 72%)}
+.sy-lock-keypad .sy-lock-fingerprint{position:relative!important;color:#ffb2ca!important;opacity:1!important;cursor:pointer!important}
+.sy-lock-keypad .sy-lock-fingerprint:disabled{opacity:.5!important}
+.sy-lock-fingerprint svg{width:38px!important;height:38px!important}
+.sy-lock-keypad .sy-lock-fingerprint:active:not(:disabled){background:#ffffff22!important;transform:scale(.9)!important}
+.sy-lock-error{padding:9px 12px!important;border:1px solid #ffffff3b!important;border-radius:12px!important;background:#3d001744!important}
+@media(prefers-reduced-motion:no-preference){
+  .sy-app-lock-screen:before{animation:syLockOrbDrift 8s ease-in-out infinite alternate}
+  .sy-app-lock-screen:after{animation:syLockOrbDrift 10s 1s ease-in-out infinite alternate-reverse}
+  .sy-lock-keypad .sy-lock-fingerprint svg{animation:syLockFingerprintGlow 2.4s ease-in-out infinite,syLockFingerprintPulse 2.4s ease-in-out infinite}
+  .sy-lock-keypad .sy-lock-fingerprint:after{content:"";position:absolute;inset:7px;border:1px solid #ffb2ca70;border-radius:50%;animation:syLockFingerprintRing 2.4s ease-out infinite;pointer-events:none}
+  .sy-lock-keypad button:not(:disabled):active{filter:brightness(1.18)}
+}
+@keyframes syLockOrbDrift{from{transform:translate3d(0,-12px,0) scale(.92)}to{transform:translate3d(22px,20px,0) scale(1.12)}}
+@keyframes syLockFingerprintPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes syLockFingerprintRing{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.65);opacity:0}}

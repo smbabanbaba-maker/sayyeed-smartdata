@@ -26,7 +26,7 @@ export function usePaystackFunding(userId: string) {
   const running = useRef(false);
   const autoAttempted = useRef(false);
   const polls = useRef(0);
-  const load = useCallback(async (mode: 'check'|'consent' = 'check', allowAuto = true, bank?: 'wema-bank'|'titan-paystack') => {
+  const load = useCallback(async (mode: 'check'|'consent' = 'check', allowAuto = true, bank?: 'wema-bank') => {
     if (running.current) return;
     running.current = true;
     const signal = controller.current?.signal;
@@ -75,7 +75,7 @@ export function usePaystackFunding(userId: string) {
     try { await navigator.clipboard.writeText(result.number); setMessage('Account number copied.'); }
     catch { setMessage('Select the account number to copy it.'); }
   }
-  return { result, busy, message, copy, refresh: () => { polls.current=0; autoAttempted.current=false; void load(); }, consent: (bank: 'wema-bank'|'titan-paystack') => void load('consent',false,bank) };
+  return { result, busy, message, copy, refresh: () => { polls.current=0; autoAttempted.current=false; void load(); }, consent: () => void load('consent',false,'wema-bank') };
 }
 type Funding = ReturnType<typeof usePaystackFunding>;
 
@@ -97,8 +97,7 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
 export default function PaystackFunding({ funding }: { funding: Funding }) {
   const {result,busy,message}=funding;
   const [consent,setConsent]=useState(false);
-  const [bank,setBank]=useState<'wema-bank'|'titan-paystack'>('wema-bank');
-  if (result.state === 'disabled') return null;
+    if (result.state === 'disabled') return null;
   return <section id="bank-funding" className="wallet-bank-funding" aria-label="Wallet bank account">
     {result.state==='missing' ? <>
       <strong className="wallet-bank-caption">Enable bank deposits</strong>
@@ -106,8 +105,7 @@ export default function PaystackFunding({ funding }: { funding: Funding }) {
         <input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
         <span>{DVA_CONSENT_TEXT}</span>
       </label>
-      <label className="wallet-bank-consent"><span>Choose bank</span><select value={bank} onChange={e=>setBank(e.target.value as 'wema-bank'|'titan-paystack')}><option value="wema-bank">Wema Bank</option><option value="titan-paystack">Titan Bank</option></select></label>
-      <button className="wallet-bank-button" disabled={busy||!consent} onClick={()=>funding.consent(bank)}>{busy?'Submitting…':'Enable bank account'}</button>
+      <button className="wallet-bank-button" disabled={busy||!consent} onClick={funding.consent}>{busy?'Submitting…':'Enable bank account'}</button>
     </> : result.state==='ready' && result.canTransfer && result.number ? <>
       <div className="wallet-bank-accountline">
         <div className="wallet-bank-name-and-number"><span className="wallet-bank-caption">{result.bank}</span><strong className="wallet-bank-number">{result.number}</strong></div>

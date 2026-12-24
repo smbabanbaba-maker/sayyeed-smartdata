@@ -6,6 +6,7 @@ import {RecipientField} from './network-recipient';
 import {combineDataOptions,describeDataPlan,type DataOption,type PublicDataOffer} from '../lib/data-display';
 import {dataValidityGroup} from '../lib/data-validity';
 import './unified-data.css';
+import OrbitLoader from './orbit-loader';
 
 async function request(path:string,body?:object){
  const {data}=await supabase().auth.getSession();
@@ -83,16 +84,7 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
    </div>
    <div className="ds-duration" role="group" aria-label="Plan validity">{validityFilters.map(v=><button type="button" key={v} aria-pressed={validity===v} className={validity===v?'ds-active':''} onClick={()=>{setValidity(v);setChosen('');setNotice('')}}>{v}</button>)}</div>
    {error&&<button type="button" className="ds-refresh" onClick={refresh}>Refresh availability</button>}
-   {offers===null?<div className="ds-loader-wrap" role="status" aria-live="polite" aria-label="Loading data plans">
-    <div className="ds-loader-head">
-     <div className="ds-orbit-badge" aria-hidden="true">
-      <svg className="ds-orbit-ring" viewBox="0 0 80 80"><defs><linearGradient id="dsOrbGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#ff174b"/><stop offset="55%" stopColor="#a50025" stopOpacity=".8"/><stop offset="100%" stopColor="#ff174b" stopOpacity="0"/></linearGradient></defs><circle cx="40" cy="40" r="35" fill="none" stroke="rgba(165,0,37,.12)" strokeWidth="3.5"/><circle cx="40" cy="40" r="35" fill="none" stroke="url(#dsOrbGrad)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="72 150"/></svg>
-      <span className="ds-orbit-core"><svg viewBox="0 0 64 64" width="28" height="28" fill="currentColor"><path d="M24 3h38L49 16H29l-8 8h25l10 12-27 25H0l14-13h18l9-9H15L4 27Z"/><path d="M0 55C-5 39 35 16 59 22C75 28 47 43 35 46" fill="none" stroke="#ff174b" strokeWidth="5" strokeLinecap="round"/></svg></span>
-     </div>
-     <div className="ds-loader-copy"><strong>EL SAYYEED SUB</strong><small>Fetching latest {network||'data'} plans…</small></div>
-    </div>
-    <div className={'dataplans ds-grid ds-cols-'+columns+' ds-skeleton-grid'} aria-hidden="true">{Array.from({length:columns*2},(_,i)=><div key={i} className="ds-skel-card"><i className="ds-skel-size"/><i className="ds-skel-val"/><i className="ds-skel-price"/></div>)}</div>
-   </div>:<div className={'dataplans ds-grid ds-cols-'+columns} role="group" aria-label="Data plans">{filtered.map(p=>{
+   {offers===null?<OrbitLoader detail={'Fetching latest '+(network||'data')+' plans…'} cards={columns*2}/>:<div className={'dataplans ds-grid ds-cols-'+columns} role="group" aria-label="Data plans">{filtered.map(p=>{
     const selected=p.id===chosen,info=describeDataPlan(p.title,p.network);
     return <button type="button" className={'ds-plan '+(selected?'selected ':'')+(!info.unit?' ds-text-size':'')} key={p.id} aria-pressed={selected} aria-disabled={!fresh||p.enabled===false} aria-label={p.title+' — ₦'+p.price.toLocaleString('en-NG')} title={p.title} onClick={e=>{setChosen(p.id);if(!fresh||p.enabled===false){setNotice('This plan is currently unavailable for purchase. Please refresh availability or try again later. No money has been deducted.');return;}setNotice('');if(phoneValid)review(p);else e.currentTarget.form?.reportValidity()}}>
      <strong>{info.size}{info.unit&&<span className="ds-unit">{info.unit}</span>}</strong>

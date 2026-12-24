@@ -79,7 +79,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
 
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLaunchElapsed(true), 4200);
+    const timer = window.setTimeout(() => setLaunchElapsed(true), 900);
     const onDashboardReady = () => setDashboardReady(true);
     window.addEventListener('sayyeed:dashboard-ready', onDashboardReady);
     return () => { window.clearTimeout(timer); window.removeEventListener('sayyeed:dashboard-ready', onDashboardReady); };
@@ -169,21 +169,7 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
     if(!session?.user || typeof window==='undefined' || !Capacitor.isNativePlatform())return;
     const key='sy_fingerprint_prompt_never_'+session.user.id;
     if(localStorage.getItem(key)==='1'||sessionStorage.getItem('sy_fingerprint_prompt_later_'+session.user.id)==='1')return;
-    let active=true;
-    void (async()=>{
-      try{
-        const {data,error}=await auth().passkey.list();
-        if(!active)return;
-        if(!error && Array.isArray(data) && data.length>0){
-          localStorage.setItem(key,'1');
-          return;
-        }
-        setFingerprintPrompt(true);
-      }catch{
-        if(active)setFingerprintPrompt(true);
-      }
-    })();
-    return()=>{active=false};
+    setFingerprintPrompt(true);
   },[session?.user.id]);
 
   async function enableFingerprint(){

@@ -1655,3 +1655,49 @@ button:active:not(:disabled){transform:scale(.97)}
     align-self: flex-start !important;
   }
 }
+
+
+/* Desktop home presentation: restore full-width workspace and hide the phone dock. */
+@media (min-width: 801px) {
+  html, body { width:100% !important; }
+  .shell.refmode {
+    display:flex !important;
+    flex-direction:row !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:none !important;
+  }
+  .shell.refmode > aside {
+    display:flex !important;
+    flex:0 0 248px !important;
+    width:248px !important;
+    min-width:248px !important;
+  }
+  .shell.refmode > main {
+    display:block !important;
+    flex:1 1 0% !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:none !important;
+  }
+  .shell.refmode > main > .content {
+    width:100% !important;
+    max-width:1440px !important;
+    margin-inline:auto !important;
+    box-sizing:border-box !important;
+  }
+  .shell.refmode.homeview > main > .content:has(> .smartdash) {
+    width:100% !important;
+    max-width:1440px !important;
+  }
+  .shell.refmode .referencehome,
+  .shell.refmode .smartdash {
+    width:100% !important;
+    max-width:none !important;
+  }
+  .shell.refmode > .bottom,
+  .shell.refmode .bottom {
+    display:none !important;
+  }
+  .shell.refmode .mobilebrand { display:none !important; }
+}

@@ -64,14 +64,16 @@ export async function currentDataQuotes(env=process.env,_now=Date.now(),fresh=fa
  return result.flat().sort((a,b)=>a.network.localeCompare(b.network)||a.price-b.price||a.title.localeCompare(b.title));
 }
 export async function dataAvailability(db:ReturnType<typeof admin>,fresh=true):Promise<Availability>{
- const [limits,pending,tosy]=await Promise.all([
+ const [limits,tosy]=await Promise.all([
   db.from('sayyeed_data_limits').select('processor,remaining_kobo').eq('processor','tosy'),
-  db.from('sayyeed_data_orders').select('processor').eq('processor','tosy').is('checked_at',null),
   readTosyWallet(fresh),
  ]);
- if(limits.error||pending.error)return {tosy:0};
+ if(limits.error)return {tosy:0};
  const capacity=Number(limits.data[0]?.remaining_kobo||0),balance=tosy??0;
- return {tosy:pending.data.length?0:Math.min(balance,capacity||1000000)};
+ // Admin-only checkout: an older unresolved order must not disable all new
+ // operator tests. Each order still has its own unique reference and is reviewed
+ // before customer sales are enabled.
+ return {tosy:Math.min(balance,capacity||1000000)};
 }
 export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
  const policy=await readPricing(db);const quotes=dataQuotesForSelection(await currentDataQuotes(),selection).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')}));

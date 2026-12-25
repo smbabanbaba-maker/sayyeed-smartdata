@@ -1701,3 +1701,165 @@ button:active:not(:disabled){transform:scale(.97)}
   }
   .shell.refmode .mobilebrand { display:none !important; }
 }
+
+
+/* FULL MOBILE RESPONSIVE PASS — apply consistently to every route and service screen. */
+@media (max-width: 800px) {
+  html, body, #__next { width:100% !important; max-width:100% !important; overflow-x:hidden !important; }
+  body { margin:0 !important; }
+  .shell.refmode {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    min-height:100dvh !important;
+    overflow:visible !important;
+  }
+  .shell.refmode > aside { display:none !important; }
+  .shell.refmode > main {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    min-height:100dvh !important;
+    height:auto !important;
+    overflow:visible !important;
+    margin:0 !important;
+  }
+  .shell.refmode > main > header {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    position:sticky !important;
+    top:0 !important;
+    z-index:50 !important;
+    display:flex !important;
+    gap:8px !important;
+    padding-inline:12px !important;
+  }
+  .shell.refmode > main > header .mobilebrand {
+    min-width:0 !important;
+    flex:0 1 auto !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  .shell.refmode > main > header .search {
+    min-width:0 !important;
+    flex:1 1 120px !important;
+    max-width:none !important;
+  }
+  .shell.refmode > main > header .search input {
+    width:100% !important;
+    min-width:0 !important;
+    font-size:16px !important;
+  }
+  .shell.refmode > main > header .actions { flex:none !important; }
+  .shell.refmode > main > .content,
+  .shell.refmode.homeview > main > .content:has(> .smartdash) {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    height:auto !important;
+    min-height:calc(100dvh - 48px) !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:12px 12px calc(112px + env(safe-area-inset-bottom)) !important;
+    overflow:visible !important;
+    box-sizing:border-box !important;
+  }
+  .shell.refmode .sy-view-enter,
+  .shell.refmode .sy-view-enter > *,
+  .shell.refmode .referencehome,
+  .shell.refmode .smartdash,
+  .shell.refmode .walletv2,
+  .shell.refmode .profilemodern,
+  .shell.refmode .transactionhub,
+  .shell.refmode .allservices,
+  .shell.refmode .servicegallery,
+  .shell.refmode .datahub,
+  .shell.refmode .panel {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    height:auto !important;
+    max-height:none !important;
+    box-sizing:border-box !important;
+  }
+  .shell.refmode .referencehome,
+  .shell.refmode .smartdash,
+  .shell.refmode .walletv2,
+  .shell.refmode .profilemodern,
+  .shell.refmode .transactionhub,
+  .shell.refmode .allservices,
+  .shell.refmode .datahub { margin-inline:auto !important; }
+  .shell.refmode .bottom {
+    display:flex !important;
+    position:fixed !important;
+    left:10px !important;
+    right:10px !important;
+    bottom:max(8px,env(safe-area-inset-bottom)) !important;
+    width:auto !important;
+    max-width:none !important;
+    z-index:9999 !important;
+    padding:7px 5px !important;
+    border-radius:18px !important;
+    box-sizing:border-box !important;
+  }
+  .shell.refmode .bottom button {
+    display:flex !important;
+    flex:1 1 0 !important;
+    min-width:0 !important;
+    min-height:48px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:4px !important;
+    padding:5px 2px !important;
+    font-size:10px !important;
+    white-space:normal !important;
+  }
+  .shell.refmode .bottom button span {
+    display:block !important;
+    font-size:10px !important;
+    line-height:1.15 !important;
+    overflow-wrap:anywhere !important;
+  }
+  .shell.refmode .content :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    font-size:16px !important;
+  }
+  .shell.refmode .content :is(button,.primary,.secondary,.outline) { max-width:100%; }
+  .shell.refmode .content :is(table,.table-wrap,.transactiontable,.responsive-table) {
+    max-width:100% !important;
+    overflow-x:auto !important;
+  }
+  .shell.refmode .content :is(img,svg,video,canvas) { max-width:100%; }
+  .shell.refmode .content :is(h1,h2,h3,h4,p,strong,span,label,small) { overflow-wrap:anywhere; }
+  .shell.refmode .content :is(.formactions,.actionsrow,.buttonrow) {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:8px !important;
+  }
+  .shell.refmode .content :is(.formactions,.actionsrow,.buttonrow) > * {
+    min-width:0 !important;
+    max-width:100% !important;
+  }
+  .shell.refmode .content :is(.profilemetrics,.wallet-actions,.sdwalletactions) {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    min-width:0 !important;
+  }
+}
+@media (max-width: 390px) {
+  .shell.refmode > main > header { padding-inline:8px !important; gap:5px !important; }
+  .shell.refmode > main > .content,
+  .shell.refmode.homeview > main > .content:has(> .smartdash) {
+    padding-left:9px !important;
+    padding-right:9px !important;
+  }
+  .shell.refmode .bottom { left:6px !important; right:6px !important; }
+  .shell.refmode .bottom button span { font-size:9px !important; }
+}

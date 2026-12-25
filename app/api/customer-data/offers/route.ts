@@ -12,6 +12,8 @@ export async function GET(req:Request){
   if(!token)return reply({error:'Sign in required'},401);
   const db=admin(),{data:{user},error}=await db.auth.getUser(token);
   if(error||!user?.email_confirmed_at)return reply({error:'Sign in with a verified email'},401);
+  // Temporary TOSY data test is restricted to the configured admin/operator account.
+  if(!process.env.PAYSTACK_OPERATOR_USER_ID||user.id!==process.env.PAYSTACK_OPERATOR_USER_ID)return reply({offers:[]});
   return reply({offers:mode==='offline'?await alrahuzDataOffers(db,true):await publicDataOffers(db,selection==='1'||selection==='2'?selection:undefined)});
  }catch{return reply({error:'Data unavailable'},503)}
 }

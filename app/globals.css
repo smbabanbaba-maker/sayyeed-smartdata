@@ -1392,3 +1392,41 @@ button:active:not(:disabled){transform:scale(.97)}
   .shell.innerpage .bottom{position:fixed!important;z-index:100!important;bottom:max(8px,env(safe-area-inset-bottom))!important;}
   .shell.innerpage .content :is(.allservices,.transactionhub,.profilemodern,.walletv2,.datahub){max-height:none!important;}
 }
+
+
+/* Mobile home scrolling: release the fixed-height flex viewport so the document can scroll. */
+@media(max-width:800px){
+  html,body{
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  body{
+    overscroll-behavior-y:auto!important;
+    touch-action:pan-y!important;
+  }
+  .shell.homeview.refmode>main{
+    display:block!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .shell.homeview.refmode>main>.content{
+    display:block!important;
+    height:auto!important;
+    min-height:calc(100dvh - 62px)!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overflow-y:visible!important;
+    overscroll-behavior:auto!important;
+    touch-action:pan-y!important;
+    padding-bottom:calc(132px + env(safe-area-inset-bottom))!important;
+  }
+  .shell.homeview.refmode .sy-view-enter,
+  .shell.homeview.refmode .referencehome{
+    min-height:0!important;
+    overflow:visible!important;
+  }
+}

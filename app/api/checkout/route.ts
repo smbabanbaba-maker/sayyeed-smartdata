@@ -33,7 +33,7 @@ export async function POST(req:Request){
  const fixed=fixedService(serviceId)&&x.alrahuz===true;
  const title=serviceId?pricingTitle[serviceId]:undefined;
  const policyOpen=title?isOpen(await readPricing(db),title):true;
- const active=policyOpen&&(fixed?(x.action==='status'?await fixedReady(db,serviceId!,x):true):airtime?(x.action==='status'?await airtimeReady(db,x):true):alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!,x):true):customer?(x.action==='status'?await dataStoreAvailable(db,x):true):(serviceId==='data'&&tosyPilotAllowed(user.id))||sak);
+ const active=policyOpen&&(fixed?(x.action==='status'?await fixedReady(db,serviceId!,x):true):airtime?(x.action==='status'?await airtimeReady(db,x):true):alrahuz?(x.action==='status'?await alrahuzReady(db,serviceId!,x):true):customer?true:(serviceId==='data'&&tosyPilotAllowed(user.id))||sak);
  if(x.action==='status'){
  const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
  if(pin.error)return reply('unavailable',503);

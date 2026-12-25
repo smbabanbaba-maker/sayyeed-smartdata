@@ -69,14 +69,18 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  const req=tosyDataRequest(network,phone,planId,ported);
  const key=process.env.TOSY_API_KEY;
  if(!key)throw Error('Tosy unavailable');
- const res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)});
- const raw:unknown=await res.json().catch(()=>null);
+ let res:Response;
+ try{res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)})}
+ catch{return {http:0,providerId:undefined,reportedState:'unknown',errorCode:'network_or_timeout' as const}}
+ let raw:unknown=null;
+ try{raw=await res.json()}catch{return {http:res.status,providerId:undefined,reportedState:'unknown',errorCode:'invalid_json' as const}}
  const row=object(raw)&&object(raw.data)?raw.data:raw;
- // Receipt data is restricted to non-secret correlation fields. Do not guess delivery/refund.
+ // Persist only safe diagnostic metadata; never persist provider payloads or credentials.
  const providerId=object(row)&&Number.isSafeInteger(Number(row.id))&&Number(row.id)>0?Number(row.id):undefined;
- const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status):'unknown';
+ const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status).slice(0,32):'unknown';
  const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
- return {http:res.status,providerId,reportedState};
+ const errorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
+ return {http:res.status,providerId,reportedState,errorCode};
 }
 
 // Read only the authenticated account endpoint; no wallet value is sent to customers.

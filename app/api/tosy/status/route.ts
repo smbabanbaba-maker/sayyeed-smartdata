@@ -7,7 +7,7 @@ export async function GET(req:Request){
  if(!token)return reply({error:'Sign in required'},401);
  try{
   const {data:{user},error}=await admin().auth.getUser(token);
-  if(error||!user?.email_confirmed_at||!process.env.NOMBA_TEST_OPERATOR_USER_ID||user.id!==process.env.NOMBA_TEST_OPERATOR_USER_ID)return reply({error:'Operator only'},403);
+  if(error||!user?.email_confirmed_at||!process.env.PAYSTACK_OPERATOR_USER_ID||user.id!==process.env.PAYSTACK_OPERATOR_USER_ID)return reply({error:'Operator only'},403);
   return reply({...await checkTosyConnection(),purchasesEnabled:false});
  }catch{return reply({error:'Connection check unavailable'},503)}
 }

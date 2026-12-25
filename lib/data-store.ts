@@ -97,12 +97,20 @@ export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:st
  if(hold.error)return 'unavailable';
  if(hold.data!=='reserved')return hold.data;
  let reference:string|null=null,state:'reported_success'|'review'='review';
+ let diagnostic:{http:number;reportedState:string;errorCode:string|null}={http:0,reportedState:'unknown',errorCode:'network_or_timeout'};
  try{
   const result=await submitTosyData(q.network==='9MOBILE'?'T2':q.network,x.phone,q.planId,x.ported);
   if(result.providerId)reference=String(result.providerId);
-  // Tosy HTTP acknowledgment or status alone is not proof of delivery.
+  diagnostic={http:result.http,reportedState:result.reportedState,errorCode:result.errorCode??null};
+  // Provider acknowledgment is not proof of delivery; keep order unresolved for reconciliation.
   if(result.http>=200&&result.http<300&&['success','successful'].includes(result.reportedState)&&reference)state='reported_success';
  }catch{/* Unknown outcome: keep pending, never automatically repeat or refund. */}
  await db.rpc('sayyeed_data_record',{r:x.ref,t:reference,s:state});
+ // Safe, minimal diagnostics only. Never persist request bodies, tokens, or raw provider responses.
+ await db.from('sayyeed_data_orders').update({
+  provider_http_status:diagnostic.http||null,
+  provider_response_state:diagnostic.reportedState,
+  provider_error_code:diagnostic.errorCode
+ }).eq('order_ref',x.ref);
  return 'pending';
 }

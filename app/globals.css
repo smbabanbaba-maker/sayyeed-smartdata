@@ -1587,3 +1587,71 @@ button:active:not(:disabled){transform:scale(.97)}
     bottom: max(8px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* DESKTOP SCROLL FIX — use the document as the vertical scroll container above tablet width.
+   Keep the desktop sidebar sticky while allowing every page and long form to grow naturally. */
+@media (min-width: 801px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto !important;
+  }
+  body { position: static !important; }
+  .shell,
+  .shell.refmode,
+  .shell.refmode.homeview,
+  .shell.refmode.innerpage,
+  .shell.refmode.servicesview,
+  .shell.refmode.walletview {
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    align-items: stretch !important;
+  }
+  .shell > main,
+  .shell.refmode > main,
+  .shell.homeview.refmode > main,
+  .shell.innerpage.refmode > main,
+  .shell.servicesview.refmode > main,
+  .shell.walletview.refmode > main {
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .shell > main > .content,
+  .shell.refmode > main > .content,
+  .shell.homeview.refmode > main > .content,
+  .shell.homeview.refmode > main > .content:has(> .smartdash),
+  .shell.innerpage.refmode > main > .content,
+  .shell.servicesview.refmode > main > .content,
+  .shell.walletview.refmode > main > .content {
+    display: block !important;
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-y: visible !important;
+    overscroll-behavior: auto !important;
+    padding-bottom: 48px !important;
+  }
+  .shell.refmode :is(.sy-view-enter,.referencehome,.smartdash,.allservices,.transactionhub,.profilemodern,.walletv2,.datahub,.servicegallery) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .shell aside {
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    align-self: flex-start !important;
+  }
+}

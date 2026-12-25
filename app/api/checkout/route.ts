@@ -26,6 +26,8 @@ export async function POST(req:Request){
  const provider=serviceId?providerFor(serviceId):undefined;
  const sak=isSak(serviceId)&&provider==='bilal'&&sakAllowed(user.id);
  const customer=serviceId==='data'&&x.customerData===true;
+ // TOSY customer-data testing is admin/operator-only until delivery and reconciliation pass.
+ if(customer&&(!process.env.PAYSTACK_OPERATOR_USER_ID||user.id!==process.env.PAYSTACK_OPERATOR_USER_ID))return reply('disabled',403);
  const airtime=serviceId==='airtime'&&x.alrahuz===true;
  const alrahuz=provider==='alrahuz'&&x.alrahuz===true;
  const fixed=fixedService(serviceId)&&x.alrahuz===true;

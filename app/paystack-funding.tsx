@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './account';
-import { DVA_CONSENT_TEXT } from '../lib/paystack-enrollment';
 
 type FundingState = { state: string; bank?: string; number?: string; name?: string; cached?: boolean; pilot?: boolean;
   autoRequested?: boolean; canTransfer?: boolean; creditPolicy?: 'gross'|'net'; maxKobo?: number; dailyKobo?: number };
@@ -26,7 +25,7 @@ export function usePaystackFunding(userId: string) {
   const running = useRef(false);
   const autoAttempted = useRef(false);
   const polls = useRef(0);
-  const load = useCallback(async (mode: 'check'|'consent' = 'check', allowAuto = true) => {
+  const load = useCallback(async (mode: 'check'|'consent' = 'check', allowAuto = true, bank?: 'wema-bank') => {
     if (running.current) return;
     running.current = true;
     const signal = controller.current?.signal;
@@ -43,7 +42,7 @@ export function usePaystackFunding(userId: string) {
         });
         return response.json();
       };
-      let next = await request(mode === 'consent' ? { consent: true } : undefined);
+      let next = await request(mode === 'consent' ? { consent: true, bank } : undefined);
       // Only the authenticated server can authorize this path. Consent was
       // affirmatively captured at registration; bank selection is automatic.
       if (allowAuto && !signal?.aborted && next.state==='missing' && next.autoRequested===true && !autoAttempted.current) {
@@ -75,7 +74,7 @@ export function usePaystackFunding(userId: string) {
     try { await navigator.clipboard.writeText(result.number); setMessage('Account number copied.'); }
     catch { setMessage('Select the account number to copy it.'); }
   }
-  return { result, busy, message, copy, refresh: () => { polls.current=0; autoAttempted.current=false; void load(); }, consent: () => void load('consent',false) };
+  return { result, busy, message, copy, refresh: () => { polls.current=0; autoAttempted.current=false; void load(); }, consent: () => void load('consent',false,'wema-bank') };
 }
 type Funding = ReturnType<typeof usePaystackFunding>;
 
@@ -95,17 +94,14 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
 }
 
 export default function PaystackFunding({ funding }: { funding: Funding }) {
-  const {result,busy,message}=funding;
   const [consent,setConsent]=useState(false);
-  if (result.state === 'disabled') return null;
+  const {result,busy,message}=funding;
+      if (result.state === 'disabled') return null;
   return <section id="bank-funding" className="wallet-bank-funding" aria-label="Wallet bank account">
     {result.state==='missing' ? <>
-      <strong className="wallet-bank-caption">Enable bank deposits</strong>
-      <label className="wallet-bank-consent">
-        <input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
-        <span>{DVA_CONSENT_TEXT}</span>
-      </label>
-      <button className="wallet-bank-button" disabled={busy||!consent} onClick={funding.consent}>{busy?'Submitting…':'Enable bank account'}</button>
+      <strong className="wallet-bank-caption">Enable your Wema Bank account</strong>
+      <label className="wallet-bank-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I request a personal Wema Bank deposit account and agree to share my full name, verified email and phone number with Paystack and Wema Bank for account creation.</span></label>
+      <button className="wallet-bank-button" disabled={busy||!consent} onClick={()=>{setConsent(false);funding.consent();}}>{busy?'Submitting…':'Enable Wema account'}</button>
     </> : result.state==='ready' && result.canTransfer && result.number ? <>
       <div className="wallet-bank-accountline">
         <div className="wallet-bank-name-and-number"><span className="wallet-bank-caption">{result.bank}</span><strong className="wallet-bank-number">{result.number}</strong></div>

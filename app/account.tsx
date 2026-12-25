@@ -253,12 +253,14 @@ export function AccountGate({ children }: { children: (user: User, signOut: () =
         if (!/^\d{4}$/.test(String(fields.get('transactionPin') || ''))) throw new Error('Your Transaction PIN must contain exactly 4 digits.');
         if (fields.get('terms') !== 'on') throw new Error('Please accept the Terms of Service and Privacy Policy.');
         const referralCode = String(fields.get('referralCode') || '').trim();
+        const paystackDvaConsent = fields.get('paystackDvaConsent') === 'on';
+        const paystackDvaBank = 'wema-bank';
         const fullName = String(fields.get('name') || '').trim();
         const username = String(fields.get('username') || '').trim().toLowerCase();
         if (!fullName) throw new Error('Enter your full name.');
         if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
         const { data, error } = await auth().signUp({ email: address, password, options: {
-          emailRedirectTo: location.origin, data: { full_name: fullName, phone: '+234' + String(fields.get('phone')), username, transaction_pin: String(fields.get('transactionPin') || ''), ...(referralCode ? { referral_code: referralCode } : {}) }
+          emailRedirectTo: location.origin, data: { full_name: fullName, phone: '+234' + String(fields.get('phone')), username, transaction_pin: String(fields.get('transactionPin') || ''), ...(paystackDvaConsent ? { paystack_dva_consent: 'paystack_ng_dva_v1', paystack_dva_bank: paystackDvaBank } : {}), ...(referralCode ? { referral_code: referralCode } : {}) }
         } });
         if (error) throw error;
         if (!data.session) {
@@ -367,7 +369,7 @@ const authContent = <main className={"account-screen auth-mode-"+mode}>
 
             {mode!=='forgot'&&<PasswordField register={mode==='register'||mode==='recovery'}/>}
             {(mode==='register'||mode==='recovery')&&<PasswordField register confirm/>}
-            {mode==='register'&&<label className="auth-terms"><input type="checkbox" name="terms" required/><span>I agree to the <a href="/terms" target="_blank" rel="noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>. Email verification will be required to activate my account.</span></label>}{mode==='login'&&<button type="button" className="account-link" disabled={busy} onClick={()=>switchTo('forgot')}>Forgot password?</button>}
+            {mode==='register'&&<><label className="auth-terms"><input type="checkbox" name="terms" required/><span>I agree to the <a href="/terms" target="_blank" rel="noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>. Email verification is required to activate my account.</span></label><label className="auth-terms"><input type="checkbox" name="paystackDvaConsent"/><span>I voluntarily request a personal Wema Bank deposit account and agree that EL SAYYEED SUB may share my full name, verified email and phone number with Paystack and Wema Bank for account creation. I can use the app without enabling this account.</span></label></>}{mode==='login'&&<button type="button" className="account-link" disabled={busy} onClick={()=>switchTo('forgot')}>Forgot password?</button>}
             
             <button className="auth-submit" disabled={busy || accepted || (mode==='recovery'&&!recoveryVerified)} aria-busy={busy}>{busy ? <><i className="auth-spinner" aria-hidden="true"/>Please wait…</> : accepted ? <>Signed in <span aria-hidden="true">✓</span></> : <>{mode === 'register' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'recovery' ? 'Update password' : 'Sign in'}<span aria-hidden="true">→</span></>}</button>
           </form>}

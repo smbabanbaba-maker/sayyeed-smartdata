@@ -115,5 +115,5 @@ export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:st
   provider_error_code:diagnostic.errorCode,
   provider_error_detail:diagnostic.providerErrorDetail
  }).eq('order_ref',x.ref);
- return 'pending';
+ return diagnostic.http>=400?'review':'pending';
 }

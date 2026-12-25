@@ -38,7 +38,7 @@ export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote
    const title=[network,category,size,validityLabel(validity,size)].join(' · ');
    const sku='ar-'+createHmac('sha256',key).update(JSON.stringify(['data-alrahuz-v1',networkId,planId,title,cost])).digest('hex');
    const price=retailKobo(cost,bps)/100;
-   res.push({sku,network,networkId,planId,title,cost,price,eligible:price<=10000&&['SME','SME2','GIFTING','CORPORATE GIFTING'].includes(category.toUpperCase())});
+   res.push({sku,network,networkId,planId,title,cost,price,eligible:price<=10000&&['SME','SME2','GIFTING','CORPORATE GIFTING','DATA COUPON','DATA COUPONS'].includes(category.toUpperCase().replace(/\s+/g,' ').trim())});
   }
  }
  const unique=new Map<string,Quote>();

@@ -1508,3 +1508,82 @@ button:active:not(:disabled){transform:scale(.97)}
     bottom:max(8px,env(safe-area-inset-bottom))!important;
   }
 }
+
+
+/* EL SAYYEED SUB: final mobile document-scroll override.
+   The compact-home rule above intentionally created a fixed viewport and a nested
+   scroll area. Release that constraint so the full page/document can scroll normally. */
+@media (max-width: 800px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto !important;
+    position: static !important;
+  }
+  body { touch-action: pan-y !important; }
+  .shell.refmode,
+  .shell.refmode.homeview,
+  .shell.refmode.innerpage,
+  .shell.refmode.servicesview,
+  .shell.refmode.walletview {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .shell.refmode > main,
+  .shell.refmode.homeview > main,
+  .shell.refmode.innerpage > main,
+  .shell.refmode.servicesview > main,
+  .shell.refmode.walletview > main,
+  .shell.homeview.refmode > main {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    touch-action: pan-y !important;
+  }
+  .shell.refmode > main > .content,
+  .shell.refmode.homeview > main > .content,
+  .shell.refmode.innerpage > main > .content,
+  .shell.refmode.servicesview > main > .content,
+  .shell.refmode.walletview > main > .content,
+  .shell.homeview.refmode > main > .content:has(> .smartdash) {
+    display: block !important;
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: calc(100dvh - 62px) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-y: visible !important;
+    overscroll-behavior: auto !important;
+    touch-action: pan-y !important;
+    padding-bottom: calc(145px + env(safe-area-inset-bottom)) !important;
+  }
+  .shell.refmode .sy-view-enter,
+  .shell.refmode .referencehome,
+  .shell.refmode .smartdash,
+  .shell.refmode .allservices,
+  .shell.refmode .transactionhub,
+  .shell.refmode .profilemodern,
+  .shell.refmode .walletv2,
+  .shell.refmode .datahub,
+  .shell.refmode .servicegallery {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    touch-action: pan-y !important;
+  }
+  .shell.refmode .bottom {
+    position: fixed !important;
+    z-index: 999 !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  }
+}

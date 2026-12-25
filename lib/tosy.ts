@@ -85,7 +85,8 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  const providerMessage=messageCandidates.find(v=>typeof v==='string'&&v.trim()) as string|undefined;
  const safeMessage=providerMessage?.replace(/[\\r\\n\\t]+/g,' ').replace(/(?:Bearer|Token)\\s+[^\\s]+/gi,'[redacted]').replace(/\\b0[789]\\d{9}\\b/g,'[phone]').slice(0,100);
  const errorCode=!res.ok?('provider_http_'+res.status+(safeMessage?': '+safeMessage:'')):!object(row)||row.error||row.success===false?'provider_error'+(safeMessage?': '+safeMessage:''):state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
- return {http:res.status,providerId,reportedState,errorCode};
+ const stableErrorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
+ return {http:res.status,providerId,reportedState,errorCode:stableErrorCode,providerErrorDetail:safeMessage??null};
 }
 
 // Read only the authenticated account endpoint; no wallet value is sent to customers.

@@ -97,11 +97,11 @@ export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:st
  if(hold.error)return 'unavailable';
  if(hold.data!=='reserved')return hold.data;
  let reference:string|null=null,state:'reported_success'|'review'='review';
- let diagnostic:{http:number;reportedState:string;errorCode:string|null}={http:0,reportedState:'unknown',errorCode:'network_or_timeout'};
+ let diagnostic:{http:number;reportedState:string;errorCode:string|null;providerErrorDetail:string|null}={http:0,reportedState:'unknown',errorCode:'network_or_timeout',providerErrorDetail:null};
  try{
   const result=await submitTosyData(q.network==='9MOBILE'?'T2':q.network,x.phone,q.planId,x.ported);
   if(result.providerId)reference=String(result.providerId);
-  diagnostic={http:result.http,reportedState:result.reportedState,errorCode:result.errorCode??null};
+  diagnostic={http:result.http,reportedState:result.reportedState,errorCode:result.errorCode??null,providerErrorDetail:result.providerErrorDetail??null};
   // Provider acknowledgment is not proof of delivery; keep order unresolved for reconciliation.
   if(result.http>=200&&result.http<300&&['success','successful'].includes(result.reportedState)&&reference)state='reported_success';
  }catch{/* Unknown outcome: keep pending, never automatically repeat or refund. */}
@@ -110,7 +110,8 @@ export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:st
  await db.from('sayyeed_data_orders').update({
   provider_http_status:diagnostic.http||null,
   provider_response_state:diagnostic.reportedState,
-  provider_error_code:diagnostic.errorCode
+  provider_error_code:diagnostic.errorCode,
+  provider_error_detail:diagnostic.providerErrorDetail
  }).eq('order_ref',x.ref);
  return 'pending';
 }

@@ -72,14 +72,19 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  let res:Response;
  try{res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)})}
  catch{return {http:0,providerId:undefined,reportedState:'unknown',errorCode:'network_or_timeout' as const}}
+ // Keep a bounded, redacted diagnostic from the provider response. Do not save
+ // request data, credentials, phone numbers, or the complete provider payload.
+ const rawText=(await res.text().catch(()=>'' )).slice(0,4000);
  let raw:unknown=null;
- try{raw=await res.json()}catch{return {http:res.status,providerId:undefined,reportedState:'unknown',errorCode:'invalid_json' as const}}
+ try{raw=rawText?JSON.parse(rawText):null}catch{raw=null}
  const row=object(raw)&&object(raw.data)?raw.data:raw;
- // Persist only safe diagnostic metadata; never persist provider payloads or credentials.
  const providerId=object(row)&&Number.isSafeInteger(Number(row.id))&&Number(row.id)>0?Number(row.id):undefined;
  const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status).slice(0,32):'unknown';
  const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
- const errorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
+ const messageCandidates=object(raw)?[raw.message,raw.error,raw.detail,raw.description,object(raw.data)?raw.data.message:undefined]:[];
+ const providerMessage=messageCandidates.find(v=>typeof v==='string'&&v.trim()) as string|undefined;
+ const safeMessage=providerMessage?.replace(/[\\r\\n\\t]+/g,' ').replace(/(?:Bearer|Token)\\s+[^\\s]+/gi,'[redacted]').replace(/\\b0[789]\\d{9}\\b/g,'[phone]').slice(0,100);
+ const errorCode=!res.ok?('provider_http_'+res.status+(safeMessage?': '+safeMessage:'')):!object(row)||row.error||row.success===false?'provider_error'+(safeMessage?': '+safeMessage:''):state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  return {http:res.status,providerId,reportedState,errorCode};
 }
 

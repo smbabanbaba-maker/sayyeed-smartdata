@@ -17,9 +17,11 @@ const directQuote=(service:string,p:SupplierItem,bps=500)=>{
 };
 export async function alrahuzCapacity(db:ReturnType<typeof admin>,requirePin=true){
  if(!configured(requirePin))return 0;
- try{const [w,pending]=await Promise.all([supplierGet('wallet-balance/'),db.from('sayyeed_alrahuz_orders').select('order_ref').is('checked_at',null).limit(1)]);
+ try{const w=await supplierGet('wallet-balance/');
  const balance=kobo(w.balance);
- if(pending.error||pending.data.length||w.currency!=='NGN'||balance<0||(w.wallet_balance!==undefined&&kobo(w.wallet_balance)!==balance))return 0;
+ // An older unresolved order must not disable every Alrahuz plan. Each purchase
+ // is reserved against the live supplier balance using its own unique order ref.
+ if(w.currency!=='NGN'||balance<0||(w.wallet_balance!==undefined&&kobo(w.wallet_balance)!==balance))return 0;
  return balance;
  }catch{return 0;}
 }

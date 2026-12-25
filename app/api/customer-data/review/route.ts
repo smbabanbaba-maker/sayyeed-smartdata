@@ -13,7 +13,7 @@ export async function GET(req:Request){
    auth.db.from('sayyeed_alrahuz_orders').select('order_ref,vendor_reference,reported_state,created_at,checked_at').order('created_at',{ascending:false}).limit(40)
   ]);
   if(launch.error||old.error||limits.error||alrahuz.error)return reply({error:'Status unavailable.'},503);
-  const rows=[...launch.data.map(l=>({...l,legacy:false})),...(old.data?[{...old.data,processor:'faiz',legacy:true}]:[]),...alrahuz.data.map(l=>({...l,processor:'alrahuz',legacy:false}))];
+  const rows=[...launch.data.map(l=>({...l,legacy:false})),...(old.data?[{...old.data,processor:'faiz',legacy:true,provider_http_status:null,provider_response_state:null,provider_error_code:null}]:[]),...alrahuz.data.map(l=>({...l,processor:'alrahuz',legacy:false,provider_http_status:null,provider_response_state:null,provider_error_code:null}))];
   const orders=[];
   for(const l of rows){
    const order=await auth.db.from('sayyeed_orders').select('state,phone,cost,network,plan,service').eq('ref',l.order_ref).single();

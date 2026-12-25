@@ -19,7 +19,7 @@ export async function GET(req:Request){
    const order=await auth.db.from('sayyeed_orders').select('state,phone,cost,network,plan,service').eq('ref',l.order_ref).single();
    if(order.error)return reply({error:'Status unavailable.'},503);
    if(l.processor==='alrahuz'&&order.data.service!=='Data')continue;
-   orders.push({ref:l.order_ref,reference:l.vendor_reference,processor:l.processor,legacy:l.legacy,reported:l.reported_state,providerHttpStatus:l.provider_http_status??null,providerResponseState:l.provider_response_state??null,providerErrorCode:l.provider_error_code??null,providerErrorDetail:l.provider_error_detail??null,state:order.data.state,recipient:'•••••••'+order.data.phone.slice(-4),cost:order.data.cost,network:order.data.network,ready:Date.parse(l.created_at)<=Date.now()-120000});
+   orders.push({ref:l.order_ref,reference:l.vendor_reference,processor:l.processor,legacy:l.legacy,reported:l.reported_state,providerHttpStatus:l.provider_http_status??null,providerResponseState:l.provider_response_state??null,providerErrorCode:l.provider_error_code??null,providerErrorDetail:(l as {provider_error_detail?:string|null}).provider_error_detail??null,state:order.data.state,recipient:'•••••••'+order.data.phone.slice(-4),cost:order.data.cost,network:order.data.network,ready:Date.parse(l.created_at)<=Date.now()-120000});
   }
   return reply({orders,limits:limits.data,tosyBalance});
  }catch{return reply({error:'Status unavailable.'},503)}

@@ -1430,3 +1430,81 @@ button:active:not(:disabled){transform:scale(.97)}
     overflow:visible!important;
   }
 }
+
+
+/* FINAL MOBILE SCROLL FIX — use the document as the only vertical scroll container
+   across Home, Services, Wallet, transactions, profile, settings and purchase pages. */
+@media(max-width:800px){
+  html,body{
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:auto!important;
+  }
+  body{position:static!important;touch-action:pan-y!important;}
+  .shell.refmode,
+  .shell.refmode.homeview,
+  .shell.refmode.innerpage,
+  .shell.refmode.servicesview,
+  .shell.refmode.walletview{
+    display:block!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overscroll-behavior:auto!important;
+  }
+  .shell.refmode>main,
+  .shell.refmode.homeview>main,
+  .shell.refmode.innerpage>main,
+  .shell.refmode.servicesview>main,
+  .shell.refmode.walletview>main{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overscroll-behavior:auto!important;
+    touch-action:pan-y!important;
+  }
+  .shell.refmode>main>.content,
+  .shell.refmode.homeview>main>.content,
+  .shell.refmode.innerpage>main>.content,
+  .shell.refmode.servicesview>main>.content,
+  .shell.refmode.walletview>main>.content{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:calc(100dvh - 62px)!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overflow-y:visible!important;
+    overscroll-behavior:auto!important;
+    touch-action:pan-y!important;
+    padding-bottom:calc(140px + env(safe-area-inset-bottom))!important;
+  }
+  .shell.refmode .sy-view-enter,
+  .shell.refmode .referencehome,
+  .shell.refmode .smartdash,
+  .shell.refmode .allservices,
+  .shell.refmode .transactionhub,
+  .shell.refmode .profilemodern,
+  .shell.refmode .walletv2,
+  .shell.refmode .datahub,
+  .shell.refmode .servicegallery{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overscroll-behavior:auto!important;
+    touch-action:pan-y!important;
+  }
+  .shell.refmode .bottom{
+    position:fixed!important;
+    z-index:999!important;
+    bottom:max(8px,env(safe-area-inset-bottom))!important;
+  }
+}

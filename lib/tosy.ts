@@ -104,7 +104,9 @@ let tosyWalletCache:{value:number;at:number}|null=null;
 let tosyWalletPending:Promise<number|null>|null=null;
 export async function readTosyWallet(fresh=true){
  const key=process.env.TOSY_API_KEY;
- if(!key||process.env.VERCEL_ENV!=='production')return null;
+ // Preview and Production may both perform this read-only balance check.
+ // Keep purchases separately gated by the wallet reservation and pilot controls.
+ if(!key)return null;
  if(!fresh&&tosyWalletCache&&Date.now()-tosyWalletCache.at<30000)return tosyWalletCache.value;
  if(!fresh&&tosyWalletPending)return tosyWalletPending;
  const run=(async()=>{

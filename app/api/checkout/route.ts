@@ -37,8 +37,8 @@ export async function POST(req:Request){
    const result=await orderData(db,user.id,digest,x);
    const code=result==='invalid'?400:result==='insufficient'?402:result==='disabled'?503:200;
    if(result==='review'||result==='pending'){
-    const diagnostic=await db.from('sayyeed_data_orders').select('provider_http_status,provider_response_state,provider_error_detail').eq('order_ref',x.ref).maybeSingle();
-    return Response.json({status:result,reason:diagnostic.data?.provider_error_detail??null,providerHttpStatus:diagnostic.data?.provider_http_status??null,providerState:diagnostic.data?.provider_response_state??'unknown'},{status:code,headers:{'Cache-Control':'no-store'}});
+    const diagnostic=await db.from('sayyeed_data_orders').select('provider_http_status,provider_response_state,provider_error_code,provider_error_detail').eq('order_ref',x.ref).maybeSingle();
+    return Response.json({status:result,reason:diagnostic.data?.provider_error_detail??null,providerHttpStatus:diagnostic.data?.provider_http_status??null,providerState:diagnostic.data?.provider_response_state??'unknown',providerErrorCode:diagnostic.data?.provider_error_code??null},{status:code,headers:{'Cache-Control':'no-store'}});
    }
    return reply(result,code);
   }

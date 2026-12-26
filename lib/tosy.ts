@@ -81,16 +81,16 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  const providerId=object(row)&&Number.isSafeInteger(Number(row.id))&&Number(row.id)>0?Number(row.id):undefined;
  const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status).slice(0,32):'unknown';
  const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
- const messageCandidates:unknown[]=[];
+ const messageCandidates:string[]=[];
  const collectMessages=(value:unknown,depth=0)=>{
-  if(depth>3||!object(value))return;
+  if(depth>4||value===null||value===undefined)return;
+  if(typeof value==='string'){if(value.trim())messageCandidates.push(value.trim());return;}
+  if(Array.isArray(value)){for(const item of value)collectMessages(item,depth+1);return;}
+  if(!object(value))return;
   for(const key of ['message','error','detail','description','errors','non_field_errors']){
-   const candidate=value[key];
-   if(typeof candidate==='string'&&candidate.trim())messageCandidates.push(candidate);
-   else if(Array.isArray(candidate))for(const item of candidate)if(typeof item==='string'&&item.trim())messageCandidates.push(item);
-   else if(object(candidate))collectMessages(candidate,depth+1);
+   if(Object.hasOwn(value,key))collectMessages(value[key],depth+1);
   }
-  if(object(value.data))collectMessages(value.data,depth+1);
+  if(Object.hasOwn(value,'data'))collectMessages(value.data,depth+1);
  };
  collectMessages(raw);
  if(typeof rawText==='string'&&!raw&&rawText.trim())messageCandidates.push(rawText.trim());

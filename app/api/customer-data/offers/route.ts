@@ -3,7 +3,7 @@ import {publicDataOffers} from '../../../../lib/data-store';
 export const dynamic='force-dynamic';
 const reply=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function GET(req:Request){
- const token=req.headers.get('authorization')?.match(/^Bearer (\\S+)$/)?.[1];
+ const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
  if(!token)return reply({error:'Sign in required'},401);
  try{
   const db=admin();

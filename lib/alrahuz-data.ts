@@ -34,6 +34,9 @@ export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote
   for(const p of rows(b.plans)){
    if(offlineOnly&&p.is_offline_plan!==true)continue;
    const planId=int(p.id),cost=cents(p.effective_amount??p.amount),size=str(p.name),category=str(p.plan_type??b.plan_type),validity=str(p.validity);
+   // Data coupons are e-PIN products with a separate catalog and purchase API.
+   // Never expose them through the normal data top-up checkout.
+   if(/COUPON/i.test(category))continue;
    if(!size||!category||!validity||!Number.isSafeInteger(planId)||planId<=0||cost<=0||cost>1000000000||int(p.network_id)!==networkId)continue;
    const title=[network,category,size,validityLabel(validity,size)].join(' · ');
    const sku='ar-'+createHmac('sha256',key).update(JSON.stringify(['data-alrahuz-v1',networkId,planId,title,cost])).digest('hex');

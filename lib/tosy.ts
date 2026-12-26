@@ -108,7 +108,7 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  collectMessages(raw);
  if(typeof rawText==='string'&&!raw&&rawText.trim())addMessage(rawText.trim());
  const providerMessage=messageCandidates.find(v=>v.trim());
- const safeMessage=providerMessage?.replace(/[\\r\\n\\t\\0-\\x1f]+/g,' ').replace(/(?:Bearer|Token)\\s+[^\\s,;]+/gi,'[redacted]').replace(/(?:api[_ -]?key|authorization|secret|password)\\s*[:=]\\s*[^\\s,;]+/gi,'[redacted]').replace(/\\b0[789]\\d{9}\\b/g,'[phone]').replace(/https?:\\/\\/[^\\s]+/gi,'[url]').replace(/\\b[A-Za-z0-9_-]{24,}\\b/g,'[redacted]').replace(/\\s+/g,' ').trim().slice(0,240);
+ const safeMessage=providerMessage?.replace(/[\r\n\t\0-\x1f]+/g,' ').replace(/(?:Bearer|Token)\s+[^\s,;]+/gi,'[redacted]').replace(/(?:api[_ -]?key|authorization|secret|password)\s*[:=]\s*[^\s,;]+/gi,'[redacted]').replace(/\b0[789]\d{9}\b/g,'[phone]').replace(/https?:\/\/[^\s]+/gi,'[url]').replace(/\b[A-Za-z0-9_-]{24,}\b/g,'[redacted]').replace(/\s+/g,' ').trim().slice(0,240);
  const errorCode=!res.ok?('provider_http_'+res.status+(safeMessage?': '+safeMessage:'')):!object(row)||row.error||row.success===false?'provider_error'+(safeMessage?': '+safeMessage:''):state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  const stableErrorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  return {http:res.status,providerId,reportedState,errorCode:stableErrorCode,providerErrorDetail:safeMessage??null};

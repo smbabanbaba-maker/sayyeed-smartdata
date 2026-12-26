@@ -82,20 +82,20 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status).slice(0,32):'unknown';
  const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
  const messageCandidates:string[]=[];
- const collectMessages=(value:unknown,depth=0)=>{
-  if(depth>4||value===null||value===undefined)return;
+ const collectMessages=(value:unknown,depth=0,key='')=>{
+  if(depth>5||value===null||value===undefined)return;
+  // Validation details may be nested under field names such as network or plan.
+  // Skip identifiers and credential-bearing fields; never persist raw payloads.
+  if(/^(?:id|ident|mobile_number|phone|token|authorization|api_key|password)$/i.test(key))return;
   if(typeof value==='string'){if(value.trim())messageCandidates.push(value.trim());return;}
-  if(Array.isArray(value)){for(const item of value)collectMessages(item,depth+1);return;}
+  if(Array.isArray(value)){for(const item of value)collectMessages(item,depth+1,key);return;}
   if(!object(value))return;
-  for(const key of ['message','error','detail','description','errors','non_field_errors']){
-   if(Object.hasOwn(value,key))collectMessages(value[key],depth+1);
-  }
-  if(Object.hasOwn(value,'data'))collectMessages(value.data,depth+1);
+  for(const [childKey,child] of Object.entries(value))collectMessages(child,depth+1,childKey);
  };
  collectMessages(raw);
  if(typeof rawText==='string'&&!raw&&rawText.trim())messageCandidates.push(rawText.trim());
  const providerMessage=messageCandidates.find(v=>typeof v==='string') as string|undefined;
- const safeMessage=providerMessage?.replace(/[\r\n\t]+/g,' ').replace(/(?:Bearer|Token)\s+[^\s]+/gi,'[redacted]').replace(/\b0[789]\d{9}\b/g,'[phone]').replace(/https?:\/\/[^\s]+/gi,'[url]').slice(0,160);
+ const safeMessage=providerMessage?.replace(/[\\r\\n\\t]+/g,' ').replace(/(?:Bearer|Token)\\s+[^\\s]+/gi,'[redacted]').replace(/\\b0[789]\\d{9}\\b/g,'[phone]').replace(/https?:\\/\\/[^\\s]+/gi,'[url]').slice(0,200);
  const errorCode=!res.ok?('provider_http_'+res.status+(safeMessage?': '+safeMessage:'')):!object(row)||row.error||row.success===false?'provider_error'+(safeMessage?': '+safeMessage:''):state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  const stableErrorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  return {http:res.status,providerId,reportedState,errorCode:stableErrorCode,providerErrorDetail:safeMessage??null};

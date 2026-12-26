@@ -160,7 +160,7 @@ function FaizServicePriceList({view,back,otherCatalog}:{view:string;back:()=>voi
  const icon=({airtime:'phone',electricity:'zap',transfer:'transfer',sms:'message',exam:'book',kyc:'identity',virtualcards:'card',validation:'check',airtimecash:'convert'} as Record<string,string>)[id||'']||'grid';
  // Do not advertise rates or purchase options from a secondary supplier for
  // services assigned to the primary supplier. Prices require current verification.
- if(id&&providerFor(id)!=='faiz')return <ServiceUnavailable title={service.title} icon={icon} description="Payments are temporarily unavailable. Confirmed prices are not available yet." back={back} options={id==='exam'?['WAEC','NECO','NABTEB']:id==='airtimecash'?['MTN','Airtel','Glo','9mobile']:undefined}/>;
+ if(id&&providerFor(id)!=='tosy')return <ServiceUnavailable title={service.title} icon={icon} description="Payments are temporarily unavailable. Confirmed prices are not available yet." back={back} options={id==='exam'?['WAEC','NECO','NABTEB']:id==='airtimecash'?['MTN','Airtel','Glo','9mobile']:undefined}/>;
 
  return <section className="datahub compactpurchase svc-deck us-shop">
   {otherCatalog&&<div className="pc-segments"><button type="button" aria-pressed={provider==='other'} onClick={()=>setProvider('other')}>Plans</button><button type="button" aria-pressed={provider==='faiz'} onClick={()=>setProvider('faiz')}>Other options</button></div>}

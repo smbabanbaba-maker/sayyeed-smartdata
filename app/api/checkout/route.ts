@@ -25,6 +25,19 @@ export async function POST(req:Request){
    const dataActive=x.service==='Data'&&x.customerData===true&&!!process.env.TOSY_API_KEY&&process.env.TOSY_DATA_DISABLED!=='true'&&isOpen(policy,'Data')&&isOpen(policy,'Data · Tosy');
    return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:dataActive,pilot:dataActive},{headers:{'Cache-Control':'no-store'}});
   }
+  if(x.action==='order-status'){
+   if(typeof x.ref!=='string'||!/^[0-9a-f-]{36}$/i.test(x.ref))return reply('invalid',400);
+   const [orderRow,debit,refund]=await Promise.all([
+    db.from('sayyeed_orders').select('state').eq('ref',x.ref).eq('uid',user.id).maybeSingle(),
+    db.from('sayyeed_wallet_entries').select('id').eq('reference','order:'+x.ref).eq('user_id',user.id).maybeSingle(),
+    db.from('sayyeed_wallet_entries').select('id').eq('reference','refund:'+x.ref).eq('user_id',user.id).maybeSingle()
+   ]);
+   if(orderRow.error||debit.error||refund.error)return Response.json({status:'unavailable',walletStatus:'unknown'},{status:503,headers:{'Cache-Control':'no-store'}});
+   if(!orderRow.data)return reply('not_found',404);
+   const state=refund.data||orderRow.data.state==='refunded'?'refunded':orderRow.data.state==='success'?'success':orderRow.data.state==='pending'?'pending':'review';
+   const walletStatus=refund.data||state==='refunded'?'refunded':state==='success'?'debited':state==='pending'&&debit.data?'pending':!debit.data?'not_debited':'unknown';
+   return Response.json({status:state,walletStatus},{headers:{'Cache-Control':'no-store'}});
+  }
   if(!isTransactionPin(x.pin))return reply('invalid',400);
   const secret=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
   if(!secret)return reply('unavailable',503);

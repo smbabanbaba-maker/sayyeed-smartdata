@@ -43,7 +43,8 @@ export async function POST(req:Request){
      db.from('sayyeed_wallet_entries').select('id').eq('reference','order:'+x.ref).eq('user_id',user.id).maybeSingle(),
      db.from('sayyeed_wallet_entries').select('id').eq('reference','refund:'+x.ref).eq('user_id',user.id).maybeSingle()
     ]);
-    const walletStatus=refund.data?'refunded':orderRow.data?.state==='success'?'debited':orderRow.data?.state==='pending'&&debit.data?'pending':'not_debited';
+    const ledgerReadable=!diagnostic.error&&!orderRow.error&&!debit.error&&!refund.error;
+    const walletStatus=refund.data?'refunded':orderRow.data?.state==='success'?'debited':orderRow.data?.state==='pending'&&debit.data?'pending':ledgerReadable?'not_debited':'unknown';
     const reason=diagnostic.data?.provider_error_detail??(diagnostic.error?'The provider diagnostic record could not be read from Supabase.':'');
     return Response.json({status:result,reason,providerHttpStatus:diagnostic.data?.provider_http_status??null,providerState:diagnostic.data?.provider_response_state??'unknown',providerErrorCode:diagnostic.data?.provider_error_code??null,walletStatus},{status:code,headers:{'Cache-Control':'no-store'}});
    }
@@ -51,7 +52,8 @@ export async function POST(req:Request){
     const orderRow=await db.from('sayyeed_orders').select('state').eq('ref',x.ref).eq('uid',user.id).maybeSingle();
     const debit=await db.from('sayyeed_wallet_entries').select('id').eq('reference','order:'+x.ref).eq('user_id',user.id).maybeSingle();
     const refund=await db.from('sayyeed_wallet_entries').select('id').eq('reference','refund:'+x.ref).eq('user_id',user.id).maybeSingle();
-    const walletStatus=refund.data?'refunded':orderRow.data?.state==='success'?'debited':orderRow.data?.state==='pending'&&debit.data?'pending':'not_debited';
+    const ledgerReadable=!orderRow.error&&!debit.error&&!refund.error;
+    const walletStatus=refund.data?'refunded':orderRow.data?.state==='success'?'debited':orderRow.data?.state==='pending'&&debit.data?'pending':ledgerReadable?'not_debited':'unknown';
     return Response.json({status:result,reason:'Supabase could not complete the wallet reservation. No provider purchase was sent unless the order already exists; check transaction history before retrying.',providerErrorCode:'supabase_wallet_reservation_error',walletStatus},{status:503,headers:{'Cache-Control':'no-store'}});
    }
    return reply(result,code);

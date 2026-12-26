@@ -3,6 +3,7 @@ import {createHmac} from 'node:crypto';
 import {admin} from '../../../lib/nomba';
 import {isTransactionPin} from '../../../lib/transaction-pin';
 import {orderData} from '../../../lib/data-store';
+import {readPricing,isOpen} from '../../../lib/pricing-policy';
 export const maxDuration=30;
 const reply=(state:string,code=200)=>Response.json({status:state},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
@@ -14,10 +15,15 @@ export async function POST(req:Request){
   if(error||!user?.email||!user.email_confirmed_at)return reply('signin',401);
   const x=await req.json();
   if(x.action==='status'){
-   const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
-   if(pin.error)return reply('unavailable',503);
-   const dataActive=x.service==='Data'&&x.customerData===true&&!!process.env.TOSY_API_KEY&&process.env.TOSY_DATA_DISABLED!=='true';
-   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:dataActive,pilot:false},{headers:{'Cache-Control':'no-store'}});
+   const [pin,policy]=await Promise.all([
+    db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle(),
+    readPricing(db).catch(()=>null)
+   ]);
+   if(pin.error||!policy)return reply('unavailable',503);
+   // Keep the status gate identical to the purchase gate: the global Data
+   // switch and the selected TOSY provider switch must both be open.
+   const dataActive=x.service==='Data'&&x.customerData===true&&!!process.env.TOSY_API_KEY&&process.env.TOSY_DATA_DISABLED!=='true'&&isOpen(policy,'Data')&&isOpen(policy,'Data · Tosy');
+   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:dataActive,pilot:dataActive},{headers:{'Cache-Control':'no-store'}});
   }
   if(!isTransactionPin(x.pin))return reply('invalid',400);
   const secret=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;

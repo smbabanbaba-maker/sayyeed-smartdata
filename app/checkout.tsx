@@ -46,7 +46,7 @@ const readyStates=['ready','incorrect','invalid'];
 // the server still validates the SKU, price, wallet and order reservation.
 const finalStates=['success','pending','review','pending_network','review_rejected','pending_unconfirmed','refunded','duplicate','unavailable','disabled','insufficient','price'];
 function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:boolean)=>void;balance?:string}){
- const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false),[submitted,setSubmitted]=useState(false);
+ const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false),[submitted,setSubmitted]=useState(false),[reason,setReason]=useState('');
  const busyRef=useRef(false),dialog=useRef<HTMLDivElement>(null),pinInput=useRef<HTMLInputElement>(null);
  const amount='₦'+order.amount.toLocaleString('en-NG');
  const requiresConsent=!!(order.pilot||order.liveSak||order.customerData||order.alrahuz);
@@ -63,7 +63,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  async function pay(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(busyRef.current||!isTransactionPin(pin)||!(readyStates.includes(state)||(order.customerData&&state==='unavailable'))||(requiresConsent&&!accepted))return;
   busyRef.current=true;setBusy(true);setSubmitted(true);
-  try{const result=await call({...order,action:'purchase',pin,acceptPilot:accepted});setState(result.status||'unavailable')}
+  try{const result=await call({...order,action:'purchase',pin,acceptPilot:accepted});setReason(typeof result.reason==='string'?result.reason:'');setState(result.status||'unavailable')}
   catch{setState('pending_network')}finally{setPin('');setBusy(false);busyRef.current=false}
  }
  const content=<div className="pay-sheet-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)dismiss()}}>
@@ -72,7 +72,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
   if(e.key==='Tab'){const nodes=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),[href],[tabindex="0"]')||[]);const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}
  }}>
  <div className="pay-sheet-grip"/><header className="pay-sheet-header"><button type="button" className="pay-sheet-close" aria-label={step==='pin'&&!completed?'Back':'Close'} disabled={busy} onClick={()=>{if(step==='pin'&&!completed){setStep('review');setPin('')}else dismiss()}}>{step==='pin'&&!completed?'‹':'×'}</button><h2 id="pay-sheet-title">{completed?'Payment status':step==='pin'?'Authorize payment':'Confirm payment'}</h2><span className="pay-sheet-secure">Secure</span></header>
- {completed?<div className="pay-sheet-result"><div className={'pay-sheet-result-icon '+(state==='success'?'ok':state==='refunded'?'fail':'wait')}>{state==='success'?'✓':state==='refunded'||state==='review'?'×':'…'}</div><h3>{state==='success'?'Payment successful':state==='refunded'?'Payment refunded':state==='review'?'Purchase not accepted':state==='pending'?'Payment pending':['disabled','insufficient','price'].includes(state)?'Payment not completed':'Check transaction status'}</h3><strong>{amount}</strong><p role="status">{messages[state]}</p>{state==='success'&&['Exam PIN','Recharge PIN','Data Card','Data Coupon'].includes(order.service)&&<p>Find your PIN under History → View purchased PINs.</p>}<button type="button" className="primary" onClick={dismiss}>Done</button></div>:
+ {completed?<div className="pay-sheet-result"><div className={'pay-sheet-result-icon '+(state==='success'?'ok':state==='refunded'?'fail':'wait')}>{state==='success'?'✓':state==='refunded'||state==='review'?'×':'…'}</div><h3>{state==='success'?'Payment successful':state==='refunded'?'Payment refunded':state==='review'?'Purchase not accepted':state==='pending'?'Payment pending':['disabled','insufficient','price'].includes(state)?'Payment not completed':'Check transaction status'}</h3><strong>{amount}</strong><p role="status">{reason||messages[state]}</p>{state==='review'&&!reason&&<p>The supplier did not confirm this purchase. Admin must check the provider response before retrying.</p>}{state==='success'&&['Exam PIN','Recharge PIN','Data Card','Data Coupon'].includes(order.service)&&<p>Find your PIN under History → View purchased PINs.</p>}<button type="button" className="primary" onClick={dismiss}>Done</button></div>:
  step==='review'?<>
  <div className="pay-sheet-total"><small>Total payable</small><strong>{amount}</strong></div>
  <dl className="pay-sheet-details"><div><dt>Service</dt><dd>{order.service}</dd></div><div><dt>Network</dt><dd>{order.network}</dd></div>{order.bundle&&<div><dt>Plan</dt><dd>{order.bundle}</dd></div>}<div><dt>{order.accountType==='AccountNumber'?'Account number':'Recipient'}</dt><dd>{order.phone}</dd></div></dl>

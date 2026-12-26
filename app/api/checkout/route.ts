@@ -34,8 +34,8 @@ export async function POST(req:Request){
   }
   if(x.action==='purchase'){
    if(x.service!=='Data'||x.customerData!==true||x.acceptPilot!==true)return reply('disabled',503);
-   const result=await orderData(db,user.id,digest,x);
-   const code=result==='invalid'?400:result==='insufficient'?402:result==='disabled'?503:200;
+   const rawResult=await orderData(db,user.id,digest,x);const result=rawResult.split(':',1)[0];
+   const code=result==='invalid'?400:result==='insufficient'?402:['disabled','service_disabled','catalog_unavailable','plan_not_found','plan_unverified','price_changed','purchase_limit','provider_balance_low','supabase_reservation_error'].includes(result)?503:200;
    if(result==='review'||result==='pending'){
     const [diagnostic,orderRow,debit,refund]=await Promise.all([
      db.from('sayyeed_data_orders').select('provider_http_status,provider_response_state,provider_error_code,provider_error_detail').eq('order_ref',x.ref).maybeSingle(),
@@ -48,16 +48,16 @@ export async function POST(req:Request){
     const reason=diagnostic.data?.provider_error_detail??(diagnostic.error?'The provider diagnostic record could not be read from Supabase.':'');
     return Response.json({status:result,reason,providerHttpStatus:diagnostic.data?.provider_http_status??null,providerState:diagnostic.data?.provider_response_state??'unknown',providerErrorCode:diagnostic.data?.provider_error_code??null,walletStatus},{status:code,headers:{'Cache-Control':'no-store'}});
    }
-   if(result==='unavailable'){
+   if(result==='supabase_reservation_error'||result==='unavailable'){
     const orderRow=await db.from('sayyeed_orders').select('state').eq('ref',x.ref).eq('uid',user.id).maybeSingle();
     const debit=await db.from('sayyeed_wallet_entries').select('id').eq('reference','order:'+x.ref).eq('user_id',user.id).maybeSingle();
     const refund=await db.from('sayyeed_wallet_entries').select('id').eq('reference','refund:'+x.ref).eq('user_id',user.id).maybeSingle();
     const ledgerReadable=!orderRow.error&&!debit.error&&!refund.error;
     const walletStatus=refund.data?'refunded':orderRow.data?.state==='success'?'debited':orderRow.data?.state==='pending'&&debit.data?'pending':ledgerReadable?'not_debited':'unknown';
-    return Response.json({status:result,reason:'Supabase could not complete the wallet reservation. No provider purchase was sent unless the order already exists; check transaction history before retrying.',providerErrorCode:'supabase_wallet_reservation_error',walletStatus},{status:503,headers:{'Cache-Control':'no-store'}});
+    return Response.json({status:result,reason:result==='supabase_reservation_error'?'Supabase wallet reservation failed: '+(rawResult.split(':').slice(1).join(':')||'No additional error details returned.'):'Supabase could not complete the wallet reservation. Check transaction history before retrying.',providerErrorCode:result==='supabase_reservation_error'?'supabase_wallet_reservation_error':'supabase_checkout_unavailable',walletStatus},{status:503,headers:{'Cache-Control':'no-store'}});
    }
-   return reply(result,code);
+   const details:Record<string,{reason:string;providerErrorCode:string}>={service_disabled:{reason:'Data service or TOSY sales are disabled in Admin pricing settings.',providerErrorCode:'data_service_disabled'},catalog_unavailable:{reason:'No verified TOSY data plans are currently available. Refresh the plan list or check the TOSY catalog configuration.',providerErrorCode:'tosy_catalog_unavailable'},plan_not_found:{reason:'The selected plan is no longer present in the verified TOSY catalog. Refresh plans before paying.',providerErrorCode:'tosy_plan_not_found'},plan_unverified:{reason:'This TOSY plan has not passed the product verification check and cannot be purchased.',providerErrorCode:'tosy_plan_unverified'},price_changed:{reason:'The selected TOSY plan price or network no longer matches the live quote. Refresh plans before paying.',providerErrorCode:'data_price_changed'},purchase_limit:{reason:'This data purchase exceeds the current checkout limit.',providerErrorCode:'data_purchase_limit'},provider_balance_low:{reason:'The available TOSY provider balance or configured checkout capacity is insufficient for this order.',providerErrorCode:'tosy_balance_insufficient'}};const detail=details[result];return detail?Response.json({status:result,...detail,walletStatus:'not_debited'},{status:code,headers:{'Cache-Control':'no-store'}}):reply(result,code);
   }
   return reply('invalid',400);
- }catch{return reply('unavailable',503)}
+ }catch(error){const reason=error instanceof Error?error.message.replace(/[\\r\\n\\t]+/g,' ').slice(0,180):'Unexpected checkout server error';return Response.json({status:'unavailable',reason,providerErrorCode:'checkout_server_error',walletStatus:'unknown'},{status:503,headers:{'Cache-Control':'no-store'}})}
 }

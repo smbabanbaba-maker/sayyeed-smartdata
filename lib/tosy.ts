@@ -68,10 +68,10 @@ export async function submitTosyPilot(phone:string,ported:boolean) {return submi
 export async function submitTosyData(network:string,phone:string,planId:number,ported:boolean) {
  const req=tosyDataRequest(network,phone,planId,ported);
  const key=process.env.TOSY_API_KEY;
- if(!key)throw Error('Tosy unavailable');
+ if(!key)throw Error('TOSY_API_KEY is not configured in the production environment.');
  let res:Response;
  try{res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)})}
- catch{return {http:0,providerId:undefined,reportedState:'unknown',errorCode:'network_or_timeout' as const}}
+ catch(error){return {http:0,providerId:undefined,reportedState:'unknown',errorCode:'network_or_timeout' as const,providerErrorDetail:error instanceof Error?error.message.replace(/[\\r\\n\\t]+/g,' ').slice(0,160):'Network request failed or timed out.'}}
  // Keep a bounded, redacted diagnostic from the provider response. Do not save
  // request data, credentials, phone numbers, or the complete provider payload.
  const rawText=(await res.text().catch(()=>'' )).slice(0,4000);

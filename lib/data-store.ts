@@ -86,13 +86,13 @@ export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:
 }
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
- const policy=await readPricing(db);if(!isOpen(policy,'Data')||!isOpen(policy,'Data · Tosy'))return 'disabled';const q=(await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')})).find(p=>p.sku===x.sku);
- if(!q||!q.verified||q.network!==x.network||q.price!==x.amount)return 'price';
- if(q.price>10000)return 'disabled';const capacity=await dataAvailability(db);
- if(capacity.tosy<Math.round(q.cost*100))return 'disabled';
+ const policy=await readPricing(db);if(!isOpen(policy,'Data')||!isOpen(policy,'Data · Tosy'))return 'service_disabled';const quotes=await currentDataQuotes(process.env,Date.now(),true);if(!quotes.length)return 'catalog_unavailable';const q=quotes.map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')})).find(p=>p.sku===x.sku);
+ if(!q)return 'plan_not_found';if(!q.verified)return 'plan_unverified';if(q.network!==x.network||q.price!==x.amount)return 'price_changed';
+ if(q.price>10000)return 'purchase_limit';const capacity=await dataAvailability(db);
+ if(capacity.tosy<Math.round(q.cost*100))return 'provider_balance_low';
  // The database checks the same live balance and locks the processor against any unresolved order.
  const hold=await db.rpc('sayyeed_data_reserve',{u:uid,r:x.ref,d:digest,p:x.phone,n:q.network,b:q.planId,k:Math.round(q.price*100),v:'tosy',c:Math.round(q.cost*100),live_balance:capacity.tosy});
- if(hold.error)return 'unavailable';
+ if(hold.error)return 'supabase_reservation_error:'+String(hold.error.message||hold.error.code||'Unknown Supabase RPC error').replace(/[\\r\\n\\t]+/g,' ').slice(0,180);
  if(hold.data!=='reserved')return hold.data;
  let reference:string|null=null,state:'reported_success'|'review'='review';
  let diagnostic:{http:number;reportedState:string;errorCode:string|null;providerErrorDetail:string|null}={http:0,reportedState:'unknown',errorCode:'network_or_timeout',providerErrorDetail:null};
@@ -102,7 +102,7 @@ export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:st
   diagnostic={http:result.http,reportedState:result.reportedState,errorCode:result.errorCode??null,providerErrorDetail:result.providerErrorDetail??null};
   // Provider acknowledgment is not proof of delivery; keep order unresolved for reconciliation.
   if(result.http>=200&&result.http<300&&['success','successful'].includes(result.reportedState)&&reference)state='reported_success';
- }catch{/* Unknown outcome: keep pending, never automatically repeat or refund. */}
+ }catch(error){diagnostic={http:0,reportedState:'unknown',errorCode:'network_or_timeout',providerErrorDetail:error instanceof Error?error.message.replace(/[\\r\\n\\t]+/g,' ').slice(0,160):'Provider request failed before a response was received.'};}
  await db.rpc('sayyeed_data_record',{r:x.ref,t:reference,s:state});
  // Safe, minimal diagnostics only. Never persist request bodies, tokens, or raw provider responses.
  await db.from('sayyeed_data_orders').update({

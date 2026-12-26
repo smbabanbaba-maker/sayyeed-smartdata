@@ -11,7 +11,7 @@ async function call(payload:object){
  const res=await fetch('/api/checkout',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload)});
  return res.json();
 }
-const messages:Record<string,string>={
+const messages:Record<string,string>={pending_network:'Ba a samu amsar Alrahuz ba saboda matsalar sadarwa ko timeout. Oda na jiran bincike; kada ka sake biya.',review_rejected:'Alrahuz ya ƙi karɓar wannan oda. An ajiye odar domin Admin ya duba; kada ka sake biya.',pending_unconfirmed:'Alrahuz ya karɓi buƙatar amma bai bayar da cikakken tabbacin nasara ba. Oda na jiran bincike; kada ka sake biya.',
  saved:'Transaction PIN saved.',signin:'Sign in with a verified email first.',password:'Could not confirm your account password.',incorrect:'Incorrect PIN.',locked:'Too many attempts. Try again in 15 minutes.',setup:'Set your new 4-digit transaction PIN in Settings. If you already had a PIN, reset it.',invalid:'Check the phone number, network, amount and four-digit PIN.',pending:'Supplier response is not yet confirmed. Your order is being checked; do not pay again.',review:'Supplier rejected or could not accept this request. Your wallet payment is under Admin review; do not retry until the order is resolved.',duplicate:'Recent or pending purchase. Check your history.',success:'Purchase successful.',refunded:'Purchase failed. Your wallet has been refunded.',insufficient:'Insufficient wallet balance.',price:'Plan or price changed. Reload the plans.',disabled:'We cannot complete this purchase right now. Please try again shortly. No money has been deducted.',unavailable:'Unable to confirm. Check your history before retrying.'
 };
 export type Order={service:string;phone:string;network:string;amount:number;plan?:number;ref:string;bundle?:string;pilot?:boolean;ported?:boolean;accountType?:string;liveSak?:boolean;customerData?:boolean;alrahuz?:boolean;sku?:string;faceAmount?:number};
@@ -40,7 +40,7 @@ function LegacyCheckout({order,close}:{order?:Order;close?:()=>void}){
 }
 
 const readyStates=['ready','incorrect','invalid'];
-const finalStates=['success','pending','review','refunded','duplicate','unavailable','disabled','insufficient','price'];
+const finalStates=['success','pending','review','pending_network','review_rejected','pending_unconfirmed','refunded','duplicate','unavailable','disabled','insufficient','price'];
 function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:boolean)=>void;balance?:string}){
  const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false);
  const busyRef=useRef(false),dialog=useRef<HTMLDivElement>(null),pinInput=useRef<HTMLInputElement>(null);

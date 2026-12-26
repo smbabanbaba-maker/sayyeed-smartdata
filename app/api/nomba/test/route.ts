@@ -12,7 +12,6 @@ export async function POST(req:Request){
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data,error}=await db.auth.getUser(token);
  if(error||!data.user)return reply({error:'Sign in required'},401);
- // Operator-only diagnostic, disabled unless explicitly configured.
  const allowed=process.env.NOMBA_TEST_OPERATOR_USER_ID;
  if(!allowed||data.user.id!==allowed)return reply({error:'Sandbox diagnostic restricted to configured operator'},403);
  if(process.env.NOMBA_MODE!=='test')return reply({error:'Sandbox mode is not enabled'},503);

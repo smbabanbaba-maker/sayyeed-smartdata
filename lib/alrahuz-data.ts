@@ -62,12 +62,15 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
  if(hold.error)return 'unavailable';
  if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
  let reference:string|null=null,confirmed=false;
+ let outcome:'pending_network'|'review_rejected'|'pending_unconfirmed'='pending_network';
  try{
   const r=await fetch('https://www.alrahuzdata.com.ng/api/data/',{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
-  const body=await r.json();
+  const body=await r.json().catch(()=>({}));
   if(typeof body?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(body.ident))reference=body.ident;
   confirmed=r.ok&&!!reference&&String(body?.Status).toLowerCase()==='successful'&&int(body?.network)===q.networkId&&int(body?.plan)===q.planId&&body?.mobile_number===x.phone&&cents(body?.plan_amount)===q.cost;
+  outcome=!r.ok?'review_rejected':'pending_unconfirmed';
  }catch{/* Unknown result: retain pending, no duplicate order or automatic refund. */}
  const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,confirmed});
- return !result.error&&result.data==='success'?'success':'pending';
+ if(!result.error&&result.data==='success')return 'success';
+ return outcome;
 }

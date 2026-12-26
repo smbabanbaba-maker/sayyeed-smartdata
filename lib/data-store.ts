@@ -92,7 +92,7 @@ export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:st
  if(capacity.tosy<Math.round(q.cost*100))return 'provider_balance_low';
  // The database checks the same live balance and locks the processor against any unresolved order.
  const hold=await db.rpc('sayyeed_data_reserve',{u:uid,r:x.ref,d:digest,p:x.phone,n:q.network,b:q.planId,k:Math.round(q.price*100),v:'tosy',c:Math.round(q.cost*100),live_balance:capacity.tosy});
- if(hold.error)return 'supabase_reservation_error';
+ if(hold.error)return 'supabase_reservation_error:'+String(hold.error.message||hold.error.code||'Unknown Supabase RPC error').replace(/[\\r\\n\\t]+/g,' ').slice(0,180);
  if(hold.data!=='reserved')return hold.data;
  let reference:string|null=null,state:'reported_success'|'review'='review';
  let diagnostic:{http:number;reportedState:string;errorCode:string|null;providerErrorDetail:string|null}={http:0,reportedState:'unknown',errorCode:'network_or_timeout',providerErrorDetail:null};

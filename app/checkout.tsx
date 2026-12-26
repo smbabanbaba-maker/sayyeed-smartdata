@@ -51,7 +51,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  const amount='₦'+order.amount.toLocaleString('en-NG');
  const requiresConsent=!!(order.pilot||order.liveSak||order.customerData||order.alrahuz);
  const completed=submitted&&step==='pin'&&finalStates.includes(state);
- useEffect(()=>{let live=true;call({action:'status',service:order.service,customerData:order.customerData,alrahuz:order.alrahuz,sku:order.sku,network:order.network,amount:order.amount,faceAmount:order.faceAmount}).then(v=>{if(live)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
+ useEffect(()=>{let live=true;if(submitted)return()=>{live=false};call({action:'status',service:order.service,customerData:order.customerData,alrahuz:order.alrahuz,sku:order.sku,network:order.network,amount:order.amount,faceAmount:order.faceAmount}).then(v=>{if(live&&!busyRef.current&&!submitted)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live&&!busyRef.current&&!submitted)setState('unavailable')});return()=>{live=false}},[order.ref,submitted]);
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
   dialog.current?.focus();

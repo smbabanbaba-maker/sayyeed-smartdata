@@ -39,7 +39,7 @@ export async function POST(req:Request){
    return saved.error?reply('unavailable',503):reply('saved');
   }
   if(x.action==='purchase'){
-   if(x.service!=='Data'||x.customerData!==true||x.acceptPilot!==true)return reply('disabled',503);
+   if(x.service!=='Data'||x.customerData!==true||x.acceptPilot!==true)return Response.json({status:'disabled',reason:'The data checkout authorization or customer-data consent is missing. No wallet reservation was made.',walletStatus:'not_debited',providerErrorCode:'checkout_gate_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
    const rawResult=await orderData(db,user.id,digest,x);const result=rawResult.split(':',1)[0];
    const code=result==='invalid'?400:result==='insufficient'?402:['disabled','service_disabled','catalog_unavailable','plan_not_found','plan_unverified','price_changed','purchase_limit','provider_balance_low','supabase_reservation_error'].includes(result)?503:200;
    if(result==='review'||result==='pending'){

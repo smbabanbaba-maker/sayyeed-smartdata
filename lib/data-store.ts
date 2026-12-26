@@ -20,10 +20,10 @@ const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 function candidateQuotes(env=process.env):Quote[]{
  const key=env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SECRET_KEY;
- if(!key||env.VERCEL_ENV!=='production'||env.CUSTOMER_DATA_LAUNCH_DISABLED==='true')return [];
+ if(!key||env.CUSTOMER_DATA_LAUNCH_DISABLED==='true')return [];
  const id=(processor:Processor,planId:number,network:string)=>createHmac('sha256',key).update('data-store-v2:'+processor+':'+planId+':'+network).digest('hex').slice(0,32);
  const q:Quote[]=[];
- if(env.TOSY_API_KEY&&env.TOSY_DATA_DISABLED!=='true')for(const p of tosyDataPlans.filter(p=>verifiedTosy.has(p.id)&&p.cost<=10000)){
+ if(env.TOSY_DATA_DISABLED!=='true')for(const p of tosyDataPlans.filter(p=>verifiedTosy.has(p.id)&&p.cost<=10000)){
   const network=label(p.network);
   q.push({sku:id('tosy',p.id,network),processor:'tosy',planId:p.id,network,title:[network,p.category,p.size,p.validity].join(' · '),cost:p.cost,price:p.price});
  }

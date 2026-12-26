@@ -1,4 +1,3 @@
-import {alrahuzDataOffers,orderAlrahuzData} from './alrahuz-data';
 import {createHmac} from 'node:crypto';
 import {dataProductKey} from './data-product.ts';
 export {dataProductKey} from './data-product.ts';
@@ -14,7 +13,6 @@ type Availability={tosy:number};
 export type DataSelection='1'|'2';
 // Neutral customer-facing sections; keep actual provider identity server-side.
 export function dataQuotesForSelection(quotes:Quote[],selection?:DataSelection):Quote[]{
- if(selection==='1')return quotes.filter(q=>q.processor==='tosy');
  return quotes.filter(q=>q.processor==='tosy');
 }
 const label=(s:string)=>s==='T2'?'9MOBILE':s;
@@ -77,23 +75,18 @@ export async function dataAvailability(db:ReturnType<typeof admin>,fresh=true):P
 }
 export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
  const policy=await readPricing(db);const quotes=dataQuotesForSelection(await currentDataQuotes(),selection).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')}));
- // Temporary provider trial: expose Alrahuz data plans only. Do not call
- // the paused TOSY wallet here: a TOSY wallet/configuration error must not
- // make Alrahuz offers and checkout readiness fail.
- return await alrahuzDataOffers(db).catch(()=>[]);
+ // TOSY is the only supplier. Do not substitute another provider if its
+ // live catalogue or wallet is unavailable.
+ return (await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')}));
 }
 export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:{sku?:unknown;network?:unknown;amount?:unknown}){
  const offers=await publicDataOffers(db);
  if(typeof selection?.sku!=='string')return offers.some(q=>q.enabled);
  const exact=(q:{sku:string;network:string;price:number;enabled:boolean})=>q.sku===selection.sku&&q.network===selection.network&&q.price===selection.amount&&q.enabled;
- if(offers.some(exact))return true;
- return selection.sku.startsWith('ar-')&&(await alrahuzDataOffers(db,true)).some(exact);
+ return offers.some(exact);
 }
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
  if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
- if(x.sku.startsWith('ar-'))return await orderAlrahuzData(db,uid,digest,x);
- // TOSY is intentionally paused while the Alrahuz provider is being tested.
- return 'disabled';
  const policy=await readPricing(db);if(!isOpen(policy,'Data')||!isOpen(policy,'Data · Tosy'))return 'disabled';const q=(await currentDataQuotes(process.env,Date.now(),true)).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')})).find(p=>p.sku===x.sku);
  if(!q||q.network!==x.network||q.price!==x.amount)return 'price';
  if(q.price>10000)return 'disabled';const capacity=await dataAvailability(db);

@@ -2,6 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 import {createHmac} from 'node:crypto';
 import {admin} from '../../../lib/nomba';
 import {isTransactionPin} from '../../../lib/transaction-pin';
+import {orderData} from '../../../lib/data-store';
 export const maxDuration=10;
 const reply=(status:string,code=200)=>Response.json({status},{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
@@ -15,7 +16,8 @@ export async function POST(req:Request){
   if(x.action==='status'){
    const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
    if(pin.error)return reply('unavailable',503);
-   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:false,pilot:false},{headers:{'Cache-Control':'no-store'}});
+   const dataActive=x.service==='Data'&&x.customerData===true&&!!process.env.TOSY_API_KEY&&process.env.TOSY_DATA_DISABLED!=='true';
+   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:dataActive,pilot:false},{headers:{'Cache-Control':'no-store'}});
   }
   if(!isTransactionPin(x.pin))return reply('invalid',400);
   const secret=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
@@ -30,9 +32,12 @@ export async function POST(req:Request){
    const saved=await db.from('sayyeed_pins').upsert({uid:user.id,digest,attempts:0,locked_until:null});
    return saved.error?reply('unavailable',503):reply('saved');
   }
-  // All legacy data/service provider integrations have been disconnected.
-  // No wallet debit or provider request is allowed until a new provider is configured.
-  if(x.action==='purchase')return reply('disabled',503);
+  if(x.action==='purchase'){
+   if(x.service!=='Data'||x.customerData!==true||x.acceptPilot!==true)return reply('disabled',503);
+   const result=await orderData(db,user.id,digest,x);
+   const code=result==='invalid'?400:result==='insufficient'?402:result==='disabled'?503:200;
+   return reply(result,code);
+  }
   return reply('invalid',400);
  }catch{return reply('unavailable',503)}
 }

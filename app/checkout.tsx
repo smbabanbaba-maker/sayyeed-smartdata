@@ -62,7 +62,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  function dismiss(){if(!busyRef.current)close?.(completed)}
  function digit(value:string){if(!busyRef.current)setPin(p=>value==='back'?p.slice(0,-1):normalizeTransactionPin(p+value))}
  async function pay(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();if(busyRef.current||!isTransactionPin(pin)||!(readyStates.includes(state)||(order.customerData&&state==='unavailable'))||(requiresConsent&&!accepted))return;
+  e.preventDefault();e.stopPropagation();if(busyRef.current||!isTransactionPin(pin)||!(readyStates.includes(state)||(order.customerData&&state==='unavailable'))||(requiresConsent&&!accepted))return;
   busyRef.current=true;setBusy(true);setSubmitted(true);
   try{const result=await call({...order,action:'purchase',pin,acceptPilot:accepted});const detail=typeof result.reason==='string'&&result.reason.trim()?result.reason.trim():'';const http=Number(result.providerHttpStatus);setReason(detail||((result.status==='review'||result.status==='pending')&&Number.isInteger(http)&&http>0?`The data provider returned HTTP error ${http}. This is the response code received; Admin will check the full reason.`:''));setState(result.status||'unavailable')}
   catch{setState('pending_network')}finally{setPin('');setBusy(false);busyRef.current=false}

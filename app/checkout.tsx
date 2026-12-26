@@ -46,11 +46,11 @@ const readyStates=['ready','incorrect','invalid'];
 // the server still validates the SKU, price, wallet and order reservation.
 const finalStates=['success','pending','review','pending_network','review_rejected','pending_unconfirmed','refunded','duplicate','unavailable','disabled','insufficient','price'];
 function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:boolean)=>void;balance?:string}){
- const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false);
+ const [state,setState]=useState('loading'),[step,setStep]=useState<'review'|'pin'>('review'),[pin,setPin]=useState(''),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false),[submitted,setSubmitted]=useState(false);
  const busyRef=useRef(false),dialog=useRef<HTMLDivElement>(null),pinInput=useRef<HTMLInputElement>(null);
  const amount='₦'+order.amount.toLocaleString('en-NG');
  const requiresConsent=!!(order.pilot||order.liveSak||order.customerData||order.alrahuz);
- const completed=step==='pin'&&finalStates.includes(state);
+ const completed=submitted&&step==='pin'&&finalStates.includes(state);
  useEffect(()=>{let live=true;call({action:'status',service:order.service,customerData:order.customerData,alrahuz:order.alrahuz,sku:order.sku,network:order.network,amount:order.amount,faceAmount:order.faceAmount}).then(v=>{if(live)setState(v.status||(!v.active?'disabled':!v.configured?'setup':'ready'))}).catch(()=>{if(live)setState('unavailable')});return()=>{live=false}},[order]);
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
@@ -62,7 +62,7 @@ function PurchaseSheet({order,close,balance}:{order:Order;close?: (completed?:bo
  function digit(value:string){if(!busyRef.current)setPin(p=>value==='back'?p.slice(0,-1):normalizeTransactionPin(p+value))}
  async function pay(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(busyRef.current||!isTransactionPin(pin)||!(readyStates.includes(state)||(order.customerData&&state==='unavailable'))||(requiresConsent&&!accepted))return;
-  busyRef.current=true;setBusy(true);
+  busyRef.current=true;setBusy(true);setSubmitted(true);
   try{const result=await call({...order,action:'purchase',pin,acceptPilot:accepted});setState(result.status||'unavailable')}
   catch{setState('pending_network')}finally{setPin('');setBusy(false);busyRef.current=false}
  }

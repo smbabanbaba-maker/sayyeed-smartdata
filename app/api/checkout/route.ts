@@ -91,5 +91,11 @@ export async function POST(req:Request){
   console.info('tosy_pilot_receipt',{ref,http:result.http,providerId:result.providerId,reportedState:result.reportedState});
  }catch{console.info('tosy_pilot_receipt',{ref,reportedState:'unknown'})}
  return reply('pending');
- }catch{return reply('unavailable',503)}
+ }catch(error){
+  // Record only a bounded diagnostic for production debugging; never log PINs,
+  // authorization headers, request bodies, or provider credentials.
+  const e=error as {name?:unknown;message?:unknown;code?:unknown};
+  console.error('checkout_route_error',{action:typeof x?.action==='string'?x.action:'unknown',service:typeof x?.service==='string'?x.service:'unknown',customerData:x?.customerData===true,skuPrefix:typeof x?.sku==='string'?x.sku.slice(0,3):'none',name:typeof e?.name==='string'?e.name.slice(0,80):'Error',code:typeof e?.code==='string'?e.code.slice(0,80):undefined,message:typeof e?.message==='string'?e.message.slice(0,240):'unknown'});
+  return reply('unavailable',503);
+ }
 }

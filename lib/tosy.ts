@@ -81,21 +81,34 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  const providerId=object(row)&&Number.isSafeInteger(Number(row.id))&&Number(row.id)>0?Number(row.id):undefined;
  const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status).slice(0,32):'unknown';
  const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
- const messageCandidates:unknown[]=[];
+ const messageCandidates:string[]=[];
+ const addMessage=(value:unknown)=>{
+  if(typeof value==='string'&&value.trim())messageCandidates.push(value.trim());
+  else if(typeof value==='number'||typeof value==='boolean')messageCandidates.push(String(value));
+ };
  const collectMessages=(value:unknown,depth=0)=>{
-  if(depth>3||!object(value))return;
-  for(const key of ['message','error','detail','description','errors','non_field_errors']){
-   const candidate=value[key];
-   if(typeof candidate==='string'&&candidate.trim())messageCandidates.push(candidate);
-   else if(Array.isArray(candidate))for(const item of candidate)if(typeof item==='string'&&item.trim())messageCandidates.push(item);
-   else if(object(candidate))collectMessages(candidate,depth+1);
+  if(depth>5||value==null)return;
+  if(typeof value==='string'){addMessage(value);return;}
+  if(Array.isArray(value)){for(const item of value.slice(0,8))collectMessages(item,depth+1);return;}
+  if(!object(value))return;
+  for(const key of ['message','error','detail','description','errors','non_field_errors','messages']){
+   if(Object.hasOwn(value,key))collectMessages(value[key],depth+1);
   }
   if(object(value.data))collectMessages(value.data,depth+1);
+  if(object(value.response))collectMessages(value.response,depth+1);
+  // Django/DRF validation payloads commonly put messages under field names.
+  if(object(value.errors)){
+   for(const [field,detail] of Object.entries(value.errors).slice(0,8)){
+    if(typeof detail==='string')addMessage(field+': '+detail);
+    else if(Array.isArray(detail))for(const item of detail.slice(0,4))if(typeof item==='string')addMessage(field+': '+item);
+    else if(object(detail))collectMessages(detail,depth+1);
+   }
+  }
  };
  collectMessages(raw);
- if(typeof rawText==='string'&&!raw&&rawText.trim())messageCandidates.push(rawText.trim());
- const providerMessage=messageCandidates.find(v=>typeof v==='string') as string|undefined;
- const safeMessage=providerMessage?.replace(/[\r\n\t]+/g,' ').replace(/(?:Bearer|Token)\s+[^\s]+/gi,'[redacted]').replace(/\b0[789]\d{9}\b/g,'[phone]').replace(/https?:\/\/[^\s]+/gi,'[url]').slice(0,160);
+ if(typeof rawText==='string'&&!raw&&rawText.trim())addMessage(rawText.trim());
+ const providerMessage=messageCandidates.find(v=>v.trim());
+ const safeMessage=providerMessage?.replace(/[\r\n\t\0-\x1f]+/g,' ').replace(/(?:Bearer|Token)\s+[^\s,;]+/gi,'[redacted]').replace(/(?:api[_ -]?key|authorization|secret|password)\s*[:=]\s*[^\s,;]+/gi,'[redacted]').replace(/\b0[789]\d{9}\b/g,'[phone]').replace(/https?:\/\/[^\s]+/gi,'[url]').replace(/\b[A-Za-z0-9_-]{24,}\b/g,'[redacted]').replace(/\s+/g,' ').trim().slice(0,240);
  const errorCode=!res.ok?('provider_http_'+res.status+(safeMessage?': '+safeMessage:'')):!object(row)||row.error||row.success===false?'provider_error'+(safeMessage?': '+safeMessage:''):state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  const stableErrorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  return {http:res.status,providerId,reportedState,errorCode:stableErrorCode,providerErrorDetail:safeMessage??null};

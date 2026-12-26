@@ -77,9 +77,10 @@ export async function dataAvailability(db:ReturnType<typeof admin>,fresh=true):P
 }
 export async function publicDataOffers(db:ReturnType<typeof admin>,selection?:DataSelection){
  const policy=await readPricing(db);const quotes=dataQuotesForSelection(await currentDataQuotes(),selection).map(q=>({...q,price:dataPrice(Math.round(q.cost*100),q.price,policy,'tosy')}));
- const [capacity,extra]=await Promise.all([dataAvailability(db,false),alrahuzDataOffers(db).catch(()=>[])]);
- // Temporary provider trial: expose Alrahuz data plans only. TOSY is paused until its API flow is verified.
- return extra;
+ // Temporary provider trial: expose Alrahuz data plans only. Do not call
+ // the paused TOSY wallet here: a TOSY wallet/configuration error must not
+ // make Alrahuz offers and checkout readiness fail.
+ return await alrahuzDataOffers(db).catch(()=>[]);
 }
 export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:{sku?:unknown;network?:unknown;amount?:unknown}){
  const offers=await publicDataOffers(db);

@@ -8,7 +8,7 @@ import OrbitLoader from './orbit-loader';
 async function call(payload:object){
  const {data}=await supabase().auth.getSession();
  if(!data.session)return {status:'signin'};
- const res=await fetch('/api/checkout',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(20000)});
+ const res=await fetch('/api/checkout',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(35000)});
  const result=await res.json().catch(()=>({status:'unavailable'}));
  return result&&typeof result.status==='string'?result:{status:'unavailable'};
 }

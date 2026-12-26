@@ -4,7 +4,7 @@ import {admin} from '../../../lib/nomba';
 import {isTransactionPin} from '../../../lib/transaction-pin';
 import {orderData} from '../../../lib/data-store';
 export const maxDuration=10;
-const reply=(status:string,code=200)=>Response.json({status},{status,headers:{'Cache-Control':'no-store'}});
+const reply=(state:string,code=200)=>Response.json({status:state},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
  const token=req.headers.get('authorization')?.match(/^Bearer (\\S+)$/)?.[1];
  if(!token)return reply('signin',401);

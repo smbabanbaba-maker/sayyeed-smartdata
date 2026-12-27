@@ -10,6 +10,7 @@ const rows=(x:unknown)=>Array.isArray(x)?x.map(row):[];
 const str=(x:unknown)=>typeof x==='string'?x.trim():'';
 const int=(x:unknown)=>typeof x==='number'||typeof x==='string'&&/^\d+$/.test(x)?Number(x):NaN;
 const cents=(x:unknown)=>{if(typeof x!=='number'&&!(typeof x==='string'&&/^\d+(\.\d{1,2})?$/.test(x)))return -1;const v=Number(x)*100;return Number.isFinite(v)&&v>=0&&Math.abs(v-Math.round(v))<1e-5?Math.round(v):-1};
+const payload=(x:unknown):Record<string,unknown>=>{const r=row(x);return row(r.data).id!==undefined||row(r.data).ident!==undefined?row(r.data):row(r.result).id!==undefined||row(r.result).ident!==undefined?row(r.result):r;};
 function validityLabel(v:string,size:string){
  // Normalize only an unqualified duration, never bonus or app-specific terms.
  const cleaned=v.replace(/^=\s*/,'').trim();
@@ -68,23 +69,25 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
  let outcome:'pending_network'|'review_rejected'|'pending_unconfirmed'='pending_network';
  try{
   const r=await fetch('https://www.alrahuzdata.com.ng/api/data/',{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
-  const purchase=await r.json().catch(()=>({}));
-  const id=Number(purchase?.id);
+  const purchase=payload(await r.json().catch(()=>({})));
+  const id=int(purchase.id??purchase.order_id??purchase.transaction_id);
   if(Number.isSafeInteger(id)&&id>0)vendorOrderId=id;
-  if(typeof purchase?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(purchase.ident))reference=purchase.ident;
-  if(!r.ok||!vendorOrderId||!reference){outcome=r.ok?'pending_unconfirmed':'review_rejected';}
+  const ident=str(purchase.ident??purchase.reference);
+  if(/^[A-Za-z0-9_-]{1,128}$/.test(ident))reference=ident;
+  if(!vendorOrderId||!reference){outcome=r.ok?'pending_unconfirmed':'review_rejected';}
   else{
-   // The purchase response is only a receipt. The authenticated single-order GET is authoritative.
+   // Purchase response is a receipt only. Verify the same vendor ID before settling.
    const check=await fetch('https://www.alrahuzdata.com.ng/api/data/'+vendorOrderId,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
-   const verified=await check.json().catch(()=>({}));
-   confirmed=check.ok
-    &&Number(verified?.id)===vendorOrderId
-    &&verified?.ident===reference
-    &&String(verified?.Status).toLowerCase()==='successful'
-    &&int(verified?.network)===q.networkId
-    &&int(verified?.plan)===q.planId
-    &&verified?.mobile_number===x.phone
-    &&cents(verified?.plan_amount)===q.cost;
+   const verified=payload(await check.json().catch(()=>({})));
+   const status=str(verified.Status??verified.status).toLowerCase();
+   const matches=check.ok
+    &&int(verified.id)===vendorOrderId
+    &&str(verified.ident??verified.reference)===reference
+    &&int(verified.network)===q.networkId
+    &&int(verified.plan)===q.planId
+    &&str(verified.mobile_number??verified.phone)===x.phone
+    &&cents(verified.plan_amount??verified.amount)===q.cost;
+   confirmed=matches&&['successful','success'].includes(status);
    outcome=confirmed?'pending_unconfirmed':'pending_unconfirmed';
   }
  }catch{/* Unknown provider outcome remains pending; never debit again or auto-refund. */}

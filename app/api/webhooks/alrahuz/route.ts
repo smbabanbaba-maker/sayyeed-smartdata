@@ -21,14 +21,24 @@ export async function POST(req:Request){
   const db=admin();
   const match=await db.from('sayyeed_alrahuz_orders').select('order_ref,supplier_cost,checked_at').eq('vendor_reference',ident).maybeSingle();
   if(match.error)return reply(503);
-  if(!match.data)return reply(200); // Callback may arrive before the synchronous purchase response records its provider reference.
+  if(!match.data){
+   // ALRAHUZ may call the webhook before the purchase response saves ident.
+   // Persist only a non-authoritative hint; the verified GET remains the sole
+   // authority for wallet settlement or refund.
+   const queued=await db.from('sayyeed_alrahuz_webhook_events').upsert({
+    ident,mobile_number:phone,amount_kobo:amount,
+    status_hint:status==='successful'||status==='success'?'success':'review',
+    received_at:new Date().toISOString()
+   },{onConflict:'ident'});
+   return reply(queued.error?503:200);
+  }
   if(match.data.checked_at)return reply(200);
   if(Number(match.data.supplier_cost)!==amount)return reply(200);
   const order=await db.from('sayyeed_orders').select('phone,service,state').eq('ref',match.data.order_ref).maybeSingle();
   if(order.error)return reply(503);
   if(!order.data||order.data.service!=='Data'||order.data.phone!==phone||order.data.state!=='pending')return reply(200);
-  // Provider callbacks are not cryptographically signed. Record them only as a review hint;
-  // never debit, refund, or settle a wallet from this public callback.
+  // Provider callbacks are not cryptographically signed. Record them only as
+  // a review hint; never debit, refund, or settle a wallet from this callback.
   const update=await db.from('sayyeed_alrahuz_orders').update({reported_state:status==='successful'||status==='success'?'success':'review'}).eq('order_ref',match.data.order_ref).is('checked_at',null);
   return reply(update.error?503:200);
  }catch{return reply(503)}

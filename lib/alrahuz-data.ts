@@ -90,23 +90,29 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
   const purchase=payload(await r.json().catch(()=>({})));
   const id=int(purchase.id??purchase.order_id??purchase.transaction_id);
   if(Number.isSafeInteger(id)&&id>0)vendorOrderId=id;
-  const ident=str(purchase.ident??purchase.reference);
-  if(/^[A-Za-z0-9_-]{1,128}$/.test(ident))reference=ident;
-  if(!vendorOrderId||!reference){outcome=r.ok?'pending_unconfirmed':'review_rejected';}
-  else{
-   // Purchase response is a receipt only. Verify the same vendor ID before settling.
+  const purchaseIdent=str(purchase.ident??purchase.reference);
+  if(/^[A-Za-z0-9_-]{1,128}$/.test(purchaseIdent))reference=purchaseIdent;
+  if(!r.ok||!vendorOrderId){
+   outcome=r.ok?'pending_unconfirmed':'review_rejected';
+  }else{
+   // Always verify by the provider order ID, even when the immediate purchase
+   // response omits ident. The verification response is the authoritative
+   // source for the provider reference and final status.
    const check=await fetch('https://www.alrahuzdata.com.ng/api/data/'+vendorOrderId,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
    const verified=payload(await check.json().catch(()=>({})));
+   const verifiedIdent=str(verified.ident??verified.reference);
+   if(/^[A-Za-z0-9_-]{1,128}$/.test(verifiedIdent))reference=verifiedIdent;
    const status=str(verified.Status??verified.status).toLowerCase();
    const matches=check.ok
     &&int(verified.id)===vendorOrderId
-    &&str(verified.ident??verified.reference)===reference
+    &&!!reference
+    &&verifiedIdent===reference
     &&int(verified.network)===q.networkId
     &&int(verified.plan)===q.planId
     &&str(verified.mobile_number??verified.phone)===x.phone
     &&cents(verified.plan_amount??verified.amount)===q.cost;
    confirmed=matches&&['successful','success'].includes(status);
-   outcome=confirmed?'pending_unconfirmed':'pending_unconfirmed';
+   outcome='pending_unconfirmed';
   }
  }catch{/* Unknown provider outcome remains pending; never debit again or auto-refund. */}
  const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,vendor_id:vendorOrderId,confirmed});

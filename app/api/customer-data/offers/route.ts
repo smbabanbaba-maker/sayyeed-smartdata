@@ -9,7 +9,7 @@ export async function GET(req:Request){
   const db=admin();
   const {data:{user},error}=await db.auth.getUser(token);
   if(error||!user?.email_confirmed_at)return reply({error:'Sign in with a verified email'},401);
-  const offers=await publicDataOffers(db);
-  return reply({offers:offers.map(o=>({...o,enabled:o.enabled===true})),available:offers.some(o=>o.enabled),purchasable:offers.some(o=>o.enabled),provider:'tosy'});
+  const offers=await publicDataOffers(db,undefined,new URL(req.url).searchParams.get('mode')==='offline');
+  return reply({offers:offers.map(o=>({...o,enabled:o.enabled===true})),available:offers.some(o=>o.enabled),purchasable:offers.some(o=>o.enabled),provider:'alrahuz'});
  }catch{return reply({error:'Data unavailable'},503)}
 }

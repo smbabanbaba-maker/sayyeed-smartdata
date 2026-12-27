@@ -60,9 +60,8 @@ async function findAlrahuzOrderByCustomerRef(token:string,customerRef:string,web
   if(!response.ok)throw new Error('ALRAHUZ order history unavailable: HTTP '+response.status);
   let decoded:unknown;try{decoded=JSON.parse(body);}catch{throw new Error('ALRAHUZ order history returned invalid JSON');}
   const root=row(decoded);
-  const results=Array.isArray(root.results)?root.results:Array.isArray(row(root.data).results)?row(root.data).results:[];
-  for(const item of results){
-   const order=row(item);
+  const results=rows(Array.isArray(root.results)?root.results:row(root.data).results);
+  for(const order of results){
    const ref=str(order.customer_ref??order.customerRef);
    const ident=str(order.ident??order.reference);
    if(ref===customerRef||(!!webhookIdent&&ident===webhookIdent))return order;

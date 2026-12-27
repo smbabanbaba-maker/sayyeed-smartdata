@@ -19,15 +19,15 @@ async function request(path:string,body?:object){
 const displayNetwork=(n:string)=>n.toUpperCase();
 const validityFilters=['All','Daily','Weekly','Monthly','Other'] as const;
 export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{scope:string;onHistory:()=>void;offline?:boolean;banner?:ReactNode}){
- const cacheKey='sy_data_offers_'+(offline?'offline':'online');const [offers,setOffers]=useState<PublicDataOffer[]|null>(()=>{if(typeof window==='undefined')return null;try{const raw=sessionStorage.getItem(cacheKey);return raw?(JSON.parse(raw) as PublicDataOffer[]).map(p=>({...p,enabled:false})):null}catch{return null}}),[fresh,setFresh]=useState(false),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
+ const cacheKey='sy_data_offers_'+(offline?'offline':'online');const [offers,setOffers]=useState<PublicDataOffer[]|null>(null),[fresh,setFresh]=useState(false),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
  const refresh=useCallback(async()=>{
   try{
    const buy=await request('/api/customer-data/offers'+(offline?'?mode=offline':''));
    const list=Array.isArray(buy.offers)?buy.offers:[];
-   setOffers(list);setFresh(true);setError(false);
+   setOffers(list);setChosen('');setFresh(true);setError(false);
    try{sessionStorage.setItem(cacheKey,JSON.stringify(list))}catch{}
   }catch{
-   setOffers(prev=>prev?.map(p=>({...p,enabled:false}))||[]);setFresh(false);
+   setOffers([]);setChosen('');setFresh(false);try{sessionStorage.removeItem(cacheKey)}catch{}
    setError(true);
   }
  },[offline,cacheKey]);

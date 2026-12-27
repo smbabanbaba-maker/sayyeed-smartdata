@@ -25,28 +25,43 @@ function validityLabel(v:string,size:string){
 }
 export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote[]>{
  const key=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
- if(!key||!process.env.ALRAHUZ_API_TOKEN)return [];
- const d=await supplierGet('billers/?category=data');
+ const token=process.env.ALRAHUZ_API_TOKEN;
+ if(!key||!token||/\\s/.test(token))return [];
+ // Classic /api/data/ purchases require the IDs returned by /api/get/network/,
+ // not the separate App API biller/product catalog IDs.
+ const response=await fetch('https://www.alrahuzdata.com.ng/api/get/network/',{
+  method:'GET',
+  headers:{Authorization:'Token '+token,Accept:'application/json'},
+  redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)
+ });
+ if(!response.ok)throw new Error('ALRAHUZ classic data catalog unavailable');
+ const raw=row(await response.json());
+ const catalog=row(raw.data&&typeof raw.data==='object'?raw.data:raw);
  const res:Quote[]=[];
- for(const b of rows(d.data)){
-  if(b.status!=='active')continue;
-  const network=str(b.network).toUpperCase(),networkId=int(b.network_id);
-  if(!['MTN','GLO','AIRTEL','9MOBILE'].includes(network)||!Number.isSafeInteger(networkId)||networkId<=0)continue;
-  for(const p of rows(b.plans)){
-   if(offlineOnly&&p.is_offline_plan!==true)continue;
-   const planId=int(p.id),cost=cents(p.effective_amount??p.amount),size=str(p.name),category=str(p.plan_type??b.plan_type),validity=str(p.validity);
-   // Data coupons are e-PIN products with a separate catalog and purchase API.
-   // Never expose them through the normal data top-up checkout.
-   if(/COUPON/i.test(category))continue;
-   if(!size||!category||!validity||!Number.isSafeInteger(planId)||planId<=0||cost<=0||cost>1000000000||int(p.network_id)!==networkId)continue;
-   const title=[network,category,size,validityLabel(validity,size)].join(' · ');
-   const sku='ar-'+createHmac('sha256',key).update(JSON.stringify(['data-alrahuz-v1',networkId,planId,title,cost])).digest('hex');
+ const networkNames:Record<string,string>={MTN:'MTN',GLO:'GLO',AIRTEL:'AIRTEL','9MOBILE':'9MOBILE',NINE_MOBILE:'9MOBILE'};
+ for(const [networkKey,entryValue] of Object.entries(catalog)){
+  const entry=row(entryValue),info=row(entry.network_info);
+  const network=networkNames[str(info.name??networkKey).toUpperCase()];
+  const networkId=int(info.id??entry.network_id??entry.id);
+  if(!network||!Number.isSafeInteger(networkId)||networkId<=0)continue;
+  for(const p of rows(entry.data_plans??entry.plans)){
+   if(offlineOnly)continue;
+   const planId=int(p.id??p.plan_id);
+   const cost=cents(p.plan_amount??p.amount??p.effective_amount);
+   const sizeValue=str(p.plan_size??p.name??p.size);
+   const volume=str(p.plan_Volume??p.plan_volume??p.volume);
+   const size=sizeValue?(volume&&!/\\b(?:MB|GB)\\b/i.test(sizeValue)?sizeValue+' '+volume:sizeValue):'';
+   const category=str(p.plan_type??p.type??p.category??'DATA').toUpperCase();
+   const validity=str(p.validity??p.month_validate??p.duration??'');
+   if(!size||!Number.isSafeInteger(planId)||planId<=0||cost<=0||cost>1000000000)continue;
+   const title=[network,category,size,validityLabel(validity,size)].filter(Boolean).join(' · ');
+   const sku='ar-'+createHmac('sha256',key).update(JSON.stringify(['data-alrahuz-classic-v2',networkId,planId,title,cost])).digest('hex');
    const price=retailKobo(cost,bps)/100;
    res.push({sku,network,networkId,planId,title,cost,price,eligible:price<=10000});
   }
  }
  const unique=new Map<string,Quote>();
- for(const p of res){const k=dataProductKey(p.network,p.title)||p.network+'|'+p.title.toUpperCase();const prev=unique.get(k);if(!prev||p.price<prev.price)unique.set(k,p);}
+ for(const p of res){const k=p.network+'|'+p.planId;const prev=unique.get(k);if(!prev||p.price<prev.price)unique.set(k,p);}
  return [...unique.values()].sort((a,b)=>a.price-b.price||a.title.localeCompare(b.title));
 }
 export async function alrahuzDataOffers(db:ReturnType<typeof admin>,offlineOnly=false){

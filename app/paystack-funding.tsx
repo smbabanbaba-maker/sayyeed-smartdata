@@ -102,7 +102,7 @@ export default function PaystackFunding({ funding }: { funding: Funding }) {
       <strong className="wallet-bank-caption">Enable your Wema Bank account</strong>
       <label className="wallet-bank-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I request a personal Wema Bank deposit account and agree to share my full name, verified email and phone number with Paystack and Wema Bank for account creation.</span></label>
       <button className="wallet-bank-button" disabled={busy||!consent} onClick={()=>{setConsent(false);funding.consent();}}>{busy?'Submitting…':'Enable Wema account'}</button>
-    </> : result.state==='ready' && result.canTransfer && result.number ? <>
+    </> : result.state==='ready' && result.number ? <>
       <div className="wallet-bank-accountline">
         <div className="wallet-bank-name-and-number"><span className="wallet-bank-caption">{result.bank}</span><strong className="wallet-bank-number">{result.number}</strong></div>
         <button className="wallet-bank-button" onClick={()=>void funding.copy()} aria-label="Copy bank account number">Copy</button>
@@ -111,7 +111,7 @@ export default function PaystackFunding({ funding }: { funding: Funding }) {
 
     </> : <>
       <strong className="wallet-bank-caption">Personal bank account</strong>
-      <small role="status">{result.state==='ready'?'Account created. Do not send money yet.':statuses[result.state]||'Unable to confirm your account.'}</small>
+      <small role="status">{result.state==='ready'?'Account available. Deposits are not enabled yet; do not send money until confirmed.':statuses[result.state]||'Unable to confirm your account.'}</small>
       {result.state!=='ready'&&<button className="wallet-bank-button" disabled={busy} onClick={funding.refresh}>{busy?'Checking…':'Check again'}</button>}
     </>}
     {!!message&&<small className="wallet-bank-note" role="status">{message}</small>}

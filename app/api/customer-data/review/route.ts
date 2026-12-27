@@ -25,7 +25,7 @@ export async function POST(req:Request){
   const x=await req.json();
   if(x?.action==='verify'){
    if(typeof x.ref!=='string'||!/^[0-9a-f-]{36}$/i.test(x.ref))return reply({error:'Invalid order reference.'},400);
-   const {data:a,error:ae}=await auth.db.from('sayyeed_alrahuz_orders').select('order_ref,vendor_reference,vendor_order_id,supplier_cost,expected_network_id,expected_plan_id,checked_at').eq('order_ref',x.ref).maybeSingle();
+   const {data:a,error:ae}=await auth.db.from('sayyeed_alrahuz_orders').select('order_ref,vendor_reference,vendor_order_id,supplier_cost,expected_network_id,expected_plan_id,checked_at,reported_state').eq('order_ref',x.ref).maybeSingle();
    if(ae||!a)return reply({error:'Order not found.'},404);
    if(a.checked_at)return reply({state:a.reported_state==='success'?'success':a.reported_state,verified:true});
    const id=integer(a.vendor_order_id),ident=text(a.vendor_reference),token=process.env.ALRAHUZ_API_TOKEN;

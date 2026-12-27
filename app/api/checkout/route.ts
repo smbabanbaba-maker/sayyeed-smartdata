@@ -7,7 +7,7 @@ import {readPricing,isOpen} from '../../../lib/pricing-policy';
 export const maxDuration=30;
 const reply=(state:string,code=200)=>Response.json({status:state},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
- const token=req.headers.get('authorization')?.match(/^Bearer (\\S+)$/)?.[1];
+ const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
  if(!token)return reply('signin',401);
  try{
   const db=admin();

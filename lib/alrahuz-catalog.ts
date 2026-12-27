@@ -9,7 +9,7 @@ const str=(v:unknown)=>typeof v==='string'?v.trim():'';
 const num=(v:unknown)=>typeof v==='number'||(typeof v==='string'&&/^\d+(\.\d+)?$/.test(v))?Number(v):NaN;
 const host='https://www.alrahuzdata.com.ng/api/v1/';
 export async function supplierGet(path:string):Promise<Row>{
- const key=process.env.ALRAHUZ_API_KEY;
+ const key=process.env.ALRAHUZ_API_TOKEN;
  if(!key||/\s/.test(key))throw Error('Catalog not configured');
  const r=await fetch(host+path,{headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('Catalog unavailable');

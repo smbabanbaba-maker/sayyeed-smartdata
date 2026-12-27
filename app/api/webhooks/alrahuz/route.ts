@@ -15,7 +15,7 @@ export async function POST(req:Request){
   const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return reply(400);
   body=parsed as Record<string,unknown>;
  }catch{return reply(400)}
- const ident=text(body.ident),phone=text(body.mobile_number),status=text(body.Status).toLowerCase(),amount=amountKobo(body.plan_amount);
+ const ident=text(body.ident),phone=text(body.mobile_number),customerRef=text(body.customer_ref??body.customerRef),status=text(body.Status).toLowerCase(),amount=amountKobo(body.plan_amount);
  if(!/^[A-Za-z0-9_-]{1,128}$/.test(ident)||!/^0[789]\d{9}$/.test(phone)||amount<=0||!['successful','success','failed','failure'].includes(status))return reply(400);
  try{
   const db=admin();
@@ -26,7 +26,7 @@ export async function POST(req:Request){
    // Persist only a non-authoritative hint; the verified GET remains the sole
    // authority for wallet settlement or refund.
    const queued=await db.from('sayyeed_alrahuz_webhook_events').upsert({
-    ident,mobile_number:phone,amount_kobo:amount,
+    ident,customer_ref:/^[A-Za-z0-9_-]{1,128}$/.test(customerRef)?customerRef:null,mobile_number:phone,amount_kobo:amount,
     status_hint:status==='successful'||status==='success'?'success':'review',
     received_at:new Date().toISOString()
    },{onConflict:'ident'});

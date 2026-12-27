@@ -51,7 +51,7 @@ export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote
    if(offlineOnly)continue;
    const planId=int(p.id??p.plan_id);
    const cost=cents(p.plan_amount??p.amount??p.effective_amount);
-   const sizeValue=str(p.plan_size??p.name??p.size);
+   const sizeValue=p.plan_size!==undefined&&p.plan_size!==null?String(p.plan_size).trim():str(p.name??p.size);
    const volume=str(p.plan_Volume??p.plan_volume??p.volume);
    const size=sizeValue?(volume&&!/\\b(?:MB|GB)\\b/i.test(sizeValue)?sizeValue+' '+volume:sizeValue):'';
    const category=str(p.plan_type??p.type??p.category??'DATA').toUpperCase();

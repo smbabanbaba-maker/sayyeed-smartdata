@@ -61,19 +61,33 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
  if(!q.eligible)return 'disabled';
  const capacity=await alrahuzCapacity(db,false);
  if(capacity<q.cost)return 'disabled';
- const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:'Data',p:x.phone,n:q.network,b:q.planId,k:Math.round(q.price*100),c:q.cost,live_balance:capacity});
+ const hold=await db.rpc('sayyeed_alrahuz_reserve',{u:uid,r:x.ref,d:digest,s:'Data',p:x.phone,n:q.network,b:q.planId,k:Math.round(q.price*100),c:q.cost,live_balance:capacity,network_id:q.networkId});
  if(hold.error)return 'unavailable';
  if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
- let reference:string|null=null,confirmed=false;
+ let reference:string|null=null,vendorOrderId:number|null=null,confirmed=false;
  let outcome:'pending_network'|'review_rejected'|'pending_unconfirmed'='pending_network';
  try{
   const r=await fetch('https://www.alrahuzdata.com.ng/api/data/',{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
-  const body=await r.json().catch(()=>({}));
-  if(typeof body?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(body.ident))reference=body.ident;
-  confirmed=r.ok&&!!reference&&String(body?.Status).toLowerCase()==='successful'&&int(body?.network)===q.networkId&&int(body?.plan)===q.planId&&body?.mobile_number===x.phone&&cents(body?.plan_amount)===q.cost;
-  outcome=!r.ok?'review_rejected':'pending_unconfirmed';
- }catch{/* Unknown result: retain pending, no duplicate order or automatic refund. */}
- const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,confirmed});
+  const purchase=await r.json().catch(()=>({}));
+  const id=Number(purchase?.id);
+  if(Number.isSafeInteger(id)&&id>0)vendorOrderId=id;
+  if(typeof purchase?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(purchase.ident))reference=purchase.ident;
+  if(!r.ok||!vendorOrderId||!reference){outcome=r.ok?'pending_unconfirmed':'review_rejected';}
+  else{
+   // The purchase response is only a receipt. The authenticated single-order GET is authoritative.
+   const check=await fetch('https://www.alrahuzdata.com.ng/api/data/'+vendorOrderId,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
+   const verified=await check.json().catch(()=>({}));
+   confirmed=check.ok
+    &&Number(verified?.id)===vendorOrderId
+    &&verified?.ident===reference
+    &&String(verified?.Status).toLowerCase()==='successful'
+    &&int(verified?.network)===q.networkId
+    &&int(verified?.plan)===q.planId
+    &&verified?.mobile_number===x.phone
+    &&cents(verified?.plan_amount)===q.cost;
+   outcome=confirmed?'pending_unconfirmed':'pending_unconfirmed';
+  }
+ }catch{/* Unknown provider outcome remains pending; never debit again or auto-refund. */}
+ const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,vendor_id:vendorOrderId,confirmed});
  if(!result.error&&result.data==='success')return 'success';
  return outcome;
-}

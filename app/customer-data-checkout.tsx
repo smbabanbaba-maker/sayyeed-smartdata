@@ -100,37 +100,21 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
  </form>;
 }
 
-type ReviewOrder={ref:string;reference:string|null;reported:string;state:string;recipient:string;cost:number;ready:boolean;network:string;processor:string;legacy:boolean;providerErrorDetail?:string|null;providerHttpStatus?:number|null;providerErrorCode?:string|null;providerResponseState?:string|null};
-type Limit={processor:'tosy';remaining_kobo:number};
+type ReviewOrder={ref:string;reference:string|null;reported:string;state:string;recipient:string;cost:number;ready:boolean;network:string;processor:'alrahuz'};
 export function CustomerDataReview({go}:{go:(view:string)=>void}){
- const [orders,setOrders]=useState<ReviewOrder[]>([]),[limits,setLimits]=useState<Limit[]>([]),[tosy,setTosy]=useState<number|null>(null),[message,setMessage]=useState('Checking orders…'),[checked,setChecked]=useState(''),[busy,setBusy]=useState(false),[budget,setBudget]=useState(''),[processor]=useState<'tosy'>('tosy'),[budgetVerified,setBudgetVerified]=useState(false);
- const refresh=useCallback(async()=>{try{const result=await request('/api/customer-data/review');setOrders(result.orders||[]);setLimits(result.limits||[]);setTosy(typeof result.tosyBalance==='number'?result.tosyBalance:null);setMessage(result.orders?.length?'':'No customer data order recorded.')}catch{setMessage('Unable to load order status.')}},[]);
- useEffect(()=>{void refresh();const t=setInterval(refresh,15000);return()=>clearInterval(t)},[refresh]);
+ const [orders,setOrders]=useState<ReviewOrder[]>([]),[message,setMessage]=useState('Checking orders…'),[checked,setChecked]=useState(''),[busy,setBusy]=useState(false);
+ const refresh=useCallback(async()=>{try{const result=await request('/api/customer-data/review');setOrders(result.orders||[]);setMessage(result.orders?.length?'':'No Alrahuz data order recorded.')}catch{setMessage('Unable to load data order status.')}},[]);
+ useEffect(()=>{void refresh();const t=setInterval(()=>{void refresh()},15000);return()=>clearInterval(t)},[refresh]);
  async function resolve(order:ReviewOrder,outcome:'success'|'refunded'){
   if(checked!==order.ref||busy||!order.ready||order.state!=='pending')return;
   setBusy(true);setChecked('');
-  try{const result=await request('/api/customer-data/review',{ref:order.ref,outcome,processor:order.processor,legacy:order.legacy,verified:true});await refresh();setMessage(result.state==='success'?'Delivery confirmed.':result.state==='refunded'?'Wallet refunded.':'Review unavailable.')}catch{setMessage('Unable to resolve. Refresh the order before trying again.')}finally{setBusy(false)}
+  try{const result=await request('/api/customer-data/review',{ref:order.ref,outcome,verified:true});await refresh();setMessage(result.state==='success'?'Delivery confirmed.':result.state==='refunded'?'Wallet refund recorded.':'Review unavailable.')}
+  catch{setMessage('Unable to resolve. Refresh the order before trying again.')}
+  finally{setBusy(false)}
  }
- async function saveBudget(e:React.FormEvent){
-  e.preventDefault();const kobo=Math.round(Number(budget)*100);
-  if(!budgetVerified||!/^\d+(?:\.\d{1,2})?$/.test(budget)||!Number.isSafeInteger(kobo)||kobo<0||kobo>5000000||busy)return;
-  setBusy(true);setBudgetVerified(false);
-  try{await request('/api/customer-data/review',{action:'budget',processor,kobo,verified:true});setBudget('');await refresh();setMessage('Spending ceiling saved.')}catch{setMessage('Unable to save budget.')}finally{setBusy(false)}
- }
- return <section className="svc-card pc-form"><h3>Data order management</h3>
- {message&&<p role="status">{message}</p>}
- <h4>Supplier funding</h4>
- {limits.map(l=><p key={l.processor}>Tosy spending ceiling: ₦{(Number(l.remaining_kobo)/100).toFixed(2)}{l.remaining_kobo===0?' (automatic live-balance limit)':''}</p>)}
- <p>Tosy verified live balance: {tosy===null?'Not available':'₦'+(tosy/100).toFixed(2)}</p>
- <form className="pc-form" onSubmit={saveBudget}>
-  <label>Supplier</label><strong>Tosy</strong>
-  <label htmlFor="data-budget">Available supplier spending ceiling (NGN)</label><input id="data-budget" type="number" min="0" max="50000" step=".01" value={budget} onChange={e=>{setBudget(e.target.value);setBudgetVerified(false)}} required/>
-  <label><input type="checkbox" checked={budgetVerified} onChange={e=>setBudgetVerified(e.target.checked)}/> I checked the supplier wallet balance and confirm this spending ceiling.</label>
-  <button className="outline" disabled={!budgetVerified||busy}>Save spending ceiling</button>
- </form>
- {orders.map(order=><section key={order.ref} className="svc-card pc-form"><h4>{order.network} data · {order.processor==='alrahuz'?'Alrahuz':order.processor==='faiz'?'Faiz':'Tosy'}</h4><dl><dt>Order</dt><dd style={{overflowWrap:'anywhere'}}>{order.ref}</dd><dt>Recipient</dt><dd>{order.recipient}</dd><dt>Wallet amount</dt><dd>₦{(order.cost/100).toFixed(2)}</dd><dt>Status</dt><dd>{order.state}</dd><dt>Processor report</dt><dd>{order.reported.replace('_',' ')}</dd>{order.providerHttpStatus!==null&&order.providerHttpStatus!==undefined&&<><dt>Provider HTTP</dt><dd>{order.providerHttpStatus}</dd></>}{order.providerErrorCode&&<><dt>Provider error code</dt><dd>{order.providerErrorCode}</dd></>}{order.providerResponseState&&<><dt>Provider response state</dt><dd>{order.providerResponseState}</dd></>}{order.providerErrorDetail&&<><dt>Provider message</dt><dd>{order.providerErrorDetail}</dd></>}{order.reference&&<><dt>Receipt reference</dt><dd>{order.reference}</dd></>}</dl>
- {order.state==='pending'&&<><p>Verify the actual delivery or confirmed failure against the processor record. Never refund an uncertain order.</p><label><input type="checkbox" checked={checked===order.ref} onChange={e=>setChecked(e.target.checked?order.ref:'')} disabled={!order.ready||busy}/> I have verified the outcome of this exact order.</label>{!order.ready&&<p>Wait for the submission to finish before resolving.</p>}<button className="primary" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>resolve(order,'success')}>Mark delivered</button><button className="outline" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>resolve(order,'refunded')}>Refund ₦{(order.cost/100).toFixed(2)} if confirmed failed</button></>}</section>)}
- <button className="outline" onClick={()=>go('Data')}>Open customer Data page</button>
- <button className="outline" onClick={()=>{setChecked('');void refresh()}}>Refresh orders</button>
+ return <section className="svc-card pc-form"><h3>Data order management</h3><p role="status">{message}</p>
+ {orders.map(order=><section key={order.ref} className="svc-card pc-form"><h4>{order.network} data · Alrahuz</h4><dl><dt>Order</dt><dd style={{overflowWrap:'anywhere'}}>{order.ref}</dd><dt>Recipient</dt><dd>{order.recipient}</dd><dt>Wallet amount</dt><dd>₦{(order.cost/100).toFixed(2)}</dd><dt>Status</dt><dd>{order.state}</dd><dt>Provider report</dt><dd>{order.reported.replace('_',' ')}</dd>{order.reference&&<><dt>Receipt reference</dt><dd>{order.reference}</dd></>}</dl>
+ {order.state==='pending'&&<><p>Verify the actual delivery or confirmed failure against the Alrahuz transaction record. Never refund an uncertain order.</p><label><input type="checkbox" checked={checked===order.ref} onChange={e=>setChecked(e.target.checked?order.ref:'')} disabled={!order.ready||busy}/> I have verified the outcome of this exact order.</label>{!order.ready&&<p>Wait for the submission to finish before resolving.</p>}<button className="primary" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>void resolve(order,'success')}>Mark delivered</button><button className="outline" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>void resolve(order,'refunded')}>Refund ₦{(order.cost/100).toFixed(2)} if confirmed failed</button></>}</section>)}
+ <button className="outline" onClick={()=>go('Data')}>Open customer Data page</button><button className="outline" onClick={()=>{setChecked('');void refresh()}}>Refresh orders</button>
  </section>;
 }

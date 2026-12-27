@@ -6,7 +6,7 @@ export const directServices=['voice','router','smile','alpha','kirani'];
 export const directService=(s:string)=>directServices.includes(s);
 const secret=()=>process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
 const providerPin=()=>process.env.ALRAHUZ_TRANSACTION_PIN;
-const configured=(requirePin=true)=>!!(secret()&&process.env.ALRAHUZ_API_KEY&&(!requirePin||/^\d{5}$/.test(providerPin()||''))&&process.env.VERCEL_ENV==='production'&&process.env.ALRAHUZ_CHECKOUT_DISABLED!=='true');
+const configured=(requirePin=true)=>!!(secret()&&process.env.ALRAHUZ_API_TOKEN&&(!requirePin||/^\d{5}$/.test(providerPin()||''))&&process.env.VERCEL_ENV==='production'&&process.env.ALRAHUZ_CHECKOUT_DISABLED!=='true');
 const kobo=(x:unknown)=>{if(typeof x!=='number'&&!(typeof x==='string'&&/^\d+(\.\d{1,2})?$/.test(x)))return -1;const n=Number(x)*100;return Number.isFinite(n)&&n>=0&&Math.abs(n-Math.round(n))<1e-5?Math.round(n):-1;};
 export const retailKobo=(cost:number,bps=500)=>priceKobo(cost,bps);
 const directQuote=(service:string,p:SupplierItem,bps=500)=>{
@@ -51,7 +51,7 @@ export async function orderAlrahuz(db:ReturnType<typeof admin>,uid:string,digest
  if(hold.data!=='reserved')return hold.data==='conflict'?'duplicate':hold.data;
  let ref:string|null=null,confirmed=false;
  try{
-  const response=await fetch('https://www.alrahuzdata.com.ng/api/v1/'+q.vendor.path,{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({product_id:q.vendor.id,phone:x.phone,pin:providerPin()}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+  const response=await fetch('https://www.alrahuzdata.com.ng/api/v1/'+q.vendor.path,{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({product_id:q.vendor.id,phone:x.phone,pin:providerPin()}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
   const body=await response.json(),receipt=body?.data;
   if(typeof receipt?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(receipt.ident))ref=receipt.ident;
   confirmed=response.ok&&body.status===true&&receipt?.status==='SUCCESS'&&!!ref&&kobo(receipt.amount)===q.cost&&receipt.phone===x.phone&&receipt.plan===q.vendor.name;

@@ -12,21 +12,28 @@ export const GET = (req: Request) => funding(req, false);
 export const POST = (req: Request) => funding(req, true);
 
 async function funding(req: Request, create: boolean) {
-  if (process.env.PAYSTACK_DVA_ENABLED !== 'true') return reply({ state: 'disabled' });
   const token = req.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
   if (!token || token.length > 8192) return reply({ state: 'signin' }, 401);
   try {
     const db = admin();
     const { data: { user }, error } = await db.auth.getUser(token);
     if (error || !user?.email || !user.email_confirmed_at) return reply({ state: 'signin' }, 401);
-    if (!fundingEnabled(user.id)) {
-      return process.env.PAYSTACK_PUBLIC_FUNDING_ENABLED !== 'true' &&
-        process.env.PAYSTACK_OPERATOR_USER_ID !== user.id ? reply({ state: 'disabled' }) : reply({ state: 'unavailable' }, 403);
-    }
     const email = user.email.toLowerCase();
     const saved = await db.from(accountTable).select(claimColumns).eq('user_id', user.id).maybeSingle();
     if (saved.error) throw Error('Storage unavailable');
     let claim = saved.data as Claim | null;
+    // Existing verified users must continue seeing their already-issued Wema
+    // account even while new DVA enrollment/deposits are paused.
+    if (!create && claim?.state === 'ready' && claim.email === email &&
+        typeof claim.account_number === 'string' && /^\\d{10}$/.test(claim.account_number)) {
+      return reply({ state: 'ready', name: claim.account_name, number: claim.account_number,
+        bank: claim.bank_name, canTransfer: false, pilot: true });
+    }
+    if (process.env.PAYSTACK_DVA_ENABLED !== 'true') return reply({ state: 'disabled' });
+    if (!fundingEnabled(user.id)) {
+      return process.env.PAYSTACK_PUBLIC_FUNDING_ENABLED !== 'true' &&
+        process.env.PAYSTACK_OPERATOR_USER_ID !== user.id ? reply({ state: 'disabled' }) : reply({ state: 'unavailable' }, 403);
+    }
     if (claim && claim.email !== email) return reply({ state: 'review' }, 409);
     if (!claim) {
       const details = profileDetails(user.user_metadata.full_name, user.user_metadata.phone);

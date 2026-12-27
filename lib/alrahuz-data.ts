@@ -45,6 +45,9 @@ export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote
   const networkId=int(info.id??entry.network_id??entry.id);
   if(!network||!Number.isSafeInteger(networkId)||networkId<=0)continue;
   for(const p of rows(entry.data_plans??entry.plans)){
+   // Only expose plans ALRAHUZ explicitly marks as enabled and online.
+   // Missing flags are treated as unavailable rather than risking a bad purchase.
+   if(p.disable!==false||p.is_offline_plan!==false)continue;
    if(offlineOnly)continue;
    const planId=int(p.id??p.plan_id);
    const cost=cents(p.plan_amount??p.amount??p.effective_amount);

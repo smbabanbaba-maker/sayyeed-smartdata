@@ -130,35 +130,34 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
   const responseBody=await r.text();
   let decoded:unknown={};try{decoded=JSON.parse(responseBody);}catch{decoded={raw:responseBody};}
   const purchase=payload(decoded);
-  await logProvider(db,x.ref,endpoint,r.status,responseBody,purchase,'purchase_response');
-  const id=int(purchase.id??purchase.order_id??purchase.transaction_id);
+  const matchedPurchase=findByCustomerRef(decoded,x.ref)??purchase;
+  await logProvider(db,x.ref,endpoint,r.status,responseBody,matchedPurchase,'purchase_response');
+  const id=int(matchedPurchase.id??matchedPurchase.order_id??matchedPurchase.transaction_id??purchase.id??purchase.order_id??purchase.transaction_id);
   if(Number.isSafeInteger(id)&&id>0)vendorOrderId=id;
-  const purchaseIdent=str(purchase.ident??purchase.reference);
+  const purchaseIdent=str(matchedPurchase.ident??matchedPurchase.reference??purchase.ident??purchase.reference);
   if(/^[A-Za-z0-9_-]{1,128}$/.test(purchaseIdent))reference=purchaseIdent;
   if(!r.ok){
    outcome='review_rejected';
+  }else if(!vendorOrderId){
+   // The published API documents verification by GET /api/data/{id}, not
+   // a collection lookup. Do not guess GET /api/data/ or mark an order failed.
+   // Keep the reservation pending and log the response for safe reconciliation.
+   outcome='pending_unconfirmed';
   }else{
-   // Prefer direct lookup when the purchase response includes an order ID.
-   // If it does not, use the documented GET /api/data/ order collection and
-   // select only the record whose customer_ref exactly matches our checkout ref.
-   const verifyPath=vendorOrderId?('/api/data/'+vendorOrderId):'/api/data/';
+   const verifyPath='/api/data/'+vendorOrderId;
    const check=await fetch('https://www.alrahuzdata.com.ng'+verifyPath,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
    const verifyBody=await check.text();
    let verifyDecoded:unknown={};try{verifyDecoded=JSON.parse(verifyBody);}catch{verifyDecoded={raw:verifyBody};}
-   const verified=vendorOrderId?payload(verifyDecoded):(findByCustomerRef(verifyDecoded,x.ref)??{});
-   await logProvider(db,x.ref,verifyPath,check.status,verifyBody,verified,'customer_ref_verification');
-   const verifiedId=int(verified.id??verified.order_id??verified.transaction_id);
-   if(Number.isSafeInteger(verifiedId)&&verifiedId>0)vendorOrderId=verifiedId;
+   const verified=payload(verifyDecoded);
+   await logProvider(db,x.ref,verifyPath,check.status,verifyBody,verified,'verification_response');
    const verifiedIdent=str(verified.ident??verified.reference);
    if(/^[A-Za-z0-9_-]{1,128}$/.test(verifiedIdent))reference=verifiedIdent;
    const verifiedCustomerRef=str(verified.customer_ref??verified.customerRef);
    const status=str(verified.Status??verified.status).toLowerCase();
-   const exactRefMatch=vendorOrderId
-    ?int(verified.id)===vendorOrderId
-    :verifiedCustomerRef===x.ref;
    const matches=check.ok
-    &&exactRefMatch
+    &&int(verified.id)===vendorOrderId
     &&(!verifiedCustomerRef||verifiedCustomerRef===x.ref)
+    &&(!str(matchedPurchase.customer_ref??matchedPurchase.customerRef)||str(matchedPurchase.customer_ref??matchedPurchase.customerRef)===x.ref)
     &&int(verified.network)===q.networkId
     &&int(verified.plan)===q.planId
     &&str(verified.mobile_number??verified.phone)===x.phone
@@ -166,6 +165,9 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
    confirmed=matches&&['successful','success'].includes(status);
    outcome='pending_unconfirmed';
   }
+  const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,vendor_id:vendorOrderId,confirmed});
+  if(!result.error&&result.data==='success')return 'success';
+  return outcome;
  }catch{/* Unknown provider outcome remains pending; never debit again or auto-refund. */}
  const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,vendor_id:vendorOrderId,confirmed});
  if(!result.error&&result.data==='success')return 'success';

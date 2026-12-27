@@ -18,7 +18,7 @@ const statuses: Record<string,string> = {
 
 export function usePaystackFunding(userId: string) {
   const cacheKey='sayyeed:bank-account:'+userId;
-  const [result, setResult] = useState<FundingState>(()=>{if(typeof window==='undefined')return {state:'loading'};try{const raw=sessionStorage.getItem(cacheKey);const saved=raw?JSON.parse(raw) as FundingState:null;return saved?.number?{...saved,state:'ready',canTransfer:true,cached:true}:{state:'loading'}}catch{return {state:'loading'}}});
+  const [result, setResult] = useState<FundingState>(()=>{if(typeof window==='undefined')return {state:'loading'};try{const raw=sessionStorage.getItem(cacheKey);const saved=raw?JSON.parse(raw) as FundingState:null;return saved?.number?{...saved,state:'ready',canTransfer:saved.canTransfer===true,cached:true}:{state:'loading'}}catch{return {state:'loading'}}});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const controller = useRef<AbortController|null>(null);
@@ -51,7 +51,7 @@ export function usePaystackFunding(userId: string) {
         next = await request({ automatic: true });
       }
       if (!signal?.aborted) {
-        if(next.state==='ready'&&next.canTransfer&&next.number){const saved={state:'ready',bank:next.bank,number:next.number,name:next.name,canTransfer:true};try{sessionStorage.setItem(cacheKey,JSON.stringify(saved))}catch{}}
+        if(next.state==='ready'&&next.number){const saved={state:'ready',bank:next.bank,number:next.number,name:next.name,canTransfer:next.canTransfer===true};try{sessionStorage.setItem(cacheKey,JSON.stringify(saved))}catch{}}
         else if(next.state==='disabled'||next.state==='unavailable'||next.state==='review'){try{sessionStorage.removeItem(cacheKey)}catch{}}
         setResult(next);
       }
@@ -70,7 +70,7 @@ export function usePaystackFunding(userId: string) {
     return () => window.clearTimeout(timer);
   }, [busy,result,load]);
   async function copy() {
-    if (!result.canTransfer || !result.number) return;
+    if (!result.number) return;
     try { await navigator.clipboard.writeText(result.number); setMessage('Account number copied.'); }
     catch { setMessage('Select the account number to copy it.'); }
   }
@@ -82,7 +82,7 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
   const {result,message}=funding;
   if (result.state==='disabled' || result.state==='signin') return null;
   return <div className="home-bank-account" aria-live="polite">
-    {result.state==='ready' && result.canTransfer && result.number ? <>
+    {result.state==='ready' && result.number ? <>
       <div><span>{result.bank}</span><strong>{result.number}</strong></div>
       <button type="button" onClick={()=>void funding.copy()} aria-label="Copy bank account number">Copy</button>
       {!!message&&<small role="status">{message}</small>}

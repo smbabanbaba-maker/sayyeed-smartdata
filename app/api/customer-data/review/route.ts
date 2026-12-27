@@ -27,7 +27,8 @@ export async function POST(req:Request){
    if(typeof x.ref!=='string'||!/^[0-9a-f-]{36}$/i.test(x.ref))return reply({error:'Invalid order reference.'},400);
    const {data:a,error:ae}=await auth.db.from('sayyeed_alrahuz_orders').select('order_ref,vendor_reference,vendor_order_id,supplier_cost,expected_network_id,expected_plan_id,checked_at,reported_state').eq('order_ref',x.ref).maybeSingle();
    if(ae||!a)return reply({error:'Order not found.'},404);
-   if(a.checked_at)return reply({state:a.reported_state==='success'?'success':a.reported_state,verified:true});
+   // Only terminal verified states are cached. A prior 'review' marker must remain re-verifiable.
+   if(a.checked_at&&['success','failed'].includes(text(a.reported_state).toLowerCase()))return reply({state:a.reported_state==='success'?'success':'refunded',verified:true});
    const id=integer(a.vendor_order_id),ident=text(a.vendor_reference),token=process.env.ALRAHUZ_API_TOKEN;
    if(!Number.isSafeInteger(id)||id<=0||!/^[-A-Za-z0-9_]{1,128}$/.test(ident)||!token)return reply({error:'Provider reference or API configuration is missing.'},409);
    const response=await fetch('https://www.alrahuzdata.com.ng/api/data/'+id,{headers:{Authorization:'Token '+token,Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});

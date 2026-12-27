@@ -24,7 +24,7 @@ function validityLabel(v:string,size:string){
 }
 export async function alrahuzDataQuotes(offlineOnly=false,bps=500):Promise<Quote[]>{
  const key=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY;
- if(!key||!process.env.ALRAHUZ_API_KEY)return [];
+ if(!key||!process.env.ALRAHUZ_API_TOKEN)return [];
  const d=await supplierGet('billers/?category=data');
  const res:Quote[]=[];
  for(const b of rows(d.data)){
@@ -67,7 +67,7 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
  let reference:string|null=null,confirmed=false;
  let outcome:'pending_network'|'review_rejected'|'pending_unconfirmed'='pending_network';
  try{
-  const r=await fetch('https://www.alrahuzdata.com.ng/api/data/',{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const r=await fetch('https://www.alrahuzdata.com.ng/api/data/',{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
   const body=await r.json().catch(()=>({}));
   if(typeof body?.ident==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(body.ident))reference=body.ident;
   confirmed=r.ok&&!!reference&&String(body?.Status).toLowerCase()==='successful'&&int(body?.network)===q.networkId&&int(body?.plan)===q.planId&&body?.mobile_number===x.phone&&cents(body?.plan_amount)===q.cost;

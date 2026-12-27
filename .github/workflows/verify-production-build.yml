@@ -14,8 +14,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Synchronize npm lockfile
-        run: npm install --package-lock-only --ignore-scripts
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --ignore-scripts
       - name: Commit lockfile updates when needed
         run: |
           if ! git diff --quiet -- package-lock.json; then
@@ -25,5 +25,5 @@ jobs:
             git commit -m "Sync npm package lockfile"
             git push
           fi
-      - run: npm ci
-      - run: npm run build
+      - name: Build application
+        run: npm run build

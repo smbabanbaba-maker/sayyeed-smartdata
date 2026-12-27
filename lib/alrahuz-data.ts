@@ -10,7 +10,26 @@ const rows=(x:unknown)=>Array.isArray(x)?x.map(row):[];
 const str=(x:unknown)=>typeof x==='string'?x.trim():'';
 const int=(x:unknown)=>typeof x==='number'||typeof x==='string'&&/^\d+$/.test(x)?Number(x):NaN;
 const cents=(x:unknown)=>{if(typeof x!=='number'&&!(typeof x==='string'&&/^\d+(\.\d{1,2})?$/.test(x)))return -1;const v=Number(x)*100;return Number.isFinite(v)&&v>=0&&Math.abs(v-Math.round(v))<1e-5?Math.round(v):-1};
-const payload=(x:unknown):Record<string,unknown>=>{const r=row(x);return row(r.data).id!==undefined||row(r.data).ident!==undefined?row(r.data):row(r.result).id!==undefined||row(r.result).ident!==undefined?row(r.result):r;};
+const payload=(x:unknown):Record<string,unknown>=>{
+ let current=row(x);
+ for(let i=0;i<4;i++){
+  const next=[current.data,current.result,current.order,current.transaction].map(row).find(v=>Object.keys(v).length>0);
+  if(!next)break;
+  current=next;
+ }
+ return current;
+};
+const providerText=(value:string)=>value.replace(/(token|authorization|api[_-]?key|secret)\\s*[:=]\\s*["']?[^\\s,"'}]+/gi,'$1=[REDACTED]').slice(0,8000);
+async function logProvider(db:ReturnType<typeof admin>,orderRef:string,endpoint:string,status:number|null,body:string,parsed:Record<string,unknown>,outcome:string){
+ try{
+  await db.from('sayyeed_alrahuz_api_logs').insert({
+   order_ref:orderRef,endpoint,http_status:status,response_body:providerText(body),
+   parsed_order_id:Number.isSafeInteger(int(parsed.id??parsed.order_id??parsed.transaction_id))?int(parsed.id??parsed.order_id??parsed.transaction_id):null,
+   parsed_ident:str(parsed.ident??parsed.reference)||null,
+   parsed_customer_ref:str(parsed.customer_ref??parsed.customerRef)||null,outcome
+  });
+ }catch{/* Diagnostics must never alter checkout outcome. */}
+}
 function validityLabel(v:string,size:string){
  // Normalize only an unqualified duration, never bonus or app-specific terms.
  const cleaned=v.replace(/^=\s*/,'').trim();
@@ -86,8 +105,12 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
  let reference:string|null=null,vendorOrderId:number|null=null,confirmed=false;
  let outcome:'pending_network'|'review_rejected'|'pending_unconfirmed'='pending_network';
  try{
-  const r=await fetch('https://www.alrahuzdata.com.ng/api/data/',{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
-  const purchase=payload(await r.json().catch(()=>({})));
+  const endpoint='/api/data/';
+  const r=await fetch('https://www.alrahuzdata.com.ng'+endpoint,{method:'POST',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({network:q.networkId,plan:q.planId,mobile_number:x.phone,Ported_number:x.ported,customer_ref:x.ref}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const responseBody=await r.text();
+  let decoded:unknown={};try{decoded=JSON.parse(responseBody);}catch{decoded={raw:responseBody};}
+  const purchase=payload(decoded);
+  await logProvider(db,x.ref,endpoint,r.status,responseBody,purchase,'purchase_response');
   const id=int(purchase.id??purchase.order_id??purchase.transaction_id);
   if(Number.isSafeInteger(id)&&id>0)vendorOrderId=id;
   const purchaseIdent=str(purchase.ident??purchase.reference);
@@ -98,8 +121,12 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
    // Always verify by the provider order ID, even when the immediate purchase
    // response omits ident. The verification response is the authoritative
    // source for the provider reference and final status.
-   const check=await fetch('https://www.alrahuzdata.com.ng/api/data/'+vendorOrderId,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
-   const verified=payload(await check.json().catch(()=>({})));
+   const verifyPath='/api/data/'+vendorOrderId;
+   const check=await fetch('https://www.alrahuzdata.com.ng'+verifyPath,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
+   const verifyBody=await check.text();
+   let verifyDecoded:unknown={};try{verifyDecoded=JSON.parse(verifyBody);}catch{verifyDecoded={raw:verifyBody};}
+   const verified=payload(verifyDecoded);
+   await logProvider(db,x.ref,verifyPath,check.status,verifyBody,verified,'verification_response');
    const verifiedIdent=str(verified.ident??verified.reference);
    if(/^[A-Za-z0-9_-]{1,128}$/.test(verifiedIdent))reference=verifiedIdent;
    const status=str(verified.Status??verified.status).toLowerCase();

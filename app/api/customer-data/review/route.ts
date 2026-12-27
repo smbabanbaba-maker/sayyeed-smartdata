@@ -35,7 +35,9 @@ export async function POST(req:Request){
    if(!response.ok||!raw||typeof raw!=='object')return reply({error:'ALRAHUZ verification is temporarily unavailable.'},503);
    const v=(raw as any).data&&typeof (raw as any).data==='object'?(raw as any).data:(raw as any).result&&typeof (raw as any).result==='object'?(raw as any).result:raw;
    const status=text(v.Status??v.status).toLowerCase();
-   const matches=integer(v.id)===id&&text(v.ident)===ident&&integer(v.network)===Number(a.expected_network_id)&&integer(v.plan)===Number(a.expected_plan_id)&&text(v.mobile_number)===String((await auth.db.from('sayyeed_orders').select('phone,service,state').eq('ref',x.ref).single()).data?.phone??'')&&kobo(v.plan_amount)===Number(a.supplier_cost);
+   const order=await auth.db.from('sayyeed_orders').select('phone,service,state').eq('ref',x.ref).single();
+   if(order.error||order.data.service!=='Data'||order.data.state!=='pending')return reply({state:order.data?.state??'review',verified:false,reason:'Order is not in a verifiable pending state.'},409);
+   const matches=integer(v.id)===id&&text(v.ident)===ident&&integer(v.network)===Number(a.expected_network_id)&&integer(v.plan)===Number(a.expected_plan_id)&&text(v.mobile_number)===order.data.phone&&kobo(v.plan_amount)===Number(a.supplier_cost);
    if(!matches)return reply({state:'review',verified:false,reason:'Provider details did not match the saved order. No wallet change was made.'},409);
    if(['successful','success'].includes(status)){
     const settled=await auth.db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:ident,vendor_id:id,confirmed:true});

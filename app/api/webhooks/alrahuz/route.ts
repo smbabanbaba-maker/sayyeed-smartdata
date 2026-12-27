@@ -4,7 +4,7 @@ export const maxDuration=10;
 const reply=(status:number)=>Response.json({received:status===200},{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
 const text=(v:unknown)=>typeof v==='string'?v.trim():'';
 const amountKobo=(v:unknown)=>{
- if(typeof v!=='number'&&!(typeof v==='string'&&/^\\d+(\\.\\d{1,2})?$/.test(v)))return -1;
+ if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+(\\.\d{1,2})?$/.test(v)))return -1;
  const n=Number(v)*100;
  return Number.isFinite(n)&&n>0&&Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<1e-5?Math.round(n):-1;
 };
@@ -16,7 +16,7 @@ export async function POST(req:Request){
   body=parsed as Record<string,unknown>;
  }catch{return reply(400)}
  const ident=text(body.ident),phone=text(body.mobile_number),status=text(body.Status).toLowerCase(),amount=amountKobo(body.plan_amount);
- if(!/^[A-Za-z0-9_-]{1,128}$/.test(ident)||!/^0[789]\\d{9}$/.test(phone)||amount<=0||!['successful','success','failed','failure'].includes(status))return reply(400);
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(ident)||!/^0[789]\d{9}$/.test(phone)||amount<=0||!['successful','success','failed','failure'].includes(status))return reply(400);
  try{
   const db=admin();
   const match=await db.from('sayyeed_alrahuz_orders').select('order_ref,supplier_cost,checked_at').eq('vendor_reference',ident).maybeSingle();

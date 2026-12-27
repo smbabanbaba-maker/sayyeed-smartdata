@@ -91,3 +91,4 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
  const result=await db.rpc('sayyeed_alrahuz_record',{r:x.ref,t:reference,vendor_id:vendorOrderId,confirmed});
  if(!result.error&&result.data==='success')return 'success';
  return outcome;
+}

@@ -50,6 +50,27 @@ async function logProvider(db:ReturnType<typeof admin>,orderRef:string,endpoint:
   });
  }catch{/* Diagnostics must never alter checkout outcome. */}
 }
+async function findAlrahuzOrderByCustomerRef(token:string,customerRef:string,webhookIdent:string):Promise<Record<string,unknown>|null>{
+ for(let page=1;page<=5;page++){
+  const response=await fetch('https://www.alrahuzdata.com.ng/api/data/?page='+page,{
+   method:'GET',headers:{Authorization:'Token '+token,Accept:'application/json'},
+   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)
+  });
+  const body=await response.text();
+  if(!response.ok)throw new Error('ALRAHUZ order history unavailable: HTTP '+response.status);
+  let decoded:unknown;try{decoded=JSON.parse(body);}catch{throw new Error('ALRAHUZ order history returned invalid JSON');}
+  const root=row(decoded);
+  const results=Array.isArray(root.results)?root.results:Array.isArray(row(root.data).results)?row(root.data).results:[];
+  for(const item of results){
+   const order=row(item);
+   const ref=str(order.customer_ref??order.customerRef);
+   const ident=str(order.ident??order.reference);
+   if(ref===customerRef||(!!webhookIdent&&ident===webhookIdent))return order;
+  }
+  if(!root.next)break;
+ }
+ return null;
+}
 function validityLabel(v:string,size:string){
  // Normalize only an unqualified duration, never bonus or app-specific terms.
  const cleaned=v.replace(/^=\s*/,'').trim();
@@ -139,10 +160,41 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
   if(!r.ok){
    outcome='review_rejected';
   }else if(!vendorOrderId){
-   // The published API documents verification by GET /api/data/{id}, not
-   // a collection lookup. Do not guess GET /api/data/ or mark an order failed.
-   // Keep the reservation pending and log the response for safe reconciliation.
-   outcome='pending_unconfirmed';
+   // ALRAHUZ documents GET /api/data/ as the paginated order history.
+   // Match the exact customer_ref; if the webhook arrived first, use its
+   // ident as a second exact key. Never guess from phone/amount alone.
+   const hook=await db.from('sayyeed_alrahuz_webhook_events')
+    .select('ident').eq('customer_ref',x.ref).maybeSingle();
+   if(hook.error)throw new Error('Could not read ALRAHUZ webhook reference');
+   const webhookIdent=str(hook.data?.ident);
+   const listed=await findAlrahuzOrderByCustomerRef(process.env.ALRAHUZ_API_TOKEN!,x.ref,webhookIdent);
+   if(listed){
+    const listedId=int(listed.id??listed.order_id??listed.transaction_id);
+    if(Number.isSafeInteger(listedId)&&listedId>0)vendorOrderId=listedId;
+    const listedIdent=str(listed.ident??listed.reference);
+    if(/^[A-Za-z0-9_-]{1,128}$/.test(listedIdent))reference=listedIdent;
+   }
+   if(!vendorOrderId){
+    outcome='pending_unconfirmed';
+   }else{
+    const verifyPath='/api/data/'+vendorOrderId;
+    const check=await fetch('https://www.alrahuzdata.com.ng'+verifyPath,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
+    const verifyBody=await check.text();
+    let verifyDecoded:unknown={};try{verifyDecoded=JSON.parse(verifyBody);}catch{verifyDecoded={raw:verifyBody};}
+    const verified=payload(verifyDecoded);
+    await logProvider(db,x.ref,verifyPath,check.status,verifyBody,verified,'customer_ref_list_verification');
+    const verifiedIdent=str(verified.ident??verified.reference);
+    if(/^[A-Za-z0-9_-]{1,128}$/.test(verifiedIdent))reference=verifiedIdent;
+    const verifiedRef=str(verified.customer_ref??verified.customerRef);
+    const status=str(verified.Status??verified.status).toLowerCase();
+    const matches=check.ok&&int(verified.id)===vendorOrderId
+     &&(verifiedRef?verifiedRef===x.ref:true)
+     &&int(verified.network)===q.networkId&&int(verified.plan)===q.planId
+     &&str(verified.mobile_number??verified.phone)===x.phone
+     &&cents(verified.plan_amount??verified.amount)===q.cost;
+    confirmed=matches&&['successful','success'].includes(status);
+    outcome='pending_unconfirmed';
+   }
   }else{
    const verifyPath='/api/data/'+vendorOrderId;
    const check=await fetch('https://www.alrahuzdata.com.ng'+verifyPath,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});

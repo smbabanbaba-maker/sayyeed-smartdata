@@ -105,16 +105,19 @@ export function CustomerDataReview({go}:{go:(view:string)=>void}){
  const [orders,setOrders]=useState<ReviewOrder[]>([]),[message,setMessage]=useState('Checking orders…'),[checked,setChecked]=useState(''),[busy,setBusy]=useState(false);
  const refresh=useCallback(async()=>{try{const result=await request('/api/customer-data/review');setOrders(result.orders||[]);setMessage(result.orders?.length?'':'No Alrahuz data order recorded.')}catch{setMessage('Unable to load data order status.')}},[]);
  useEffect(()=>{void refresh();const t=setInterval(()=>{void refresh()},15000);return()=>clearInterval(t)},[refresh]);
- async function resolve(order:ReviewOrder,outcome:'success'|'refunded'){
-  if(checked!==order.ref||busy||!order.ready||order.state!=='pending')return;
-  setBusy(true);setChecked('');
-  try{const result=await request('/api/customer-data/review',{ref:order.ref,outcome,verified:true});await refresh();setMessage(result.state==='success'?'Delivery confirmed.':result.state==='refunded'?'Wallet refund recorded.':'Review unavailable.')}
-  catch{setMessage('Unable to resolve. Refresh the order before trying again.')}
+ async function verify(order:ReviewOrder){
+  if(busy||!order.ready||order.state!=='pending')return;
+  setBusy(true);setChecked(order.ref);
+  try{
+   const result=await request('/api/customer-data/review',{action:'verify',ref:order.ref});
+   await refresh();
+   setMessage(result.state==='success'?'ALRAHUZ confirms delivery. Wallet settlement completed.':result.state==='refunded'?'ALRAHUZ confirms failure. Wallet refund completed.':result.reason||'ALRAHUZ has not confirmed a final outcome. The order remains pending; do not retry.');
+  }catch(e){setMessage(e instanceof Error?e.message:'Verification failed. No manual settlement was made.')}
   finally{setBusy(false)}
  }
  return <section className="svc-card pc-form"><h3>Data order management</h3><p role="status">{message}</p>
  {orders.map(order=><section key={order.ref} className="svc-card pc-form"><h4>{order.network} data · Alrahuz</h4><dl><dt>Order</dt><dd style={{overflowWrap:'anywhere'}}>{order.ref}</dd><dt>Recipient</dt><dd>{order.recipient}</dd><dt>Wallet amount</dt><dd>₦{(order.cost/100).toFixed(2)}</dd><dt>Status</dt><dd>{order.state}</dd><dt>Provider report</dt><dd>{order.reported.replace('_',' ')}</dd>{order.reference&&<><dt>Receipt reference</dt><dd>{order.reference}</dd></>}</dl>
- {order.state==='pending'&&<><p>Verify the actual delivery or confirmed failure against the Alrahuz transaction record. Never refund an uncertain order.</p><label><input type="checkbox" checked={checked===order.ref} onChange={e=>setChecked(e.target.checked?order.ref:'')} disabled={!order.ready||busy}/> I have verified the outcome of this exact order.</label>{!order.ready&&<p>Wait for the submission to finish before resolving.</p>}<button className="primary" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>void resolve(order,'success')}>Mark delivered</button><button className="outline" disabled={checked!==order.ref||busy||!order.ready} onClick={()=>void resolve(order,'refunded')}>Refund ₦{(order.cost/100).toFixed(2)} if confirmed failed</button></>}</section>)}
+ {order.state==='pending'&&<><p>Use the authenticated ALRAHUZ verification endpoint. The system will settle success or refund only after the provider confirms the matching order details.</p>{!order.ready&&<p>Wait until the order is at least two minutes old before verification.</p>}<button className="primary" disabled={busy||!order.ready} onClick={()=>void verify(order)}>{busy&&checked===order.ref?'Verifying with ALRAHUZ…':'Verify with ALRAHUZ'}</button></>}</section>)}
  <button className="outline" onClick={()=>go('Data')}>Open customer Data page</button><button className="outline" onClick={()=>{setChecked('');void refresh()}}>Refresh orders</button>
  </section>;
 }

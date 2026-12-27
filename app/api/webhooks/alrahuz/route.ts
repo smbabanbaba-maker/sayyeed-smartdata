@@ -4,7 +4,7 @@ export const maxDuration=10;
 const reply=(status:number)=>Response.json({received:status===200},{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
 const text=(v:unknown)=>typeof v==='string'?v.trim():'';
 const amountKobo=(v:unknown)=>{
- if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+(\\.\d{1,2})?$/.test(v)))return -1;
+ if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+(\.\d{1,2})?$/.test(v)))return -1;
  const n=Number(v)*100;
  return Number.isFinite(n)&&n>0&&Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<1e-5?Math.round(n):-1;
 };

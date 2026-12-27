@@ -1,4 +1,4 @@
-import {admin} from '../../../../../lib/nomba';
+import {admin} from '../../../../lib/nomba';
 export const runtime='nodejs';
 export const maxDuration=10;
 const reply=(status:number)=>Response.json({received:status===200},{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});

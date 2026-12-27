@@ -19,6 +19,26 @@ const payload=(x:unknown):Record<string,unknown>=>{
  }
  return current;
 };
+
+function findByCustomerRef(value:unknown,customerRef:string):Record<string,unknown>|null{
+ const seen=new Set<object>();
+ const visit=(node:unknown,depth:number):Record<string,unknown>|null=>{
+  if(depth>12||!node||typeof node!=='object')return null;
+  if(seen.has(node as object))return null;
+  seen.add(node as object);
+  if(Array.isArray(node)){
+   for(const item of node){const found=visit(item,depth+1);if(found)return found;}
+   return null;
+  }
+  const current=row(node);
+  if(str(current.customer_ref??current.customerRef)===customerRef)return current;
+  for(const key of ['data','result','orders','results','items','order','transaction']){
+   if(current[key]!==undefined){const found=visit(current[key],depth+1);if(found)return found;}
+  }
+  return null;
+ };
+ return visit(value,0);
+}
 const providerText=(value:string)=>value.replace(/(token|authorization|api[_-]?key|secret)\\s*[:=]\\s*["']?[^\\s,"'}]+/gi,'$1=[REDACTED]').slice(0,8000);
 async function logProvider(db:ReturnType<typeof admin>,orderRef:string,endpoint:string,status:number|null,body:string,parsed:Record<string,unknown>,outcome:string){
  try{
@@ -115,25 +135,30 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
   if(Number.isSafeInteger(id)&&id>0)vendorOrderId=id;
   const purchaseIdent=str(purchase.ident??purchase.reference);
   if(/^[A-Za-z0-9_-]{1,128}$/.test(purchaseIdent))reference=purchaseIdent;
-  if(!r.ok||!vendorOrderId){
-   outcome=r.ok?'pending_unconfirmed':'review_rejected';
+  if(!r.ok){
+   outcome='review_rejected';
   }else{
-   // Always verify by the provider order ID, even when the immediate purchase
-   // response omits ident. The verification response is the authoritative
-   // source for the provider reference and final status.
-   const verifyPath='/api/data/'+vendorOrderId;
+   // Prefer direct lookup when the purchase response includes an order ID.
+   // If it does not, use the documented GET /api/data/ order collection and
+   // select only the record whose customer_ref exactly matches our checkout ref.
+   const verifyPath=vendorOrderId?('/api/data/'+vendorOrderId):'/api/data/';
    const check=await fetch('https://www.alrahuzdata.com.ng'+verifyPath,{method:'GET',headers:{Authorization:'Token '+process.env.ALRAHUZ_API_TOKEN,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
    const verifyBody=await check.text();
    let verifyDecoded:unknown={};try{verifyDecoded=JSON.parse(verifyBody);}catch{verifyDecoded={raw:verifyBody};}
-   const verified=payload(verifyDecoded);
-   await logProvider(db,x.ref,verifyPath,check.status,verifyBody,verified,'verification_response');
+   const verified=vendorOrderId?payload(verifyDecoded):(findByCustomerRef(verifyDecoded,x.ref)??{});
+   await logProvider(db,x.ref,verifyPath,check.status,verifyBody,verified,'customer_ref_verification');
+   const verifiedId=int(verified.id??verified.order_id??verified.transaction_id);
+   if(Number.isSafeInteger(verifiedId)&&verifiedId>0)vendorOrderId=verifiedId;
    const verifiedIdent=str(verified.ident??verified.reference);
    if(/^[A-Za-z0-9_-]{1,128}$/.test(verifiedIdent))reference=verifiedIdent;
+   const verifiedCustomerRef=str(verified.customer_ref??verified.customerRef);
    const status=str(verified.Status??verified.status).toLowerCase();
+   const exactRefMatch=vendorOrderId
+    ?int(verified.id)===vendorOrderId
+    :verifiedCustomerRef===x.ref;
    const matches=check.ok
-    &&int(verified.id)===vendorOrderId
-    &&!!reference
-    &&verifiedIdent===reference
+    &&exactRefMatch
+    &&(!verifiedCustomerRef||verifiedCustomerRef===x.ref)
     &&int(verified.network)===q.networkId
     &&int(verified.plan)===q.planId
     &&str(verified.mobile_number??verified.phone)===x.phone

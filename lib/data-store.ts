@@ -17,6 +17,6 @@ export async function dataStoreAvailable(db:ReturnType<typeof admin>,selection?:
  return offers.some(q=>q.sku===selection.sku&&q.network===selection.network&&q.price===selection.amount&&q.enabled);
 }
 export async function orderData(db:ReturnType<typeof admin>,uid:string,digest:string,x:any){
- if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
+ if(x?.service!=='Data'||x.customerData!==true||x.acceptPilot!==true||typeof x.sku!=='string'||typeof x.phone!=='string'||!/^0[789]\d{9}$/.test(x.phone)||typeof x.ref!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.ref)||typeof x.ported!=='boolean')return 'invalid';
  return orderAlrahuzData(db,uid,digest,x);
 }

@@ -25,7 +25,7 @@ async function funding(req: Request, create: boolean) {
     // Existing verified users must continue seeing their already-issued Wema
     // account even while new DVA enrollment/deposits are paused.
     if (!create && claim?.state === 'ready' && claim.email === email &&
-        typeof claim.account_number === 'string' && /^\\d{10}$/.test(claim.account_number)) {
+        typeof claim.account_number === 'string' && /^\d{10}$/.test(claim.account_number)) {
       return reply({ state: 'ready', name: claim.account_name, number: claim.account_number,
         bank: claim.bank_name, canTransfer: false, pilot: true });
     }

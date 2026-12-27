@@ -72,7 +72,7 @@ async function funding(req: Request, create: boolean) {
       process.env.PAYSTACK_IDENTITY_MODE === 'basic-approved';
     const pilotFunding = process.env.PAYSTACK_PILOT_TRANSFERS_ENABLED === 'true';
     const policy = depositPolicy(user.id)!;
-    return reply({ state: 'ready', ...(publicFunding || pilotFunding ? { name: claim.account_name, number: claim.account_number } : {}),
+    return reply({ state: 'ready', name: claim.account_name, number: claim.account_number,
       bank: claim.bank_name, canTransfer: publicFunding || pilotFunding, pilot: !publicFunding, creditPolicy: policy.policy,
       maxKobo: policy.max, dailyKobo: policy.daily });
   } catch { return reply({ state: 'unavailable' }, 503); }

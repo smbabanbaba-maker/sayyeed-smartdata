@@ -1,7 +1,7 @@
 // Tosy official public Postman reference:
 // https://documenter.getpostman.com/view/14036001/VUqrNGmA
-// No response schema or provider idempotency is documented. Purchase builders are
-// prepared but must NOT be called until wallet reconciliation is verified.
+// Provider transaction reads are supported below. Purchases remain disabled until
+// the provider's query semantics and atomic wallet/refund reconciliation are verified.
 import {tosyNetworks,tosyDataPlans,tosyCableNetworks,tosyCablePlans,tosyDiscos} from './tosy-catalog.ts';
 const HOST='https://tosyconcept.com';
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -27,7 +27,6 @@ export function tosyCableRequest(cable:string,plan:number,smartcard:string) {
  const id=Object.hasOwn(tosyCableNetworks,cable)?tosyCableNetworks[cable as keyof typeof tosyCableNetworks]:undefined;
  const p=tosyCablePlans.find(x=>x.id===plan);
  const name=p?.name.toUpperCase()||'';
- // Only unambiguous named cable packages can be mapped for now.
  if(!id||!p||!digits(smartcard)||!name.startsWith(cable))throw Error('Invalid cable purchase');
  return {path:'/api/cablesub/',method:'POST' as const,body:{cablename:id,cableplan:plan,smart_card_number:smartcard}};
 }
@@ -46,7 +45,75 @@ export function tosyMeterValidation(disco:number,meter:string,type:'Prepaid'|'Po
  const q=new URLSearchParams({meternumber:meter,disconame:company.name,mtype:type});
  return {path:'/ajax/validate_meter_number?'+q.toString(),method:'GET' as const};
 }
-// Airtime requery in the vendor docs points to the DATA route; don't guess.
+
+export type TosyTransactionState='success'|'failed'|'pending'|'unknown';
+export function normalizeTosyTransactionState(value:unknown):TosyTransactionState {
+ if(typeof value!=='string')return 'unknown';
+ const s=value.trim().toLowerCase();
+ if(['success','successful','completed','complete'].includes(s))return 'success';
+ if(['failed','fail','failure','reversed','refunded'].includes(s))return 'failed';
+ if(['pending','processing','queued','initiated'].includes(s))return 'pending';
+ return 'unknown';
+}
+export function parseTosyDataTransactions(body:unknown){
+ if(!object(body)||!Array.isArray(body.results)||!Number.isSafeInteger(body.count))return null;
+ const results=body.results.map((item)=>{
+  if(!object(item))return null;
+  const id=Number(item.id);
+  if(!Number.isSafeInteger(id)||id<=0)return null;
+  return {
+   id,
+   network:Number.isSafeInteger(Number(item.network))?Number(item.network):null,
+   plan:Number.isSafeInteger(Number(item.plan))?Number(item.plan):null,
+   status:normalizeTosyTransactionState(item.Status??item.status),
+   balanceBefore:typeof item.balance_before==='string'||typeof item.balance_before==='number'?String(item.balance_before):null,
+   balanceAfter:typeof item.balance_after==='string'||typeof item.balance_after==='number'?String(item.balance_after):null,
+   planName:typeof item.plan_name==='string'?item.plan_name:null,
+   planAmount:typeof item.plan_amount==='string'||typeof item.plan_amount==='number'?String(item.plan_amount):null
+  };
+ });
+ if(results.some(x=>x===null))return null;
+ return {count:body.count as number,next:typeof body.next==='string'?body.next:null,previous:typeof body.previous==='string'?body.previous:null,results};
+}
+async function tosyRead(path:string){
+ const key=process.env.TOSY_API_KEY;
+ if(!key)return {ok:false as const,error:'not_configured' as const};
+ try{
+  const response=await fetch(HOST+path,{method:'GET',headers:{Authorization:'Token '+key,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  const text=await response.text().catch(()=> '');
+  let body:unknown=null;
+  try{body=text?JSON.parse(text):null}catch{return {ok:false as const,error:'invalid_json' as const,http:response.status};}
+  if(!response.ok)return {ok:false as const,error:'provider_http_error' as const,http:response.status};
+  return {ok:true as const,http:response.status,body};
+ }catch{return {ok:false as const,error:'network_or_timeout' as const};}
+}
+export async function getTosyDataTransactions(){
+ const result=await tosyRead('/api/data/');
+ if(!result.ok)return result;
+ const parsed=parseTosyDataTransactions(result.body);
+ return parsed?{ok:true as const,http:result.http,data:parsed}:{ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
+}
+export async function getTosyDataTransaction(id:number){
+ if(!Number.isSafeInteger(id)||id<=0)return {ok:false as const,error:'invalid_transaction_id' as const};
+ const result=await tosyRead(tosyQueryPath('data',id));
+ if(!result.ok)return result;
+ if(!object(result.body))return {ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
+ const row=object(result.body.data)?result.body.data:result.body;
+ const providerId=Number(row.id);
+ if(!Number.isSafeInteger(providerId)||providerId<=0)return {ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
+ return {ok:true as const,http:result.http,data:{
+  id:providerId,
+  status:normalizeTosyTransactionState(row.Status??row.status),
+  network:Number.isSafeInteger(Number(row.network))?Number(row.network):null,
+  plan:Number.isSafeInteger(Number(row.plan))?Number(row.plan):null,
+  balanceBefore:typeof row.balance_before==='string'||typeof row.balance_before==='number'?String(row.balance_before):null,
+  balanceAfter:typeof row.balance_after==='string'||typeof row.balance_after==='number'?String(row.balance_after):null,
+  planName:typeof row.plan_name==='string'?row.plan_name:null,
+  planAmount:typeof row.plan_amount==='string'||typeof row.plan_amount==='number'?String(row.plan_amount):null
+ }};
+}
+
+// Account endpoint: authenticated, read-only. Unknown fields are not treated as balance.
 export async function checkTosyConnection() {
  const key=process.env.TOSY_API_KEY;
  if(!key)return {configured:false,authenticated:false};
@@ -57,13 +124,9 @@ export async function checkTosyConnection() {
   return {configured:true,authenticated:object(body)&&!('error' in body),http:r.status};
  }catch{return {configured:true,authenticated:false}}
 }
-
-// One controlled production pilot: no generic customer checkout and no fallback/retry.
 export const TOSY_PILOT_PLAN_ID=208;
 export const TOSY_PILOT_RETAIL=218;
-export function tosyPilotAllowed(userId:string) {
- return false; // Replaced by the tracked customer data checkout.
-}
+export function tosyPilotAllowed(_userId:string) {return false;}
 export async function submitTosyPilot(phone:string,ported:boolean) {return submitTosyData('MTN',phone,TOSY_PILOT_PLAN_ID,ported)}
 export async function submitTosyData(network:string,phone:string,planId:number,ported:boolean) {
  const req=tosyDataRequest(network,phone,planId,ported);
@@ -72,8 +135,6 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  let res:Response;
  try{res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)})}
  catch(error){return {http:0,providerId:undefined,reportedState:'unknown',errorCode:'network_or_timeout' as const,providerErrorDetail:error instanceof Error?error.message.replace(/[\\r\\n\\t]+/g,' ').slice(0,160):'Network request failed or timed out.'}}
- // Keep a bounded, redacted diagnostic from the provider response. Do not save
- // request data, credentials, phone numbers, or the complete provider payload.
  const rawText=(await res.text().catch(()=>'' )).slice(0,4000);
  let raw:unknown=null;
  try{raw=rawText?JSON.parse(rawText):null}catch{raw=null}
@@ -84,8 +145,6 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  const messageCandidates:string[]=[];
  const collectMessages=(value:unknown,depth=0,key='')=>{
   if(depth>5||value===null||value===undefined)return;
-  // Validation details may be nested under field names such as network or plan.
-  // Skip identifiers and credential-bearing fields; never persist raw payloads.
   if(/^(?:id|ident|mobile_number|phone|token|authorization|api_key|password)$/i.test(key))return;
   if(typeof value==='string'){if(value.trim())messageCandidates.push(value.trim());return;}
   if(Array.isArray(value)){for(const item of value)collectMessages(item,depth+1,key);return;}
@@ -94,21 +153,16 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  };
  collectMessages(raw);
  if(typeof rawText==='string'&&!raw&&rawText.trim())messageCandidates.push(rawText.trim());
- const providerMessage=messageCandidates.find(v=>typeof v==='string') as string|undefined;
- const safeMessage=providerMessage?.replace(/[\r\n\t]+/g,' ').replace(/(?:Bearer|Token)\s+[^\s]+/gi,'[redacted]').replace(/\b0[789]\d{9}\b/g,'[phone]').replace(/https?:\/\/[^\s]+/gi,'[url]').slice(0,200);
- const errorCode=!res.ok?('provider_http_'+res.status+(safeMessage?': '+safeMessage:'')):!object(row)||row.error||row.success===false?'provider_error'+(safeMessage?': '+safeMessage:''):state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
+ const safeMessage=messageCandidates[0]?.replace(/[\r\n\t]+/g,' ').replace(/(?:Bearer|Token)\s+[^\s]+/gi,'[redacted]').replace(/\b0[789]\d{9}\b/g,'[phone]').replace(/https?:\/\/[^\s]+/gi,'[url]').slice(0,200);
  const stableErrorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
  return {http:res.status,providerId,reportedState,errorCode:stableErrorCode,providerErrorDetail:safeMessage??null};
 }
-
-// Read only the authenticated account endpoint; no wallet value is sent to customers.
-// Unknown or inconsistent response fields are not treated as a balance.
 export function parseTosyWallet(body:unknown):number|null{
  if(!object(body)||body.error||body.status==='error'||body.success===false)return null;
  const rows=[body,...(object(body.data)?[body.data]:[]),...(object(body.user)?[body.user]:[])];
  const values=rows.flatMap(row=>['wallet_balance','balance'].filter(k=>Object.hasOwn(row,k)).map(k=>row[k]));
  if(!values.length)return null;
- const parsed=values.map(v=>typeof v==='number'||(typeof v==='string'&&/^\d+(?:\.\d{1,2})?$/.test(v))?Number(v)*100:NaN);
+ const parsed=values.map(v=>typeof v==='number'||(typeof v==='string'&&/^\\d+(?:\\.\\d{1,2})?$/.test(v))?Number(v)*100:NaN);
  if(parsed.some(n=>!Number.isFinite(n)||n<0||Math.abs(n-Math.round(n))>0.0001||!Number.isSafeInteger(Math.round(n)))||parsed.some(n=>Math.round(n)!==Math.round(parsed[0])))return null;
  return Math.round(parsed[0]);
 }
@@ -116,8 +170,6 @@ let tosyWalletCache:{value:number;at:number}|null=null;
 let tosyWalletPending:Promise<number|null>|null=null;
 export async function readTosyWallet(fresh=true){
  const key=process.env.TOSY_API_KEY;
- // Preview and Production may both perform this read-only balance check.
- // Keep purchases separately gated by the wallet reservation and pilot controls.
  if(!key)return null;
  if(!fresh&&tosyWalletCache&&Date.now()-tosyWalletCache.at<30000)return tosyWalletCache.value;
  if(!fresh&&tosyWalletPending)return tosyWalletPending;

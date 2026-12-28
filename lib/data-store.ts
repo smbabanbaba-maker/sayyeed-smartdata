@@ -16,7 +16,7 @@ export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:D
  if(offlineOnly)return [];
  const policy=await readPricing(db);
  if(!isOpen(policy,'Data'))return [];
- const bps=dataMarkup(policy,'tosy');
+ const bps=dataMarkup(policy);
  return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({
   sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),
   price:priceKobo(p.cost,bps??1100)/100,

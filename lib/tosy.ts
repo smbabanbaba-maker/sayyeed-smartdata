@@ -162,7 +162,7 @@ export function parseTosyWallet(body:unknown):number|null{
  const rows=[body,...(object(body.data)?[body.data]:[]),...(object(body.user)?[body.user]:[])];
  const values=rows.flatMap(row=>['wallet_balance','balance'].filter(k=>Object.hasOwn(row,k)).map(k=>row[k]));
  if(!values.length)return null;
- const parsed=values.map(v=>typeof v==='number'||(typeof v==='string'&&/^\\d+(?:\\.\\d{1,2})?$/.test(v))?Number(v)*100:NaN);
+ const parsed=values.map(v=>typeof v==='number'||(typeof v==='string'&&/^\d+(?:\.\d{1,2})?$/.test(v))?Number(v)*100:NaN);
  if(parsed.some(n=>!Number.isFinite(n)||n<0||Math.abs(n-Math.round(n))>0.0001||!Number.isSafeInteger(Math.round(n)))||parsed.some(n=>Math.round(n)!==Math.round(parsed[0])))return null;
  return Math.round(parsed[0]);
 }

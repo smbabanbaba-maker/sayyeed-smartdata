@@ -6,7 +6,7 @@ export const maxDuration=30;
 const reply=(status:string,code=200)=>Response.json({status},{status:code,headers:{'Cache-Control':'no-store'}});
 const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 export async function POST(req:Request){
- const token=req.headers.get('authorization')?.match(/^Bearer (\\S+)$/)?.[1];
+ const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
  if(!token)return reply('signin',401);
  try{
   const db=admin();

@@ -6,7 +6,8 @@ export type DataSelection='1'|'2';
 type Quote={sku:string;network:string;title:string;price:number;enabled:boolean};
 export function dataQuotesForSelection(quotes:Quote[],_selection?:DataSelection):Quote[]{return quotes;}
 export async function currentDataQuotes(_env=process.env,_now=Date.now(),_fresh=false):Promise<Quote[]>{
- return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),price:priceKobo(p.cost,1100)/100,enabled:false}));
+ // Catalogue costs and retail prices are expressed in naira, not kobo.
+ return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),price:priceKobo(p.cost,1100),enabled:false}));
 }
 export async function dataAvailability(_db:ReturnType<typeof admin>,_fresh=true){
  const balance=await readTosyWallet(true);
@@ -20,7 +21,8 @@ export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:D
  const bps=dataMarkup(policy);
  return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({
   sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),
-  price:priceKobo(p.cost,bps??1100)/100,
+  // priceKobo returns a naira amount because catalogue costs are in naira.
+  price:priceKobo(p.cost,bps??1100),
   // A wallet balance is not proof that a specific plan is live/available.
   // Keep checkout closed until TOSY's live plan verification is implemented.
   enabled:false

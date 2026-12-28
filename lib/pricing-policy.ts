@@ -11,7 +11,7 @@ export async function readPricing(db:ReturnType<typeof admin>):Promise<PricingPo
  return {...row,overrides,paused:(row.paused??[]).filter(s=>s!=='Data · Alrahuz')};
 }
 export const markup=(p:PricingPolicy,s:string)=>p.overrides[s]??p.global_bps;
-export const dataMarkup=(p:PricingPolicy)=>p.overrides['Data · TOSY']??p.overrides.Data??p.global_bps??500;
+export const dataMarkup=(p:PricingPolicy,provider:'alrahuz'|'tosy'='tosy')=>provider==='alrahuz'?(p.overrides.Data??p.global_bps??500):(p.overrides['Data · TOSY']??p.overrides.Data??p.global_bps??500);
 export const isOpen=(p:PricingPolicy,s:string)=>!p.paused.includes(s);
 export const priceKobo=(cost:number,bps:number)=>Math.ceil(cost*(10000+bps)/10000);
 export const dataPrice=(cost:number,_legacy:number,p:PricingPolicy)=>priceKobo(cost,dataMarkup(p))/100;

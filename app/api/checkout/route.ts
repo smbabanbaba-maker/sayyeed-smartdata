@@ -3,7 +3,6 @@ import {createHmac} from 'node:crypto';
 import {admin} from '../../../lib/nomba';
 import {isTransactionPin} from '../../../lib/transaction-pin';
 import {orderData} from '../../../lib/data-store';
-import {readPricing,isOpen} from '../../../lib/pricing-policy';
 export const maxDuration=30;
 const reply=(state:string,code=200)=>Response.json({status:state},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
@@ -15,13 +14,12 @@ export async function POST(req:Request){
   if(error||!user?.email||!user.email_confirmed_at)return reply('signin',401);
   const x=await req.json();
   if(x.action==='status'){
-   const [pin,policy]=await Promise.all([
-    db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle(),
-    readPricing(db).catch(()=>null)
-   ]);
-   if(pin.error||!policy)return reply('unavailable',503);
-   const dataActive=x.service==='Data'&&x.customerData===true&&!!process.env.ALRAHUZ_API_TOKEN&&process.env.ALRAHUZ_DATA_CHECKOUT_DISABLED!=='true'&&isOpen(policy,'Data')&&isOpen(policy,'Data · Alrahuz');
-   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:dataActive,pilot:dataActive},{headers:{'Cache-Control':'no-store'}});
+   const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
+   if(pin.error)return reply('unavailable',503);
+   // TOSY customer checkout remains closed until live plan checks and its own
+   // idempotent wallet reservation/verification path are in place.
+   const dataActive=false;
+   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:dataActive,pilot:dataActive,provider:'tosy'},{headers:{'Cache-Control':'no-store'}});
   }
   if(x.action==='order-status'){
    if(typeof x.ref!=='string'||!/^[0-9a-f-]{36}$/i.test(x.ref))return reply('invalid',400);

@@ -12,7 +12,7 @@ create or replace function public.sayyeed_alrahuz_fail_verified(
   plan_id bigint,
   mobile_number text,
   amount_kobo bigint,
-  provider_error text
+  failure_detail text
 ) returns text
 language plpgsql
 security definer
@@ -48,7 +48,7 @@ begin
   if o.state='refunded' then
     update public.sayyeed_alrahuz_orders
       set reported_state='failed',provider_http_status=http_status,
-          provider_error=left(coalesce(nullif(btrim(provider_error),''),'ALRAHUZ confirmed failed status.'),1000),
+          provider_error=left(coalesce(nullif(btrim(failure_detail),''),'ALRAHUZ confirmed failed status.'),1000),
           vendor_order_id=provider_order_id,vendor_reference=provider_ident,checked_at=now()
       where order_ref=r;
     return 'refunded';
@@ -69,7 +69,7 @@ begin
   if result='refunded' then
     update public.sayyeed_alrahuz_orders
       set reported_state='failed',provider_http_status=http_status,
-          provider_error=left(coalesce(nullif(btrim(provider_error),''),'ALRAHUZ confirmed failed status.'),1000),
+          provider_error=left(coalesce(nullif(btrim(failure_detail),''),'ALRAHUZ confirmed failed status.'),1000),
           vendor_order_id=provider_order_id,vendor_reference=provider_ident,checked_at=now()
       where order_ref=r;
     return 'refunded';

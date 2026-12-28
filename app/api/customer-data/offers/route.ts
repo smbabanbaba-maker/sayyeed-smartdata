@@ -3,13 +3,13 @@ import {publicDataOffers} from '../../../../lib/data-store';
 export const dynamic='force-dynamic';
 const reply=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function GET(req:Request){
- const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
+ const token=req.headers.get('authorization')?.match(/^Bearer (\\S+)$/)?.[1];
  if(!token)return reply({error:'Sign in required'},401);
  try{
   const db=admin();
   const {data:{user},error}=await db.auth.getUser(token);
   if(error||!user?.email_confirmed_at)return reply({error:'Sign in with a verified email'},401);
   const offers=await publicDataOffers(db,undefined,new URL(req.url).searchParams.get('mode')==='offline');
-  return reply({offers:offers.map(o=>({...o,enabled:o.enabled===true})),available:offers.some(o=>o.enabled),purchasable:offers.some(o=>o.enabled),provider:'alrahuz'});
+  return reply({offers:offers.map(o=>({...o,enabled:false})),available:offers.length>0,purchasable:false,provider:'tosy',message:'TOSY plans are displayed for reference. Live availability and verified checkout are being enabled.'});
  }catch{return reply({error:'Data unavailable'},503)}
 }

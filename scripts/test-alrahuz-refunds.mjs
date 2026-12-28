@@ -47,6 +47,7 @@ assert.equal(await value('(select count(*)::int from sayyeed_wallet_entries wher
 
 // Verified success settles once; repeated provider/webhook delivery is harmless.
 await db.exec(`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='${uncertain}';`);
+await db.exec(`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='${uncertain}';`);
 assert.equal(await reserve(success),'reserved');
 assert.equal(await value('sayyeed_alrahuz_record($1,$2,$3,$4)',[success,'SYNTHETIC-IDENT',12345,true]),'success');
 assert.equal(await value('sayyeed_alrahuz_record($1,$2,$3,$4)',[success,'SYNTHETIC-IDENT',12345,true]),'success');

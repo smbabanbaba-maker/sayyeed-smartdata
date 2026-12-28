@@ -3,7 +3,7 @@ import {tosyMeterValidation,tosySmartcardValidation} from '../../../lib/tosy';
 import {tosyDiscos,tosyCableNetworks} from '../../../lib/tosy-catalog';
 export const dynamic='force-dynamic';
 export const maxDuration=30;
-const reply=(status:string,extra:object={},code=200)=>Response.json({status,...extra},{status,headers:{'Cache-Control':'private, no-store'}});
+const reply=(status:string,extra:object={},code=200)=>Response.json({status,...extra},{status:code,headers:{'Cache-Control':'private, no-store'}});
 const row=(x:unknown):Record<string,unknown>=>x&&typeof x==='object'&&!Array.isArray(x)?x as Record<string,unknown>:{};
 const positive=(x:unknown)=>x===true||typeof x==='string'&&['success','successful','verified','valid','true'].includes(x.toLowerCase());
 const negative=(x:unknown)=>typeof x==='string'&&['invalid','not found','not_found'].includes(x.toLowerCase());

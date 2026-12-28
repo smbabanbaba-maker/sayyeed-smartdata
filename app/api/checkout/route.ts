@@ -54,6 +54,15 @@ export async function POST(req:Request){
    const rawResult=await orderData(db,user.id,digest,x);
    const result=rawResult.split(':',1)[0];
    const code=result==='invalid'?400:result==='insufficient'?402:['disabled','price','unavailable','duplicate','pending_network','pending_unconfirmed','review_rejected'].includes(result)?503:200;
+   if(result==='refunded'){
+    const [diagnostic,orderRow,refund]=await Promise.all([
+     db.from('sayyeed_alrahuz_orders').select('provider_http_status,provider_error').eq('order_ref',x.ref).maybeSingle(),
+     db.from('sayyeed_orders').select('state').eq('ref',x.ref).eq('uid',user.id).maybeSingle(),
+     db.from('sayyeed_wallet_entries').select('id').eq('reference','refund:'+x.ref).eq('user_id',user.id).maybeSingle()
+    ]);
+    if(diagnostic.error||orderRow.error||refund.error)return Response.json({status:'unavailable',reason:'Refund was processed but its receipt could not be read. Refresh transaction history.',walletStatus:'unknown'},{status:503,headers:{'Cache-Control':'no-store'}});
+    return Response.json({status:'refunded',reason:diagnostic.data?.provider_error||'ALRAHUZ rejected the purchase (HTTP 400).',providerErrorCode:'alrahuz_purchase_rejected',providerHttpStatus:diagnostic.data?.provider_http_status||400,walletStatus:refund.data&&orderRow.data?.state==='refunded'?'refunded':'unknown'},{headers:{'Cache-Control':'no-store'}});
+   }
    if(['pending_network','pending_unconfirmed','review_rejected','review','pending'].includes(result)){
     const [diagnostic,orderRow,debit,refund]=await Promise.all([
      db.from('sayyeed_alrahuz_orders').select('reported_state,vendor_reference').eq('order_ref',x.ref).maybeSingle(),

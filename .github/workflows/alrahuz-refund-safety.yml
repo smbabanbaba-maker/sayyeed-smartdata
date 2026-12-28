@@ -1,0 +1,25 @@
+name: ALRAHUZ refund safety tests
+on:
+  pull_request:
+    paths:
+      - 'lib/alrahuz-data.ts'
+      - 'app/api/checkout/route.ts'
+      - 'supabase/migrations/**'
+      - 'scripts/test-alrahuz-refunds.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+  push:
+    branches:
+      - main
+      - fix/alrahuz-safe-refunds
+jobs:
+  refund-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/test-alrahuz-refunds.mjs

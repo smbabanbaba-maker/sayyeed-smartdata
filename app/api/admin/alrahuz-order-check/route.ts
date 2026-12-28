@@ -4,8 +4,8 @@ export const maxDuration=45;
 const reply=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const str=(v:unknown)=>typeof v==='string'?v.trim():'';
-const num=(v:unknown)=>typeof v==='number'||typeof v==='string'&&/^\\d+$/.test(v)?Number(v):NaN;
-const amountKobo=(v:unknown)=>{if(typeof v!=='number'&&!(typeof v==='string'&&/^\\d+(\\.\\d{1,2})?$/.test(v)))return -1;const n=Number(v)*100;return Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<1e-5?Math.round(n):-1;};
+const num=(v:unknown)=>typeof v==='number'||typeof v==='string'&&/^\d+$/.test(v)?Number(v):NaN;
+const amountKobo=(v:unknown)=>{if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+(\.\d{1,2})?$/.test(v)))return -1;const n=Number(v)*100;return Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<1e-5?Math.round(n):-1;};
 function unwrap(v:unknown){let x=obj(v);for(let i=0;i<4;i++){const next=[x.data,x.result,x.order].map(obj).find(y=>Object.keys(y).length);if(!next)break;x=next;}return x;}
 export async function GET(req:Request){
  const auth=await operator(req);if(!auth)return reply({error:'Not authorized'},403);

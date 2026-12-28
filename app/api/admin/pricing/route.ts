@@ -14,8 +14,11 @@ export async function POST(req:Request){
  const x=await req.json();
  if(!Number.isSafeInteger(x.version)||x.confirm!==true||!(x.global_bps===null||validBps(x.global_bps))||!x.overrides||typeof x.overrides!=='object'||Array.isArray(x.overrides)||!Array.isArray(x.paused))return reply({error:'Invalid pricing settings'},400);
  const allowed=new Set<string>(pricingServices);
- if(Object.entries(x.overrides).some(([s,v])=>!allowed.has(s)||!validBps(v))||x.paused.some((s:unknown)=>typeof s!=='string'||!allowed.has(s)))return reply({error:'Invalid service'},400);
- const r=await auth.db.rpc('sayyeed_update_pricing',{actor_id:auth.uid,expected:x.version,new_global:x.global_bps,new_overrides:x.overrides,new_paused:[...new Set(x.paused)]});
+ // Discard the retired Alrahuz markup key instead of allowing it to reappear.
+ const overrides=Object.fromEntries(Object.entries(x.overrides).filter(([s])=>s!=='Data · Alrahuz'));
+ const paused=[...new Set(x.paused.filter((s:unknown)=>s!=='Data · Alrahuz'))];
+ if(Object.entries(overrides).some(([s,v])=>!allowed.has(s)||!validBps(v))||paused.some((s:unknown)=>typeof s!=='string'||!allowed.has(s)))return reply({error:'Invalid service'},400);
+ const r=await auth.db.rpc('sayyeed_update_pricing',{actor_id:auth.uid,expected:x.version,new_global:x.global_bps,new_overrides:overrides,new_paused:paused});
  if(r.error)return reply({error:'Could not save policy'},503);if(Number(r.data)===0)return reply({error:'Another admin changed pricing. Refresh and try again.'},409);
  return reply({policy:await readPricing(auth.db)});
  }catch{return reply({error:'Unavailable'},503)}

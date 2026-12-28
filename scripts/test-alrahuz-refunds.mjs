@@ -58,7 +58,7 @@ assert.equal(await value('(select count(*)::int from sayyeed_wallet_entries wher
 
 // HTTP 201 with an exact, independently verified ALRAHUZ failed order refunds once.
 const verifiedFailed='55555555-5555-4555-8555-555555555555';
-await db.exec(\`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='\${success}';\`);
+await db.exec(`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='${success}';`);
 assert.equal(await reserve(verifiedFailed),'reserved');
 const verifiedPhone='0801234'+verifiedFailed.slice(-4);
 const verifiedArgs=[verifiedFailed,201,'failed',54321,'SYNTHETIC-FAILED-IDENT',verifiedFailed,1,1,verifiedPhone,1000,'Insufficient balance in bucket'];
@@ -70,13 +70,13 @@ assert.equal(await value('(select provider_http_status from sayyeed_alrahuz_orde
 
 // A mismatched phone/amount/order identity must remain pending and never refund.
 const mismatch='66666666-6666-4666-8666-666666666666';
-await db.exec(\`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='\${verifiedFailed}';\`);
+await db.exec(`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='${verifiedFailed}';`);
 assert.equal(await reserve(mismatch),'reserved');
 const mismatchArgs=[mismatch,201,'failed',54322,'SYNTHETIC-MISMATCH',mismatch,1,1,'08000000000',1000,'failed'];
 assert.equal(await value('sayyeed_alrahuz_fail_verified($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',mismatchArgs),'pending');
 assert.equal(await value('(select state from sayyeed_orders where ref=$1)',[mismatch]),'pending');
 assert.equal(await value('(select count(*)::int from sayyeed_wallet_entries where reference=$1)',['refund:'+mismatch]),0);
-await db.exec(\`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='\${mismatch}';\`);
+await db.exec(`update sayyeed_alrahuz_orders set created_at=now()-interval '2 minutes' where order_ref='${mismatch}';`);
 
 // Duplicate webhook ident is idempotent at the event-table boundary too.
 await db.exec(`insert into sayyeed_alrahuz_webhook_events(ident,mobile_number,amount_kobo,status_hint,customer_ref)

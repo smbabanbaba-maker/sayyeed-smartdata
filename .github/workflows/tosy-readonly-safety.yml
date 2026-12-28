@@ -1,0 +1,28 @@
+name: TOSY read-only safety tests
+on:
+  pull_request:
+    paths:
+      - 'lib/tosy.ts'
+      - 'lib/tosy-catalog.ts'
+      - 'lib/data-store.ts'
+      - 'app/api/checkout/route.ts'
+      - 'app/api/customer-data/offers/route.ts'
+      - 'app/api/service-validation/route.ts'
+      - 'scripts/test-tosy-readonly.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+  push:
+    branches:
+      - main
+      - switch-all-vtu-to-tosy
+jobs:
+  tosy-read-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --experimental-strip-types scripts/test-tosy-readonly.mjs

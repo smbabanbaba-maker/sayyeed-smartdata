@@ -19,10 +19,10 @@ function parse(body:unknown){
  const name=values[0]?.trim();
  return name?{status:'verified' as const,name}:{status:'unavailable' as const};
 }
-async function lookup(host:string,path:string,token:string|undefined){
+async function lookup(path:string,token:string|undefined){
  if(!token)return {status:'unavailable' as const};
  try{
-  const r=await fetch(host+path,{headers:{Authorization:'Token '+token,Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)});
+  const r=await fetch('https://tosyconcept.com'+path,{headers:{Authorization:'Token '+token,Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)});
   if(!r.ok)return {status:'unavailable' as const};
   return parse(await r.json());
  }catch{return {status:'unavailable' as const}}
@@ -35,23 +35,19 @@ export async function POST(req:Request){
   if(error||!user?.email_confirmed_at)return reply('signin',{},401);
   const {kind,provider,recipient,meterType}=await req.json();
   if(typeof provider!=='string'||typeof recipient!=='string'||!/^\d{6,20}$/.test(recipient))return reply('invalid',{},400);
-  let primary:string,fallback:string;
+  let primary:string;
   if(kind==='meter'){
    const disco=tosyDiscos.find(d=>d.name===provider);
    if(!disco||!['Prepaid','Postpaid'].includes(meterType))return reply('invalid',{},400);
    primary=tosyMeterValidation(disco.id,recipient,meterType).path;
-   fallback='/api/validatemeter/?'+new URLSearchParams({meternumber:recipient,disconame:disco.name,mtype:meterType});
   }else if(kind==='cable'){
    const network=provider.toUpperCase().replace(/\s/g,'');
    if(!Object.hasOwn(tosyCableNetworks,network))return reply('invalid',{},400);
    primary=tosySmartcardValidation(network,recipient).path;
-   fallback='/api/validateiuc/?'+new URLSearchParams({smart_card_number:recipient,cablename:network});
   }else return reply('invalid',{},400);
-  // Reuse the existing atomic hourly per-account lookup limit; no user wallet debit.
   const cap=await db.rpc('sayyeed_faiz_claim_lookup',{p_user:user.id});
   if(cap.error||cap.data!==true)return reply(cap.error?'unavailable':'limited',{},cap.error?503:429);
-  const first=await lookup('https://tosyconcept.com',primary,process.env.TOSY_API_KEY);
-  const result=first.status==='unavailable'?await lookup('https://www.alrahuzdata.com.ng',fallback,process.env.ALRAHUZ_API_KEY):first;
+  const result=await lookup(primary,process.env.TOSY_API_KEY);
   return reply(result.status,result.status==='verified'?{name:result.name}:{});
  }catch{return reply('unavailable',{},503)}
 }

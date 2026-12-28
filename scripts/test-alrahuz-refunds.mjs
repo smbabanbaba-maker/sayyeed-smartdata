@@ -28,7 +28,7 @@ values ('${user}','seed-fund','Synthetic test funding',100000);
 set role service_role;`);
 const value=async(sql,params=[]) => (await db.query('select '+sql+' as value',params)).rows[0].value;
 const reserve=async(ref)=>value('sayyeed_alrahuz_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',[
- user,ref,'test-digest','Data','08012345678','MTN',1,1050,1000,10000,1
+ user,ref,'test-digest','Data','0801234'+ref.slice(-4),'MTN',1,1050,1000,10000,1
 ]);
 assert.equal(await reserve(failed),'reserved');
 // A confirmed provider rejection with HTTP 400 refunds once.

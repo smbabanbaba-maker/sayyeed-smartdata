@@ -159,7 +159,8 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
   if(!r.ok){
    const rootReply=row(decoded);
    const rejectionState=str(rootReply.status??rootReply.state??purchase.status??purchase.state).toLowerCase();
-   const rejectionError=str(rootReply.error??rootReply.detail??purchase.error??purchase.detail);
+   const errorText=(value:unknown):string=>typeof value==='string'?value.trim():Array.isArray(value)?value.map(str).filter(Boolean).join('; '):'';
+   const rejectionError=errorText(rootReply.error)||errorText(rootReply.detail)||errorText(purchase.error)||errorText(purchase.detail);
    const explicitReject = r.status===400 && (
     rootReply.status===false || rootReply.success===false ||
     purchase.status===false || purchase.success===false ||
@@ -167,8 +168,8 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
     !!rejectionError
    );
    const providerReason = providerText(
-    str(rootReply.message??rootReply.error??rootReply.detail??rootReply.description??
-        purchase.message??purchase.error??purchase.detail??purchase.description) ||
+    str(rootReply.message??rootReply.detail??rootReply.description??
+        purchase.message??purchase.detail??purchase.description) || rejectionError ||
     'ALRAHUZ rejected the purchase (HTTP '+r.status+').'
    ).slice(0,1000);
    if(explicitReject){

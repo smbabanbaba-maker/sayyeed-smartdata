@@ -1,5 +1,5 @@
 import {tosyDataPlans,verifiedTosy} from './tosy-catalog';
-import {readPricing,dataMarkup,isOpen,priceKobo} from './pricing-policy';
+import {readPricing,dataMarkup,priceKobo} from './pricing-policy';
 import {readTosyWallet} from './tosy';
 import type {admin} from './nomba';
 export type DataSelection='1'|'2';
@@ -15,7 +15,8 @@ export async function dataAvailability(_db:ReturnType<typeof admin>,_fresh=true)
 export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:DataSelection,offlineOnly=false){
  if(offlineOnly)return [];
  const policy=await readPricing(db);
- if(!isOpen(policy,'Data'))return [];
+ // Catalogue visibility is independent of the Admin sales pause. Customers may
+ // browse verified TOSY reference plans while checkout remains fail-closed.
  const bps=dataMarkup(policy);
  return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({
   sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),

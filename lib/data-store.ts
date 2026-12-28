@@ -6,7 +6,6 @@ export type DataSelection='1'|'2';
 type Quote={sku:string;network:string;title:string;price:number;enabled:boolean};
 export function dataQuotesForSelection(quotes:Quote[],_selection?:DataSelection):Quote[]{return quotes;}
 export async function currentDataQuotes(_env=process.env,_now=Date.now(),_fresh=false):Promise<Quote[]>{
- const wallet=await readTosyWallet(false);
  return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),price:priceKobo(p.cost,1100)/100,enabled:false}));
 }
 export async function dataAvailability(_db:ReturnType<typeof admin>,_fresh=true){
@@ -18,7 +17,6 @@ export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:D
  const policy=await readPricing(db);
  if(!isOpen(policy,'Data'))return [];
  const bps=dataMarkup(policy,'tosy');
- const wallet=await readTosyWallet(false);
  return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({
   sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),
   price:priceKobo(p.cost,bps??1100)/100,

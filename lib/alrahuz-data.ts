@@ -92,7 +92,7 @@ async function refundVerifiedProviderFailure(
   provider_order_id:expected.vendorOrderId,provider_ident:ident,
   customer_ref:customerRef,network_id:expected.networkId,plan_id:expected.planId,
   mobile_number:expected.phone,amount_kobo:expected.cost,
-  provider_error:providerText(str(verified.api_response??verified.message??'ALRAHUZ confirmed order status failed.')).slice(0,1000)
+  failure_detail:providerText(str(verified.api_response??verified.message??'ALRAHUZ confirmed order status failed.')).slice(0,1000)
  });
  return !result.error&&result.data==='refunded';
 }

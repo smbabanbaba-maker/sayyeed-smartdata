@@ -31,9 +31,9 @@ assert.deepEqual(faizPurchaseReceipt(airtime,{status:'success',transaction_id:'T
 assert.deepEqual(faizPurchaseReceipt(airtime,{status:'success'},200),{reportedState:'unknown'});
 assert.equal(providerFor('data'),'tosy');
 assert.equal(providerFor('faizdata'),'tosy');
-assert.deepEqual(providerPriority,['tosy','alrahuz']);
+assert.deepEqual(providerPriority,['tosy']);
 for(const service of ['data','faizdata','airtime','cable','electricity','validation'])assert.equal(providerFor(service),'tosy',service);
-for(const service of ['offline','recharge','sms','exam','giftcards','datacard','esim','smile','alpha','kirani','coupon','router','voice','international','airtimecash'])assert.equal(providerFor(service),'alrahuz',service);
+for(const service of ['offline','recharge','sms','exam','giftcards','datacard','esim','smile','alpha','kirani','coupon','router','voice','international','airtimecash'])assert.equal(providerFor(service),'tosy',service);
 for(const service of ['flights','transfer','kyc','virtualcards'])assert.equal(providerFor(service),'pending',service);
 assert.equal(providerFor('funding'),'nomba');
 console.log('Faiz purchase: documented request bodies, Bearer auth, response parsing, invalid input and provider routing passed.');

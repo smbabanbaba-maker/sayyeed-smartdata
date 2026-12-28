@@ -16,6 +16,7 @@ const migrations=[
  '20261228010000_alrahuz_confirmed_400_refunds.sql'
 ];
 for(const name of migrations)await db.exec(fs.readFileSync('supabase/migrations/'+name,'utf8'));
+await db.exec('grant select on all tables in schema public to service_role;');
 const user='11111111-1111-4111-8111-111111111111';
 const failed='22222222-2222-4222-8222-222222222222';
 const uncertain='33333333-3333-4333-8333-333333333333';

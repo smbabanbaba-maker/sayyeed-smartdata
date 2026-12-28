@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node scripts/test-alrahuz-refunds.mjs && node scripts/test-nomba.mjs && node scripts/test-checkout.mjs && node scripts/test-paystack.mjs && node scripts/test-faiz-data.mjs && node scripts/test-faiz-purchase.mjs && node scripts/test-faiz-services.mjs && node scripts/test-faiz-operator.mjs && node scripts/test-faiz-merchant.mjs && node scripts/test-retail-catalog.mjs && node scripts/test-customer-data.mjs && node --experimental-strip-types scripts/test-tosy-readonly.mjs && node --experimental-strip-types scripts/test-tosy-transactions.mjs",
+    "test": "node scripts/test-alrahuz-refunds.mjs && node scripts/test-nomba.mjs && node scripts/test-checkout.mjs && node scripts/test-paystack.mjs && node scripts/test-faiz-data.mjs && node scripts/test-faiz-purchase.mjs && node scripts/test-faiz-services.mjs && node scripts/test-faiz-operator.mjs && node scripts/test-faiz-merchant.mjs && node scripts/test-retail-catalog.mjs && node scripts/test-customer-data.mjs && node --experimental-strip-types scripts/test-tosy-readonly.mjs && node --experimental-strip-types scripts/test-tosy-transactions.mjs && node --experimental-strip-types scripts/test-tosy-naira-prices.mjs",
     "check:tosy": "node scripts/check-tosy.mjs"
   },
   "dependencies": {

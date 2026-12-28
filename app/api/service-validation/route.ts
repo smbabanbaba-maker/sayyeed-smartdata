@@ -15,7 +15,7 @@ function parse(body:unknown){
  }
  const explicit=fields.some(r=>[r.status,r.success,r.valid,r.verified,r.isVerified].some(positive));
  if(!explicit)return {status:'unavailable' as const};
- const values=fields.flatMap(r=>['customer_name','customerName','Customer_Name','CustomerName','name'].map(k=>r[k])).filter((v):v is string=>typeof v==='string'&&v.trim().length>1&&v.trim().length<=120&&!/[<>\\u0000-\\u001f]/.test(v));
+ const values=fields.flatMap(r=>['customer_name','customerName','Customer_Name','CustomerName','name'].map(k=>r[k])).filter((v):v is string=>typeof v==='string'&&v.trim().length>1&&v.trim().length<=120&&!/[<>\u0000-\u001f]/.test(v));
  const name=values[0]?.trim();
  return name?{status:'verified' as const,name}:{status:'unavailable' as const};
 }
@@ -29,19 +29,19 @@ async function lookup(path:string,token:string|undefined){
 }
 export async function POST(req:Request){
  try{
-  const token=req.headers.get('authorization')?.match(/^Bearer (\\S+)$/)?.[1];
+  const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
   if(!token)return reply('signin',{},401);
   const db=admin(),{data:{user},error}=await db.auth.getUser(token);
   if(error||!user?.email_confirmed_at)return reply('signin',{},401);
   const {kind,provider,recipient,meterType}=await req.json();
-  if(typeof provider!=='string'||typeof recipient!=='string'||!/^\\d{6,20}$/.test(recipient))return reply('invalid',{},400);
+  if(typeof provider!=='string'||typeof recipient!=='string'||!/^\d{6,20}$/.test(recipient))return reply('invalid',{},400);
   let primary:string;
   if(kind==='meter'){
    const disco=tosyDiscos.find(d=>d.name===provider);
    if(!disco||!['Prepaid','Postpaid'].includes(meterType))return reply('invalid',{},400);
    primary=tosyMeterValidation(disco.id,recipient,meterType).path;
   }else if(kind==='cable'){
-   const network=provider.toUpperCase().replace(/\\s/g,'');
+   const network=provider.toUpperCase().replace(/\s/g,'');
    if(!Object.hasOwn(tosyCableNetworks,network))return reply('invalid',{},400);
    primary=tosySmartcardValidation(network,recipient).path;
   }else return reply('invalid',{},400);

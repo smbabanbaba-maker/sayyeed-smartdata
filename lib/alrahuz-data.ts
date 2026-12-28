@@ -39,7 +39,7 @@ function findByCustomerRef(value:unknown,customerRef:string):Record<string,unkno
  };
  return visit(value,0);
 }
-const providerText=(value:string)=>value.replace(/(token|authorization|api[_-]?key|secret)\\s*[:=]\\s*["']?[^\\s,"'}]+/gi,'$1=[REDACTED]').slice(0,8000);
+const providerText=(value:string)=>value.replace(/(token|authorization|api[_-]?key|secret)\s*[:=]\s*["']?[^\s,"'}]+/gi,'$1=[REDACTED]').slice(0,8000);
 async function logProvider(db:ReturnType<typeof admin>,orderRef:string,endpoint:string,status:number|null,body:string,parsed:Record<string,unknown>,outcome:string){
  try{
   await db.from('sayyeed_alrahuz_api_logs').insert({

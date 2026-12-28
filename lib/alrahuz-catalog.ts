@@ -34,6 +34,8 @@ export async function loadAlrahuzCatalog(service:string,query:URLSearchParams,ge
    if(str(b.status)!=='active')continue;
    for(const p of rows(b.plans)){
     if(p.is_offline_plan!==true)continue;
+    // These Airtel plans were confirmed unavailable in the supplied ALRAHUZ catalog.
+    if([525,820,817].includes(num(p.id)))continue;
     add([str(p.name),str(p.plan_type??b.plan_type),str(p.validity)].filter(Boolean).join(' · '),str(p.network??b.network)||str(b.name),price(p));
    }
   }

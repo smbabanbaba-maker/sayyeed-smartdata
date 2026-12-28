@@ -70,6 +70,32 @@ async function findAlrahuzOrderByCustomerRef(token:string,customerRef:string,web
  }
  return null;
 }
+async function refundVerifiedProviderFailure(
+ db:ReturnType<typeof admin>,orderRef:string,httpStatus:number,verified:Record<string,unknown>,
+ expected:{networkId:number;planId:number;phone:string;cost:number;vendorOrderId:number}
+):Promise<boolean>{
+ const status=str(verified.Status??verified.status).toLowerCase();
+ const ident=str(verified.ident??verified.reference);
+ const customerRef=str(verified.customer_ref??verified.customerRef);
+ const amount=cents(verified.plan_amount??verified.amount);
+ const exact=status==='failed'
+  &&int(verified.id??verified.order_id??verified.transaction_id)===expected.vendorOrderId
+  &&/^[A-Za-z0-9_-]{1,128}$/.test(ident)
+  &&customerRef===orderRef
+  &&int(verified.network)===expected.networkId
+  &&int(verified.plan)===expected.planId
+  &&str(verified.mobile_number??verified.phone)===expected.phone
+  &&amount===expected.cost;
+ if(!exact)return false;
+ const result=await db.rpc('sayyeed_alrahuz_fail_verified',{
+  r:orderRef,http_status:httpStatus,provider_status:status,
+  provider_order_id:expected.vendorOrderId,provider_ident:ident,
+  customer_ref:customerRef,network_id:expected.networkId,plan_id:expected.planId,
+  mobile_number:expected.phone,amount_kobo:expected.cost,
+  provider_error:providerText(str(verified.api_response??verified.message??'ALRAHUZ confirmed order status failed.')).slice(0,1000)
+ });
+ return !result.error&&result.data==='refunded';
+}
 function validityLabel(v:string,size:string){
  // Normalize only an unqualified duration, never bonus or app-specific terms.
  const cleaned=v.replace(/^=\s*/,'').trim();
@@ -210,6 +236,7 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
      &&int(verified.network)===q.networkId&&int(verified.plan)===q.planId
      &&str(verified.mobile_number??verified.phone)===x.phone
      &&cents(verified.plan_amount??verified.amount)===q.cost;
+    if(matches&&status==='failed'&&await refundVerifiedProviderFailure(db,x.ref,check.status,verified,{networkId:q.networkId,planId:q.planId,phone:x.phone,cost:q.cost,vendorOrderId}))return 'refunded';
     confirmed=matches&&['successful','success'].includes(status);
     outcome='pending_unconfirmed';
    }
@@ -232,6 +259,7 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
     &&int(verified.plan)===q.planId
     &&str(verified.mobile_number??verified.phone)===x.phone
     &&cents(verified.plan_amount??verified.amount)===q.cost;
+   if(matches&&status==='failed'&&await refundVerifiedProviderFailure(db,x.ref,check.status,verified,{networkId:q.networkId,planId:q.planId,phone:x.phone,cost:q.cost,vendorOrderId}))return 'refunded';
    confirmed=matches&&['successful','success'].includes(status);
    outcome='pending_unconfirmed';
   }

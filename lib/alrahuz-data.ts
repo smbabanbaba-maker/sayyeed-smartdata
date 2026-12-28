@@ -157,6 +157,19 @@ export async function orderAlrahuzData(db:ReturnType<typeof admin>,uid:string,di
   const purchaseIdent=str(matchedPurchase.ident??matchedPurchase.reference??purchase.ident??purchase.reference);
   if(/^[A-Za-z0-9_-]{1,128}$/.test(purchaseIdent))reference=purchaseIdent;
   if(!r.ok){
+   const explicitReject = r.status===400 && (
+    purchase.status===false || purchase.success===false ||
+    ['error','failed','failure','rejected'].includes(str(purchase.status).toLowerCase()) ||
+    !!str(purchase.error) || !!str(purchase.detail)
+   );
+   const providerReason = providerText(
+    str(purchase.message??purchase.error??purchase.detail??purchase.description) ||
+    'ALRAHUZ rejected the purchase (HTTP '+r.status+').'
+   ).slice(0,1000);
+   if(explicitReject){
+    const rejected=await db.rpc('sayyeed_alrahuz_fail',{r:x.ref,http_status:r.status,provider_error:providerReason});
+    if(!rejected.error && rejected.data==='refunded')return 'refunded';
+   }
    outcome='review_rejected';
   }else if(!vendorOrderId){
    // ALRAHUZ documents GET /api/data/ as the paginated order history.

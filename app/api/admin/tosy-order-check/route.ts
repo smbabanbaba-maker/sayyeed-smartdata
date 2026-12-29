@@ -7,7 +7,8 @@ const reply=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache
 const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const networkId=(v:string)=>({MTN:1,GLO:2,'9MOBILE':3,AIRTEL:4} as Record<string,number>)[v]??null;
 
-async function inspect(auth:NonNullable<Awaited<ReturnType<typeof operator>>>,ref:string):Promise<Response|{verified:NonNullable<Awaited<ReturnType<typeof getTosyDataTransaction>> extends {ok:true;data:infer T}?T:never>}>{
+type TosyDetail={id:number;ident:string|null;network:number|null;plan:number|null;mobileNumber:string|null;planAmountKobo:number|null;status:'success'|'failed'|'pending'|'unknown'};
+async function inspect(auth:NonNullable<Awaited<ReturnType<typeof operator>>>,ref:string):Promise<Response|{verified:TosyDetail}>{
  const {data:row,error}=await auth.db.from('sayyeed_data_orders')
   .select('order_ref,processor,supplier_cost,provider_order_id,provider_ident,verified_provider_status,verified_at,checked_at,reported_state')
   .eq('order_ref',ref).maybeSingle();

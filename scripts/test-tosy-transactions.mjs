@@ -31,4 +31,11 @@ assert.equal(tosy.normalizeTosyTransactionState('processing'),'pending');
 assert.equal(tosy.normalizeTosyTransactionState('successful'),'success');
 assert.equal(tosy.normalizeTosyTransactionState('mystery'),'unknown');
 assert.equal(tosy.parseTosyDataTransactions({count:1,results:[{id:'bad'}]}),null);
+
+const providerOrder=tosy.parseTosyProviderOrder({data:{id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250.00',Status:'failed'}});
+assert.deepEqual(providerOrder,{id:1429115,ident:'private-ident',network:1,plan:279,mobileNumber:'09000000000',planAmountKobo:25000,status:'failed'});
+assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250.00',Status:'failed'}).id,1429115);
+assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'bad',Status:'failed'}),null);
+assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250.00',Status:'failed',success:false}).id,1429115);
+
 console.log('TOSY transaction read-only tests passed: list, query, auth header, status normalization, and PII omission.');

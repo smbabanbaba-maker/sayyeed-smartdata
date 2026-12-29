@@ -132,6 +132,7 @@ export type TosyProviderOrder = { id:number; ident:string; network:number; plan:
 export function parseTosyProviderOrder(body:unknown):TosyProviderOrder|null {
  if(!object(body))return null;
  const row=object(body.data)?body.data:object(body.result)?body.result:body;
+ if(row.error||row.success===false)return null;
  const id=Number(row.id),network=Number(row.network),plan=Number(row.plan);
  const ident=typeof row.ident==='string'?row.ident.trim():'';
  const mobileNumber=typeof row.mobile_number==='string'?row.mobile_number.trim():'';

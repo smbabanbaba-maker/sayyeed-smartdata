@@ -21,8 +21,8 @@ assert.equal(one.data.status,'failed');
 assert.equal(one.data.plan,279);
 assert.equal(one.data.balanceAfter,'3652.0');
 assert.equal((await tosy.getTosyDataTransaction(-1)).error,'invalid_transaction_id');
-assert.equal(calls.length,3);
-for(const call of calls){
+assert.equal(calls.length,2);
+for(const call of calls.slice(0,2)){
  assert.equal(call.method,'GET');
  assert.equal(call.headers.Authorization,'Token mock-read-only-token');
 }
@@ -36,5 +36,7 @@ assert.equal(tosy.normalizeTosyTransactionState('mystery'),'unknown');
 const mismatch=await tosy.getTosyDataTransaction(1429116);
 assert.equal(mismatch.ok,false,'provider response ID must match the requested transaction');
 assert.equal(mismatch.error,'unexpected_response_schema');
+assert.equal(calls.length,3);
+assert.equal(calls[2].url,'https://tosyconcept.com/api/data/1429116');
 assert.equal(tosy.parseTosyDataTransactions({count:1,results:[{id:'bad'}]}),null);
 console.log('TOSY transaction read-only tests passed: list, query, auth header, status normalization, and PII omission.');

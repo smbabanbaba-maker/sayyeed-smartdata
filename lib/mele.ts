@@ -2,7 +2,7 @@ const BASE='https://api.meledata.ng/api/v1/developer';
 type Obj=Record<string,unknown>;
 const obj=(v:unknown):v is Obj=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const key=()=>process.env.MELE_API_KEY?.trim()||'';
-function headers(){const k=key();if(!k)throw new Error('MELE_NOT_CONFIGURED');return {Authorization:'Token '+k,Accept:'application/json','Content-Type':'application/json'};}
+function headers(){const k=key();if(!k)throw new Error('MELE_NOT_CONFIGURED');return {Authorization:'Bearer '+k,Accept:'application/json','Content-Type':'application/json'};}
 async function request(path:string,method:'GET'|'POST'='GET',body?:unknown){
  const r=await fetch(BASE+path,{method,headers:headers(),...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
  const raw=await r.text();let parsed:unknown=null;

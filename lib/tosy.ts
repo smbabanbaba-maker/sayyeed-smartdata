@@ -139,7 +139,7 @@ export function parseTosyProviderOrder(body:unknown):TosyProviderOrder|null {
  const amount=row.plan_amount;
  if(!Number.isSafeInteger(id)||id<=0||!/^[-A-Za-z0-9_]{1,128}$/.test(ident)||!Number.isSafeInteger(network)||network<=0||!Number.isSafeInteger(plan)||plan<=0||!/^0[789]\d{9}$/.test(mobileNumber))return null;
  const amountText=typeof amount==='number'?String(amount):typeof amount==='string'?amount.trim():'';
- if(!/^\d+(?:\\.\d{1,2})?$/.test(amountText))return null;
+ if(!/^\d+(?:\.\d{1,2})?$/.test(amountText))return null;
  const planAmountKobo=Math.round(Number(amountText)*100);
  if(!Number.isSafeInteger(planAmountKobo)||planAmountKobo<=0||Math.abs(Number(amountText)*100-planAmountKobo)>0.00001)return null;
  return {id,ident,network,plan,mobileNumber,planAmountKobo,status:normalizeTosyTransactionState(row.Status??row.status)};

@@ -142,7 +142,7 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  const row=object(raw)&&object(raw.data)?raw.data:raw;
  const providerId=object(row)&&Number.isSafeInteger(Number(row.id))&&Number(row.id)>0?Number(row.id):undefined;
  const state=object(row)&&(typeof row.Status==='string'||typeof row.status==='string')?String(row.Status??row.status).slice(0,32):'unknown';
- const reportedState=/^(success|successful|failed|fail|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
+ const reportedState=/^(success|successful|failed|fail|refunded|refund|pending|processing)$/i.test(state)?state.toLowerCase():'unknown';
  const messageCandidates:string[]=[];
  const collectMessages=(value:unknown,depth=0,key='')=>{
   if(depth>5||value===null||value===undefined)return;

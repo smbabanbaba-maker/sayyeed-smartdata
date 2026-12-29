@@ -109,7 +109,10 @@ export async function getTosyDataTransaction(id:number){
   balanceBefore:typeof row.balance_before==='string'||typeof row.balance_before==='number'?String(row.balance_before):null,
   balanceAfter:typeof row.balance_after==='string'||typeof row.balance_after==='number'?String(row.balance_after):null,
   planName:typeof row.plan_name==='string'?row.plan_name:null,
-  planAmount:typeof row.plan_amount==='string'||typeof row.plan_amount==='number'?String(row.plan_amount):null
+  planAmount:typeof row.plan_amount==='string'||typeof row.plan_amount==='number'?String(row.plan_amount):null,
+  planAmountKobo:(()=>{const value=typeof row.plan_amount==='number'?String(row.plan_amount):typeof row.plan_amount==='string'?row.plan_amount.trim():'';if(!/^\\d+(?:\\.\\d{1,2})?$/.test(value))return null;const n=Number(value)*100;return Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<0.00001?Math.round(n):null;})(),
+  ident:typeof row.ident==='string'&&/^[-A-Za-z0-9_]{1,128}$/.test(row.ident.trim())?row.ident.trim():null,
+  mobileNumber:typeof row.mobile_number==='string'&&/^0[789]\\d{9}$/.test(row.mobile_number.trim())?row.mobile_number.trim():null
  }};
 }
 

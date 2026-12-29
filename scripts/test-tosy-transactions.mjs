@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 process.env.TOSY_API_KEY='mock-read-only-token';
 const calls=[];
@@ -47,4 +48,15 @@ assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',netwo
 assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250.00',Status:'failed',success:false}),null);
 assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250',Status:'success'}).planAmountKobo,25000);
 
+const adminCheck=fs.readFileSync('app/api/admin/tosy-order-check/route.ts','utf8');
+assert.ok(adminCheck.includes('operator(req)'),'TOSY verification must be owner-only');
+assert.ok(adminCheck.includes('v.ident===row.provider_ident'));
+assert.ok(adminCheck.includes('v.mobileNumber===order.phone'));
+assert.ok(adminCheck.includes('v.planAmountKobo===Number(row.supplier_cost)'));
+assert.ok(adminCheck.includes("rpc('sayyeed_tosy_verify_and_settle'"));
+const migration=fs.readFileSync('supabase/migrations/20261229120000_tosy_admin_verified_pilot.sql','utf8');
+assert.ok(migration.includes('sayyeed_tosy_start_submission'));
+assert.ok(migration.includes('sayyeed_tosy_attach_provider'));
+assert.ok(migration.includes('sayyeed_tosy_verify_and_settle'));
+assert.ok(migration.includes('launch.verified_at is null'));
 console.log('TOSY transaction read-only tests passed: list, query, auth header, status normalization, and PII omission.');

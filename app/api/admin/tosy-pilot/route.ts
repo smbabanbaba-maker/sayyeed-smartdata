@@ -12,6 +12,27 @@ const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{
 const phoneOK=(v:unknown)=>typeof v==='string'&&/^0[789]\\d{9}$/.test(v);
 const networkId=1;
 
+export async function GET(req:Request){
+ const auth=await operator(req);
+ if(!auth)return reply({error:'Not authorized'},403);
+ try{
+  const [policy,liveBalance]=await Promise.all([readPricing(auth.db),readTosyWallet(true)]);
+  const plan=tosyDataPlans.find(p=>p.id===208&&p.network==='MTN');
+  if(!plan)return reply({state:'unavailable',message:'Allowlisted TOSY plan is missing.'},503);
+  const supplierKobo=plan.cost*100;
+  const retailKobo=priceKobo(supplierKobo,dataMarkup(policy));
+  const enabled=process.env.TOSY_ADMIN_PILOT_ENABLED==='true';
+  const policyOpen=isOpen(policy,'Data · TOSY');
+  return reply({
+   state:enabled&&policyOpen&&liveBalance!==null&&liveBalance>=supplierKobo?'ready':'not_ready',
+   pilot_enabled:enabled,provider_configured:!!process.env.TOSY_API_KEY,
+   policy_open:policyOpen,provider_wallet_kobo:liveBalance,
+   plan:{id:208,network:'MTN',size:plan.size,validity:plan.validity,supplier_cost_kobo:supplierKobo,retail_price_kobo:retailKobo},
+   purchase_performed:false,wallet_changed:false
+  });
+ }catch{return reply({state:'unavailable',purchase_performed:false,wallet_changed:false},503);}
+}
+
 export async function POST(req:Request){
  const auth=await operator(req);
  if(!auth)return reply({error:'Not authorized'},403);

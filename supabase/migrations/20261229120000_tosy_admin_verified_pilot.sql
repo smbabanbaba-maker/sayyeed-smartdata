@@ -9,6 +9,9 @@ alter table public.sayyeed_data_orders
 create unique index if not exists sayyeed_data_tosy_provider_order_id_uq
   on public.sayyeed_data_orders(provider_order_id)
   where processor='tosy' and provider_order_id is not null;
+create unique index if not exists sayyeed_data_tosy_provider_ident_uq
+  on public.sayyeed_data_orders(provider_ident)
+  where processor='tosy' and provider_ident is not null;
 
 create or replace function public.sayyeed_tosy_start_submission(r uuid)
 returns boolean language plpgsql security invoker set search_path='' as $$

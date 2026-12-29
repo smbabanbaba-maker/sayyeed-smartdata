@@ -19,7 +19,7 @@ async function inspect(auth:NonNullable<Awaited<ReturnType<typeof operator>>>,re
   .select('service,phone,network,plan,state').eq('ref',ref).maybeSingle();
  if(orderError||!order||order.service!=='Data')return reply({error:'Matching data order not found'},404);
  const result=await getTosyDataTransaction(Number(row.provider_order_id));
- if(!result.ok)return reply({state:'pending',verified:false,message:'TOSY detail lookup is unavailable. No wallet change was made.'},202);
+ if(result.ok===false)return reply({state:'pending',verified:false,message:'TOSY detail lookup is unavailable. No wallet change was made.'},202);
  const v=result.data;
  const exact=v.id===Number(row.provider_order_id)
   &&v.ident===row.provider_ident
@@ -43,8 +43,9 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  const auth=await operator(req);if(!auth)return reply({error:'Not authorized'},403);
  let body:unknown;try{body=await req.json();}catch{return reply({error:'Invalid request'},400);}
- const ref=body&&typeof body==='object'?(body as Record<string,unknown>).ref:'';
- if(!uuid(ref))return reply({error:'Invalid order reference'},400);
+ const refValue=body&&typeof body==='object'?(body as Record<string,unknown>).ref:'';
+ if(!uuid(refValue))return reply({error:'Invalid order reference'},400);
+ const ref=refValue as string;
  const checked=await inspect(auth,ref);
  if(checked.response)return checked.response;
  if(!['success','failed','pending','unknown'].includes(checked.verified.status))return reply({state:'review',verified:false},409);

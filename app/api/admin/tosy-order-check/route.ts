@@ -45,10 +45,11 @@ export async function POST(req:Request){
  const auth=await operator(req);if(!auth)return reply({error:'Not authorized'},403);
  let body:unknown;try{body=await req.json();}catch{return reply({error:'Invalid request'},400);}
  const x=body&&typeof body==='object'?body as Record<string,unknown>:{};
- const ref=x.ref,providerId=typeof x.provider_id==='number'?x.provider_id:typeof x.provider_id==='string'&&/^\\d+$/.test(x.provider_id)?Number(x.provider_id):NaN;
+ const ref=x.ref,providerId=typeof x.provider_id==='number'?x.provider_id:typeof x.provider_id==='string'&&/^\d+$/.test(x.provider_id)?Number(x.provider_id):NaN;
  const ident=typeof x.ident==='string'?x.ident.trim():'';
  if(!uuid(ref)||!Number.isSafeInteger(providerId)||providerId<=0||!/^[-A-Za-z0-9_]{1,128}$/.test(ident))
   return reply({error:'A valid order reference, provider ID and ident are required.'},400);
+ const orderRef=ref as string;
  const {data:row,error}=await auth.db.from('sayyeed_data_orders')
   .select('order_ref,processor,supplier_cost,provider_order_id,provider_ident,checked_at')
   .eq('order_ref',orderRef).maybeSingle();

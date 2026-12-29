@@ -4,6 +4,7 @@ const calls=[];
 globalThis.fetch=async (url,init={})=>{
  calls.push({url:String(url),method:init.method||'GET',headers:init.headers||{}});
  if(String(url).endsWith('/api/data/1429115'))return Response.json({id:1429115,network:1,ident:'private-ident',balance_before:'3902.0',balance_after:'3652.0',mobile_number:'09000000000',plan:279,Status:'failed',plan_name:'500.0MB',plan_amount:'250.0'});
+ if(String(url).endsWith('/api/data/1429116'))return Response.json({id:1429115,network:1,Status:'failed'});
  return Response.json({count:1,next:null,previous:null,results:[{id:1429115,network:1,ident:'private-ident',balance_before:'3902.0',balance_after:'3652.0',mobile_number:'09000000000',plan:279,Status:'failed',plan_name:'500.0MB',plan_amount:'250.0'}]});
 };
 const tosy=await import('../lib/tosy.ts');
@@ -21,7 +22,7 @@ assert.equal(one.data.plan,279);
 assert.equal(one.data.balanceAfter,'3652.0');
 assert.equal((await tosy.getTosyDataTransaction(-1)).error,'invalid_transaction_id');
 assert.equal(calls.length,2);
-for(const call of calls){
+for(const call of calls.slice(0,2)){
  assert.equal(call.method,'GET');
  assert.equal(call.headers.Authorization,'Token mock-read-only-token');
 }
@@ -29,6 +30,13 @@ assert.equal(calls[0].url,'https://tosyconcept.com/api/data/');
 assert.equal(calls[1].url,'https://tosyconcept.com/api/data/1429115');
 assert.equal(tosy.normalizeTosyTransactionState('processing'),'pending');
 assert.equal(tosy.normalizeTosyTransactionState('successful'),'success');
+assert.equal(tosy.normalizeTosyTransactionState('refunded'),'refunded');
+assert.equal(tosy.normalizeTosyTransactionState('refund'),'refunded');
 assert.equal(tosy.normalizeTosyTransactionState('mystery'),'unknown');
+const mismatch=await tosy.getTosyDataTransaction(1429116);
+assert.equal(mismatch.ok,false,'provider response ID must match the requested transaction');
+assert.equal(mismatch.error,'unexpected_response_schema');
+assert.equal(calls.length,3);
+assert.equal(calls[2].url,'https://tosyconcept.com/api/data/1429116');
 assert.equal(tosy.parseTosyDataTransactions({count:1,results:[{id:'bad'}]}),null);
 console.log('TOSY transaction read-only tests passed: list, query, auth header, status normalization, and PII omission.');

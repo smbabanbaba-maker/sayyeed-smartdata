@@ -1,5 +1,5 @@
 'use client';
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import {supabase} from './account';
 
 type Readiness={
@@ -21,7 +21,7 @@ export default function TosyAdminPilot(){
   finally{setBusy(false);}
  },[token]);
  useEffect(()=>{void refresh()},[refresh]);
- const purchase=async(e:React.FormEvent)=>{
+ const purchase=async(e:FormEvent)=>{
   e.preventDefault();
   if(!ready||ready.state!=='ready'||busy)return;
   if(!window.confirm('This sends one real MTN 500MB TOSY order and reserves the displayed amount from your wallet. Continue only if you approve this live test.'))return;

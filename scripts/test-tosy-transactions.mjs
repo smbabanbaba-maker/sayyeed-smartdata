@@ -24,6 +24,9 @@ assert.equal(one.ok,true);
 assert.equal(one.data.status,'failed');
 assert.equal(one.data.plan,279);
 assert.equal(one.data.balanceAfter,'3652.0');
+assert.equal(one.data.ident,'private-ident');
+assert.equal(one.data.mobileNumber,'09000000000');
+assert.equal(one.data.planAmountKobo,25000);
 assert.equal((await tosy.getTosyDataTransaction(-1)).error,'invalid_transaction_id');
 assert.equal(calls.length,2);
 for(const call of calls){

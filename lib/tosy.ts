@@ -89,14 +89,14 @@ async function tosyRead(path:string){
 }
 export async function getTosyDataTransactions(){
  const result=await tosyRead('/api/data/');
- if(!result.ok)return result;
+ if(result.ok===false)return {ok:false as const,error:result.error,...('http' in result?{http:result.http}:{})};
  const parsed=parseTosyDataTransactions(result.body);
  return parsed?{ok:true as const,http:result.http,data:parsed}:{ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
 }
 export async function getTosyDataTransaction(id:number){
  if(!Number.isSafeInteger(id)||id<=0)return {ok:false as const,error:'invalid_transaction_id' as const};
  const result=await tosyRead(tosyQueryPath('data',id));
- if(!result.ok)return result;
+ if(result.ok===false)return {ok:false as const,error:result.error,...('http' in result?{http:result.http}:{})};
  if(!object(result.body))return {ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
  const row=object(result.body.data)?result.body.data:result.body;
  const providerId=Number(row.id);
@@ -109,7 +109,10 @@ export async function getTosyDataTransaction(id:number){
   balanceBefore:typeof row.balance_before==='string'||typeof row.balance_before==='number'?String(row.balance_before):null,
   balanceAfter:typeof row.balance_after==='string'||typeof row.balance_after==='number'?String(row.balance_after):null,
   planName:typeof row.plan_name==='string'?row.plan_name:null,
-  planAmount:typeof row.plan_amount==='string'||typeof row.plan_amount==='number'?String(row.plan_amount):null
+  planAmount:typeof row.plan_amount==='string'||typeof row.plan_amount==='number'?String(row.plan_amount):null,
+  planAmountKobo:(()=>{const value=typeof row.plan_amount==='number'?String(row.plan_amount):typeof row.plan_amount==='string'?row.plan_amount.trim():'';if(!/^\d+(?:\.\d{1,2})?$/.test(value))return null;const n=Number(value)*100;return Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<0.00001?Math.round(n):null;})(),
+  ident:typeof row.ident==='string'&&/^[-A-Za-z0-9_]{1,128}$/.test(row.ident.trim())?row.ident.trim():null,
+  mobileNumber:typeof row.mobile_number==='string'&&/^0[789]\d{9}$/.test(row.mobile_number.trim())?row.mobile_number.trim():null
  }};
 }
 
@@ -128,13 +131,29 @@ export const TOSY_PILOT_PLAN_ID=208;
 export const TOSY_PILOT_RETAIL=218;
 export function tosyPilotAllowed(_userId:string) {return false;}
 export async function submitTosyPilot(phone:string,ported:boolean) {return submitTosyData('MTN',phone,TOSY_PILOT_PLAN_ID,ported)}
+export type TosyProviderOrder = { id:number; ident:string; network:number; plan:number; mobileNumber:string; planAmountKobo:number; status:TosyTransactionState };
+export function parseTosyProviderOrder(body:unknown):TosyProviderOrder|null {
+ if(!object(body))return null;
+ const row=object(body.data)?body.data:object(body.result)?body.result:body;
+ if(row.error||row.success===false)return null;
+ const id=Number(row.id),network=Number(row.network),plan=Number(row.plan);
+ const ident=typeof row.ident==='string'?row.ident.trim():'';
+ const mobileNumber=typeof row.mobile_number==='string'?row.mobile_number.trim():'';
+ const amount=row.plan_amount;
+ if(!Number.isSafeInteger(id)||id<=0||!/^[-A-Za-z0-9_]{1,128}$/.test(ident)||!Number.isSafeInteger(network)||network<=0||!Number.isSafeInteger(plan)||plan<=0||!/^0[789]\d{9}$/.test(mobileNumber))return null;
+ const amountText=typeof amount==='number'?String(amount):typeof amount==='string'?amount.trim():'';
+ if(!/^\d+(?:\.\d{1,2})?$/.test(amountText))return null;
+ const planAmountKobo=Math.round(Number(amountText)*100);
+ if(!Number.isSafeInteger(planAmountKobo)||planAmountKobo<=0||Math.abs(Number(amountText)*100-planAmountKobo)>0.00001)return null;
+ return {id,ident,network,plan,mobileNumber,planAmountKobo,status:normalizeTosyTransactionState(row.Status??row.status)};
+}
 export async function submitTosyData(network:string,phone:string,planId:number,ported:boolean) {
  const req=tosyDataRequest(network,phone,planId,ported);
  const key=process.env.TOSY_API_KEY;
  if(!key)throw Error('TOSY_API_KEY is not configured in the production environment.');
  let res:Response;
  try{res=await fetch(HOST+req.path,{method:req.method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{Authorization:'Token '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(req.body)})}
- catch(error){return {http:0,providerId:undefined,reportedState:'unknown',errorCode:'network_or_timeout' as const,providerErrorDetail:error instanceof Error?error.message.replace(/[\\r\\n\\t]+/g,' ').slice(0,160):'Network request failed or timed out.'}}
+ catch(error){return {http:0,providerId:undefined,providerOrder:null,reportedState:'unknown',errorCode:'network_or_timeout' as const,providerErrorDetail:error instanceof Error?error.message.replace(/[\\r\\n\\t]+/g,' ').slice(0,160):'Network request failed or timed out.'}}
  const rawText=(await res.text().catch(()=>'' )).slice(0,4000);
  let raw:unknown=null;
  try{raw=rawText?JSON.parse(rawText):null}catch{raw=null}
@@ -155,7 +174,7 @@ export async function submitTosyData(network:string,phone:string,planId:number,p
  if(typeof rawText==='string'&&!raw&&rawText.trim())messageCandidates.push(rawText.trim());
  const safeMessage=messageCandidates[0]?.replace(/[\r\n\t]+/g,' ').replace(/(?:Bearer|Token)\s+[^\s]+/gi,'[redacted]').replace(/\b0[789]\d{9}\b/g,'[phone]').replace(/https?:\/\/[^\s]+/gi,'[url]').slice(0,200);
  const stableErrorCode=!res.ok?'provider_http_error':!object(row)||row.error||row.success===false?'provider_error':state==='unknown'?'missing_status':!providerId?'missing_provider_reference':reportedState==='unknown'?'unknown_status':null;
- return {http:res.status,providerId,reportedState,errorCode:stableErrorCode,providerErrorDetail:safeMessage??null};
+ return {http:res.status,providerId,providerOrder:parseTosyProviderOrder(raw),reportedState,errorCode:stableErrorCode,providerErrorDetail:safeMessage??null};
 }
 export function parseTosyWallet(body:unknown):number|null{
  if(!object(body)||body.error||body.status==='error'||body.success===false)return null;

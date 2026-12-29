@@ -70,8 +70,8 @@ assert.ok(pilot.includes("createHmac('sha256'"),'TOSY pilot must verify the ente
 assert.ok(pilot.includes("rpc('sayyeed_tosy_reserve'"),'TOSY pilot must reserve wallet atomically');
 assert.ok(pilot.includes('getTosyDataTransaction'),'TOSY purchase must verify provider detail before settlement');
 assert.ok(pilot.includes('v.ident'),'TOSY provider ident must be checked');
-assert.ok(pilot.includes('v.mobileNumber===x.phone'),'TOSY beneficiary phone must be checked');
-assert.ok(pilot.includes('v.planAmountKobo===supplierKobo'),'TOSY supplier amount must be checked');
+assert.ok(pilot.includes('v.mobileNumber!==x.phone'),'TOSY beneficiary phone mismatch must block settlement');
+assert.ok(pilot.includes('v.planAmountKobo!==supplierKobo'),'TOSY supplier amount mismatch must block settlement');
 const reserveMigration=fs.readFileSync('supabase/migrations/20261229130000_tosy_admin_pilot_reserve.sql','utf8');
 assert.ok(reserveMigration.includes("n<>'MTN' or b<>208 or c<>13800"),'TOSY pilot must enforce exact allowlisted plan and supplier cost');
 assert.ok(reserveMigration.includes('grant execute on function public.sayyeed_tosy_reserve'),'reserve RPC must be service-role only');

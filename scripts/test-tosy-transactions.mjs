@@ -75,6 +75,9 @@ assert.ok(pilot.includes('v.planAmountKobo!==supplierKobo'),'TOSY supplier amoun
 const reserveMigration=fs.readFileSync('supabase/migrations/20261229130000_tosy_admin_pilot_reserve.sql','utf8');
 assert.ok(reserveMigration.includes("n<>'MTN' or b<>208 or c<>13800"),'TOSY pilot must enforce exact allowlisted plan and supplier cost');
 assert.ok(reserveMigration.includes('grant execute on function public.sayyeed_tosy_reserve'),'reserve RPC must be service-role only');
+const legacyClose=fs.readFileSync('supabase/migrations/20261229140000_close_refunded_tosy_legacy_orders.sql','utf8');
+assert.ok(legacyClose.includes("o.state='refunded'"));
+assert.ok(legacyClose.includes(")=1"),'legacy closure must require exactly one matching refund ledger entry');
 const checkout=fs.readFileSync('app/api/checkout/route.ts','utf8');
 assert.ok(checkout.includes("status:'disabled'")&&checkout.includes('tosy_checkout_not_ready'),'customer checkout must remain disabled');
 const migration=fs.readFileSync('supabase/migrations/20261229120000_tosy_admin_verified_pilot.sql','utf8');

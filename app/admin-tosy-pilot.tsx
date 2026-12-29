@@ -75,7 +75,7 @@ export default function TosyAdminPilot(){
     <label>MTN phone number<input value={phone} onChange={e=>setPhone(e.target.value.replace(/[^0-9]/g,'').slice(0,11))} inputMode="numeric" placeholder="08012345678" required pattern="0[789][0-9]{9}"/></label>
     <label>4-digit transaction PIN<input value={pin} onChange={e=>setPin(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} inputMode="numeric" type="password" autoComplete="off" required pattern="[0-9]{4}"/></label>
     <label className="ao-tosy-check"><input type="checkbox" checked={ported} onChange={e=>setPorted(e.target.checked)}/> Number is ported</label>
-    <button className="primary" disabled={busy||ready?.state!=='ready'||!/^0[789][0-9]{9}$/.test(phone)||!/^\\d{4}$/.test(pin)}>Submit one MTN 500MB test</button>
+    <button className="primary" disabled={busy||ready?.state!=='ready'||!/^0[789][0-9]{9}$/.test(phone)||!/^\d{4}$/.test(pin)}>Submit one MTN 500MB test</button>
     {ref&&<small>Keep this order reference for checking: {ref}</small>}
    </form>
   </div>

@@ -23,7 +23,7 @@ export async function GET(req:Request){
       getTosyDataTransaction(id),
       readTosyWallet(true)
     ]);
-    if(!transaction.ok)return reply({
+    if(!('data' in transaction))return reply({
       purchaseEnabled:false,
       readOnly:true,
       transaction:{status:'unavailable',error:transaction.error},

@@ -96,6 +96,28 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
   const refundRefs = new Set(rows.filter(e=>e.reference.startsWith('refund:')).map(e=>e.reference.slice('refund:'.length)));
   const isRefunded = (entry:Entry) => entry.reference.startsWith('order:') && refundRefs.has(entry.reference.slice('order:'.length));
 
+  async function loadAllOlder() {
+    if (busy || end || !rows.length) return;
+    setBusy(true); setFailed(false);
+    try {
+      let cursor = rows[rows.length - 1].id;
+      const collected: Entry[] = [];
+      let finished = false;
+      // Walk the existing keyset-paginated wallet RPC; never skip or duplicate entries.
+      while (!finished) {
+        const result = await supabase().rpc('sayyeed_wallet_summary', { before_id: cursor });
+        if (result.error) throw result.error;
+        const page = ((result.data as Snapshot).entries || []).map(e=>({...e,description:retailDescription(e.description),reference:/^(?:paystack|nomba|faiz|tosy|bilal):/i.test(e.reference)?e.id:e.reference}));
+        if (!page.length) { finished = true; break; }
+        collected.push(...page);
+        cursor = page[page.length - 1].id;
+        finished = page.length < 25;
+      }
+      setOlder(previous => [...previous, ...collected]);
+      setEnd(true);
+    } catch { setFailed(true); } finally { setBusy(false); }
+  }
+
   async function loadMore() {
     setBusy(true); setFailed(false);
     try {
@@ -175,6 +197,6 @@ export function WalletHistory({ wallet, full = false }: { wallet: ReturnType<typ
       <span className="wallet-recent-amount"><strong>{received?'+':''}{naira(entry.amount_kobo)}</strong><small>{received?(entry.reference.startsWith('refund:')?'Refund':'Received'):(isRefunded(entry)?'Refunded':'Paid')}</small></span>
     </button>;
   })}</div>}{full&&tab==='History'&&visible.map(entry => {const incoming=BigInt(entry.amount_kobo)>BigInt(0);return <div className={"sdwalletrow sdwalletrow-digital "+(incoming?"is-credit":"is-debit")} key={entry.id}><span className="sdwalletrow-icon">{incoming?"↙":"↗"}</span><span className="sdwalletrow-main"><strong>{entry.description}</strong><small>{new Date(entry.created_at).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Lagos"})} · {new Date(entry.created_at).toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"})}</small><small className="sdwalletrow-reference">Ref: {entry.reference}</small></span><strong className="sdwalletrow-amount">{privateMode?"₦ •••••":(incoming?"+":"−")+naira(entry.amount_kobo.replace(/^-/,""))}</strong><details><summary>Details</summary><p>Reference: {entry.reference}</p><p>Date: {new Date(entry.created_at).toLocaleString("en-NG",{timeZone:"Africa/Lagos"})}</p><p>Direction: {incoming?"Credit":"Debit"}</p><button type="button" disabled={privateMode} onClick={()=>receipt(entry)}>View receipt</button></details></div>})}
-    {full && rows.length >= 25 && !end && <button disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'Load older transactions'}</button>}
+    {full && rows.length >= 25 && !end && <div className="sdwallet-history-pagination"><button disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'Load 25 older transactions'}</button><button disabled={busy} onClick={loadAllOlder}>{busy ? 'Loading…' : 'Search all older transactions (including refunds)'}</button></div>}
     {failed && <p role="status">Unable to load older transactions. Try again.</p>}{full&&!privateMode&&reportOpen&&<FinancialReport entries={visible} period={([["all","All time"],["day","Today"],["week","Last 7 days"],["month","This month"],["year","This year"]].find(([v])=>v===period)?.[1]||period)+(calendarDay?" · "+calendarDay:"")+(direction!=="all"?" · "+(direction==="in"?"Money in":"Money out"):"")+(query?" · Search filtered":"")} complete={complete} balance={wallet.balance} close={()=>setReportOpen(false)}/>} {!privateMode&&selectedReceipt&&<Receipt description={selectedReceipt.description} reference={selectedReceipt.reference} date={new Date(selectedReceipt.created_at).toLocaleString('en-NG')} amount={naira(selectedReceipt.amount_kobo)} direction={BigInt(selectedReceipt.amount_kobo)>BigInt(0)?'Credit':'Debit'} close={()=>setSelectedReceipt(null)}/>}</div>;
 }

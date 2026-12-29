@@ -119,3 +119,8 @@
 @media(max-width:900px){
  .shell.innerpage.refmode.adminview:not(.walletview)>main{background:linear-gradient(145deg,#3b000f,#8b0025 60%,#510014)!important}
 }
+
+
+.ao-tosy-pilot{display:grid;gap:16px;min-width:0}.ao-tosy-pilot .ao-surface{display:grid;gap:12px}.ao-tosy-pilot p{font-size:13px;line-height:1.5;margin:0}.ao-tosy-form{display:grid;gap:12px;max-width:560px}.ao-tosy-form label,.ao-tosy-pilot> .ao-surface>label{display:grid;gap:5px}.ao-tosy-form input:not([type=checkbox]),.ao-tosy-pilot> .ao-surface>label input{width:100%;border:1px solid #d1d1d1;border-radius:10px;padding:11px;background:#fff;color:#171717;box-sizing:border-box}.ao-tosy-form .ao-tosy-check{display:flex;align-items:center;gap:8px}.ao-tosy-form .ao-tosy-check input{width:auto}.ao-tosy-form button,.ao-tosy-pilot .ao-presets button{width:auto!important;min-width:180px}.ao-tosy-pilot .ao-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.ao-tosy-pilot .ao-head{align-items:flex-start;flex-wrap:wrap}.ao-tosy-pilot .ao-grid{grid-template-columns:1fr 1fr}.ao-tosy-form button,.ao-tosy-pilot .ao-presets button{width:100%!important}}
+.shell.refmode.adminview .ao-tosy-pilot .ao-surface{background:#fff!important;border-color:#ddd!important;color:#171717!important}.shell.refmode.adminview .ao-tosy-pilot input{background:#fff!important;color:#111!important;border-color:#d1d1d1!important}

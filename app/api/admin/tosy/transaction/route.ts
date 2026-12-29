@@ -15,7 +15,7 @@ export async function GET(req:Request){
     const auth=await operator(req);
     if(!auth)return reply({error:'Not authorized.'},403);
     const raw=new URL(req.url).searchParams.get('id');
-    if(!raw||!/^\\d{1,16}$/.test(raw))return reply({error:'A valid TOSY transaction ID is required.'},400);
+    if(!raw||!/^\d{1,16}$/.test(raw))return reply({error:'A valid TOSY transaction ID is required.'},400);
     const id=Number(raw);
     if(!Number.isSafeInteger(id)||id<=0)return reply({error:'Invalid transaction ID.'},400);
 

@@ -43,18 +43,35 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  const auth=await operator(req);if(!auth)return reply({error:'Not authorized'},403);
  let body:unknown;try{body=await req.json();}catch{return reply({error:'Invalid request'},400);}
- const refValue=body&&typeof body==='object'?(body as Record<string,unknown>).ref:'';
- if(!uuid(refValue))return reply({error:'Invalid order reference'},400);
- const ref=refValue as string;
- const checked=await inspect(auth,ref);
- if(checked.response)return checked.response;
- if(!['success','failed','pending','unknown'].includes(checked.verified.status))return reply({state:'review',verified:false},409);
- if(checked.verified.status==='pending'||checked.verified.status==='unknown')return reply({state:'pending',verified:true},202);
+ const x=body&&typeof body==='object'?body as Record<string,unknown>:{};
+ const ref=x.ref,providerId=typeof x.provider_id==='number'?x.provider_id:typeof x.provider_id==='string'&&/^\\d+$/.test(x.provider_id)?Number(x.provider_id):NaN;
+ const ident=typeof x.ident==='string'?x.ident.trim():'';
+ if(!uuid(ref)||!Number.isSafeInteger(providerId)||providerId<=0||!/^[-A-Za-z0-9_]{1,128}$/.test(ident))
+  return reply({error:'A valid order reference, provider ID and ident are required.'},400);
+ const {data:row,error}=await auth.db.from('sayyeed_data_orders')
+  .select('order_ref,processor,supplier_cost,provider_order_id,provider_ident,checked_at')
+  .eq('order_ref',ref).maybeSingle();
+ if(error||!row||row.processor!=='tosy')return reply({error:'TOSY order not found'},404);
+ if(row.checked_at)return reply({state:'closed',verified:true},409);
+ const {data:order,error:orderError}=await auth.db.from('sayyeed_orders')
+  .select('service,phone,network,plan,state').eq('ref',ref).maybeSingle();
+ if(orderError||!order||order.service!=='Data'||order.state!=='pending')return reply({error:'Order is not pending TOSY data'},409);
+ const detail=await getTosyDataTransaction(providerId);
+ if(detail.ok===false)return reply({state:'pending',verified:false,message:'TOSY detail lookup is unavailable. No wallet change was made.'},202);
+ const v=detail.data;
+ const expectedNetwork=networkId(order.network);
+ const exact=v.id===providerId&&v.ident===ident&&v.network===expectedNetwork
+  &&v.plan===Number(order.plan)&&v.mobileNumber===order.phone
+  &&v.planAmountKobo===Number(row.supplier_cost);
+ if(!exact)return reply({state:'review',verified:false,message:'Provider identity, phone, network, plan or amount did not match. No wallet change was made.'},409);
+ const attached=await auth.db.rpc('sayyeed_tosy_attach_provider',{r:ref,provider_id:providerId,ident});
+ if(attached.error||!['attached','existing'].includes(attached.data))
+  return reply({state:'review',verified:false,message:'Provider reference could not be safely attached. No wallet change was made.'},409);
+ if(!['success','failed','pending','unknown'].includes(v.status))return reply({state:'review',verified:false},409);
+ if(v.status==='pending'||v.status==='unknown')return reply({state:'pending',verified:true,exact_match:true},202);
  const settled=await auth.db.rpc('sayyeed_tosy_verify_and_settle',{
-  r:ref,provider_id:checked.verified.id,ident:checked.verified.ident,
-  network_id:checked.verified.network,plan_id:checked.verified.plan,
-  phone:checked.verified.mobileNumber,amount_kobo:checked.verified.planAmountKobo,
-  provider_status:checked.verified.status
+  r:ref,provider_id:v.id,ident:v.ident,network_id:v.network,plan_id:v.plan,
+  phone:v.mobileNumber,amount_kobo:v.planAmountKobo,provider_status:v.status
  });
  if(settled.error)return reply({state:'review',verified:true,message:'Provider is verified but wallet settlement needs reconciliation.'},503);
  return reply({state:settled.data||'review',verified:true,exact_match:true});

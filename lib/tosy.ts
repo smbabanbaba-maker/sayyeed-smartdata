@@ -46,12 +46,13 @@ export function tosyMeterValidation(disco:number,meter:string,type:'Prepaid'|'Po
  return {path:'/ajax/validate_meter_number?'+q.toString(),method:'GET' as const};
 }
 
-export type TosyTransactionState='success'|'failed'|'pending'|'unknown';
+export type TosyTransactionState='success'|'failed'|'refunded'|'pending'|'unknown';
 export function normalizeTosyTransactionState(value:unknown):TosyTransactionState {
  if(typeof value!=='string')return 'unknown';
  const s=value.trim().toLowerCase();
  if(['success','successful','completed','complete'].includes(s))return 'success';
- if(['failed','fail','failure','reversed','refunded'].includes(s))return 'failed';
+ if(['refunded','refund'].includes(s))return 'refunded';
+ if(['failed','fail','failure','reversed'].includes(s))return 'failed';
  if(['pending','processing','queued','initiated'].includes(s))return 'pending';
  return 'unknown';
 }
@@ -100,7 +101,7 @@ export async function getTosyDataTransaction(id:number){
  if(!object(result.body))return {ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
  const row=object(result.body.data)?result.body.data:result.body;
  const providerId=Number(row.id);
- if(!Number.isSafeInteger(providerId)||providerId<=0)return {ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
+ if(!Number.isSafeInteger(providerId)||providerId<=0||providerId!==id)return {ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
  return {ok:true as const,http:result.http,data:{
   id:providerId,
   status:normalizeTosyTransactionState(row.Status??row.status),

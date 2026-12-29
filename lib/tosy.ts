@@ -89,14 +89,14 @@ async function tosyRead(path:string){
 }
 export async function getTosyDataTransactions(){
  const result=await tosyRead('/api/data/');
- if(!result.ok)return result;
+ if(result.ok===false)return {ok:false as const,error:result.error,...('http' in result?{http:result.http}:{})};
  const parsed=parseTosyDataTransactions(result.body);
  return parsed?{ok:true as const,http:result.http,data:parsed}:{ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
 }
 export async function getTosyDataTransaction(id:number){
  if(!Number.isSafeInteger(id)||id<=0)return {ok:false as const,error:'invalid_transaction_id' as const};
  const result=await tosyRead(tosyQueryPath('data',id));
- if(!result.ok)return result;
+ if(result.ok===false)return {ok:false as const,error:result.error,...('http' in result?{http:result.http}:{})};
  if(!object(result.body))return {ok:false as const,error:'unexpected_response_schema' as const,http:result.http};
  const row=object(result.body.data)?result.body.data:result.body;
  const providerId=Number(row.id);

@@ -32,9 +32,10 @@ export default function TosyAdminPilot(){
    const r=await fetch('/api/admin/tosy-pilot',{method:'POST',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({ref:orderRef,phone,pin,planId:208,ported})});
    const data:Result=await r.json();
    setPin('');
-   setNotice((data.state||'unknown')+': '+(data.message||data.error|| (data.verified?'Provider details verified.':'Check this same order reference before retrying.')));
+   const summary=(data.state||'unknown')+': '+(data.message||data.error|| (data.verified?'Provider details verified.':'Check this same order reference before retrying.'));
    if(data.state==='success'||data.state==='refunded'){setPhone('');setRef('');}
    await refresh();
+   setNotice(summary);
   }catch(e){setNotice(e instanceof Error?e.message:'Purchase result unknown. Check the same reference before retrying.');}
   finally{setBusy(false);}
  };

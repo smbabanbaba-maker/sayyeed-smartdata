@@ -1,5 +1,6 @@
 import {admin} from '../../../../lib/nomba';
 import {publicDataOffers} from '../../../../lib/data-store';
+import {operator} from '../../../../lib/faiz-operator';
 export const dynamic='force-dynamic';
 const reply=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function GET(req:Request){
@@ -10,6 +11,7 @@ export async function GET(req:Request){
   const {data:{user},error}=await db.auth.getUser(token);
   if(error||!user?.email_confirmed_at)return reply({error:'Sign in with a verified email'},401);
   const offers=await publicDataOffers(db,undefined,new URL(req.url).searchParams.get('mode')==='offline');
-  return reply({offers:offers.map(o=>({...o,enabled:false})),available:offers.length>0,purchasable:false,provider:'tosy',message:'TOSY plans are displayed for reference. Live availability and verified checkout are being enabled.'});
+  const owner=!!(await operator(req));
+  return reply({operator:owner,offers:offers.map(o=>({...o,enabled:false})),available:offers.length>0,purchasable:false,provider:'tosy',message:'TOSY plans are displayed for reference. Live availability and verified checkout are being enabled.'});
  }catch{return reply({error:'Data unavailable'},503)}
 }

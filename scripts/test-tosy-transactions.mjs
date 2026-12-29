@@ -59,6 +59,8 @@ assert.ok(adminCheck.includes('provider_id'));
 assert.ok(adminCheck.includes('No wallet change was made.'));
 const pilot=fs.readFileSync('app/api/admin/tosy-pilot/route.ts','utf8');
 assert.ok(pilot.includes('operator(req)'),'TOSY purchase pilot must be owner-only');
+assert.ok(pilot.includes('export async function GET(req:Request)'),'TOSY admin readiness must be read-only GET');
+assert.ok(pilot.includes('purchase_performed:false')&&pilot.includes('wallet_changed:false'),'readiness check must not perform purchases or wallet changes');
 assert.ok(pilot.includes("TOSY_ADMIN_PILOT_ENABLED!=='true'"),'TOSY pilot must remain disabled unless explicitly enabled');
 assert.ok(pilot.includes("createHmac('sha256'"),'TOSY pilot must verify the entered transaction PIN');
 assert.ok(pilot.includes("rpc('sayyeed_tosy_reserve'"),'TOSY pilot must reserve wallet atomically');

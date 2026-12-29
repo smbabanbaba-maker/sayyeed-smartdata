@@ -78,6 +78,13 @@ assert.ok(reserveMigration.includes('grant execute on function public.sayyeed_to
 const legacyClose=fs.readFileSync('supabase/migrations/20261229140000_close_refunded_tosy_legacy_orders.sql','utf8');
 assert.ok(legacyClose.includes("o.state='refunded'"));
 assert.ok(legacyClose.includes(")=1"),'legacy closure must require exactly one matching refund ledger entry');
+const adminUi=fs.readFileSync('app/admin-overview.tsx','utf8');
+assert.ok(adminUi.includes("import TosyAdminPilot from './admin-tosy-pilot'"));
+assert.ok(adminUi.includes("section==='tosy'?<TosyAdminPilot/>"));
+const pilotUi=fs.readFileSync('app/admin-tosy-pilot.tsx','utf8');
+assert.ok(pilotUi.includes('/api/admin/tosy-pilot'));
+assert.ok(pilotUi.includes('window.confirm'),'live test requires explicit confirmation');
+assert.ok(pilotUi.includes("ready?.state!=='ready'"),'pilot button must remain disabled unless readiness is confirmed');
 const checkout=fs.readFileSync('app/api/checkout/route.ts','utf8');
 assert.ok(checkout.includes("status:'disabled'")&&checkout.includes('tosy_checkout_not_ready'),'customer checkout must remain disabled');
 const migration=fs.readFileSync('supabase/migrations/20261229120000_tosy_admin_verified_pilot.sql','utf8');

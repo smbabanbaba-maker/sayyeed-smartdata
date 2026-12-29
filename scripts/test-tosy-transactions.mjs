@@ -7,6 +7,11 @@ globalThis.fetch=async (url,init={})=>{
  return Response.json({count:1,next:null,previous:null,results:[{id:1429115,network:1,ident:'private-ident',balance_before:'3902.0',balance_after:'3652.0',mobile_number:'09000000000',plan:279,Status:'failed',plan_name:'500.0MB',plan_amount:'250.0'}]});
 };
 const tosy=await import('../lib/tosy.ts');
+const parsed=tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250.00',Status:'successful'});
+assert.equal(parsed?.planAmountKobo,25000,'decimal supplier amount must parse to exact kobo');
+assert.equal(parsed?.status,'success');
+assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250.00',Status:'failed'} )?.status,'failed');
+assert.equal(tosy.parseTosyProviderOrder({id:1429115,ident:'private-ident',network:1,plan:279,mobile_number:'09000000000',plan_amount:'250.00',Status:'successful',success:false}),null,'provider error response must not be trusted');
 const all=await tosy.getTosyDataTransactions();
 assert.equal(all.ok,true);
 assert.equal(all.data.count,1);

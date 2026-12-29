@@ -7,19 +7,18 @@ const reply=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache
 const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const networkId=(v:string)=>({MTN:1,GLO:2,'9MOBILE':3,AIRTEL:4} as Record<string,number>)[v]??null;
 
-async function inspect(auth:Awaited<ReturnType<typeof operator>>,ref:string){
- if(!auth)return {response:reply({error:'Not authorized'},403)};
+async function inspect(auth:NonNullable<Awaited<ReturnType<typeof operator>>>,ref:string):Promise<Response|{verified:NonNullable<Awaited<ReturnType<typeof getTosyDataTransaction>> extends {ok:true;data:infer T}?T:never>}>{
  const {data:row,error}=await auth.db.from('sayyeed_data_orders')
   .select('order_ref,processor,supplier_cost,provider_order_id,provider_ident,verified_provider_status,verified_at,checked_at,reported_state')
   .eq('order_ref',ref).maybeSingle();
- if(error||!row)return {response:reply({error:'TOSY order not found'},404)};
+ if(error||!row)return reply({error:'TOSY order not found'},404);
  if(row.processor!=='tosy'||!row.provider_order_id||!row.provider_ident)
-  return {response:reply({state:'pending',verified:false,message:'No complete provider reference is stored. Do not submit another purchase.'},409)};
+  return reply({state:'pending',verified:false,message:'No complete provider reference is stored. Do not submit another purchase.'},409);
  const {data:order,error:orderError}=await auth.db.from('sayyeed_orders')
   .select('service,phone,network,plan,state').eq('ref',ref).maybeSingle();
- if(orderError||!order||order.service!=='Data')return {response:reply({error:'Matching data order not found'},404)};
+ if(orderError||!order||order.service!=='Data')return reply({error:'Matching data order not found'},404);
  const result=await getTosyDataTransaction(Number(row.provider_order_id));
- if(!result.ok)return {response:reply({state:'pending',verified:false,message:'TOSY detail lookup is unavailable. No wallet change was made.'},202)};
+ if(!result.ok)return reply({state:'pending',verified:false,message:'TOSY detail lookup is unavailable. No wallet change was made.'},202);
  const v=result.data;
  const exact=v.id===Number(row.provider_order_id)
   &&v.ident===row.provider_ident
@@ -27,8 +26,8 @@ async function inspect(auth:Awaited<ReturnType<typeof operator>>,ref:string){
   &&v.plan===Number(order.plan)
   &&v.mobileNumber===order.phone
   &&v.planAmountKobo===Number(row.supplier_cost);
- if(!exact)return {response:reply({state:'review',verified:false,message:'TOSY details do not exactly match the saved order. No wallet change was made.'},409)};
- return {row,order,verified:v};
+ if(!exact)return reply({state:'review',verified:false,message:'TOSY details do not exactly match the saved order. No wallet change was made.'},409);
+ return {verified:v};
 }
 
 export async function GET(req:Request){
@@ -36,7 +35,7 @@ export async function GET(req:Request){
  const ref=new URL(req.url).searchParams.get('ref')||'';
  if(!uuid(ref))return reply({error:'Invalid order reference'},400);
  const checked=await inspect(auth,ref);
- if(checked.response)return checked.response;
+ if(checked instanceof Response)return checked;
  return reply({state:checked.verified.status,verified:true,exact_match:true,provider_order_id:checked.verified.id});
 }
 

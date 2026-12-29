@@ -9,7 +9,7 @@ export const dynamic='force-dynamic';
 export const maxDuration=45;
 const reply=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
 const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
-const phoneOK=(v:unknown)=>typeof v==='string'&&/^0[789]\\d{9}$/.test(v);
+const phoneOK=(v:unknown)=>typeof v==='string'&&/^0[789]\d{9}$/.test(v);
 const networkId=1;
 
 export async function GET(req:Request){

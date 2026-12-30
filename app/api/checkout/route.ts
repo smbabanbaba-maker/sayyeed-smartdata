@@ -16,7 +16,7 @@ export async function POST(req:Request){
   if(x.action==='status'){
    const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
    if(pin.error)return reply('unavailable',503);
-   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:false,pilot:false,provider:'tosy'},{headers:{'Cache-Control':'no-store'}});
+   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:false,pilot:false,provider:'mele'},{headers:{'Cache-Control':'no-store'}});
   }
   if(x.action==='order-status'){
    if(!uuid(x.ref))return reply('invalid',400);
@@ -47,8 +47,8 @@ export async function POST(req:Request){
   if(x.action==='purchase'){
    // Fail closed: a TOSY request is not charged until live plan validation,
    // an atomic reservation and a documented, exact provider verification flow exist.
-   return Response.json({status:'disabled',provider:'tosy',reason:'TOSY checkout is not yet verified. No provider request or wallet mutation was made.',walletStatus:'not_debited',providerErrorCode:'tosy_checkout_not_ready'},{status:503,headers:{'Cache-Control':'no-store'}});
+   return Response.json({status:'disabled',provider:'mele',reason:'MELE checkout is not yet enabled. No provider request or wallet mutation was made.',walletStatus:'not_debited',providerErrorCode:'mele_checkout_not_ready'},{status:503,headers:{'Cache-Control':'no-store'}});
   }
   return reply('invalid',400);
- }catch{return Response.json({status:'unavailable',reason:'Unexpected checkout server error',provider:'tosy',walletStatus:'unknown',providerErrorCode:'checkout_server_error'},{status:503,headers:{'Cache-Control':'no-store'}})}
+ }catch{return Response.json({status:'unavailable',reason:'Unexpected checkout server error',provider:'mele',walletStatus:'unknown',providerErrorCode:'checkout_server_error'},{status:503,headers:{'Cache-Control':'no-store'}})}
 }

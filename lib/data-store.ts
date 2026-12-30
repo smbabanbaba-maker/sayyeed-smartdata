@@ -25,7 +25,7 @@ export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:D
   const plans=await getMelePlans();
   return plans.map(p=>({
    sku:'mele-'+p.id,network:p.network,title:[p.network,p.name,p.size,p.validity].filter(Boolean).join(' · '),
-   price:priceKobo(p.priceKobo/100,bps??1100),enabled:false
+   price:priceKobo(p.priceKobo,bps??1100),enabled:false
   }));
  }
  return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({

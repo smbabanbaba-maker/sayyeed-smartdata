@@ -17,10 +17,11 @@ export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:D
  if(offlineOnly)return [];
  const policy=await readPricing(db);
  const bps=dataMarkup(policy);
- // MELE is exposed only in its isolated Preview sandbox. Production must not
- // fall back to the legacy TOSY reference catalogue, which contains stale plans.
- const melePreview=process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='integrate-mele-sandbox';
- if(!melePreview)return [];
+ // Serve the MELE catalogue in Production and in the isolated integration Preview.
+ // Keep every offer disabled until purchase settlement/refund verification is complete.
+ const meleEnabledForCatalogue=process.env.VERCEL_ENV==='production'||
+  (process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='integrate-mele-sandbox');
+ if(!meleEnabledForCatalogue)return [];
  const plans=await getMelePlans();
  return plans.map(p=>({
   sku:'mele-'+p.id,network:p.network,title:[p.network,p.name,p.size,p.validity].filter(Boolean).join(' · '),
@@ -29,6 +30,6 @@ export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:D
 }
 export async function dataStoreAvailable(_db:ReturnType<typeof admin>,_selection?:{sku?:unknown;network?:unknown;amount?:unknown}){return false;}
 export async function orderData(_db:ReturnType<typeof admin>,_uid:string,_digest:string,_x:any){
- // Fail closed: no ALRAHUZ fallback and no unverified TOSY purchase.
+ // Fail closed: no provider purchase until MELE settlement and refund handling are implemented.
  return 'disabled';
 }

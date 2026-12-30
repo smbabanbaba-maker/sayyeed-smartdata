@@ -1,6 +1,7 @@
 import {tosyDataPlans,verifiedTosy} from './tosy-catalog';
 import {readPricing,dataMarkup,priceKobo} from './pricing-policy';
 import {readTosyWallet} from './tosy';
+import {getMelePlans} from './mele';
 import type {admin} from './nomba';
 export type DataSelection='1'|'2';
 type Quote={sku:string;network:string;title:string;price:number;enabled:boolean};
@@ -15,15 +16,21 @@ export async function dataAvailability(_db:ReturnType<typeof admin>,_fresh=true)
 export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:DataSelection,offlineOnly=false){
  if(offlineOnly)return [];
  const policy=await readPricing(db);
- // Catalogue visibility is independent of the Admin sales pause. Customers may
- // browse verified TOSY reference plans while checkout remains fail-closed.
  const bps=dataMarkup(policy);
+ // MELE is read-only in the Sandbox preview: show its live provider catalogue,
+ // but never advertise checkout as enabled until reservation and reconciliation
+ // are implemented and independently verified.
+ const melePreview=process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='integrate-mele-sandbox';
+ if(melePreview){
+  const plans=await getMelePlans();
+  return plans.map(p=>({
+   sku:'mele-'+p.id,network:p.network,title:[p.network,p.name,p.size,p.validity].filter(Boolean).join(' · '),
+   price:priceKobo(p.priceKobo,bps??1100),enabled:false
+  }));
+ }
  return tosyDataPlans.filter(p=>verifiedTosy.has(p.id)).map(p=>({
   sku:'tosy-'+p.id,network:p.network,title:[p.network,p.category,p.size,p.validity].join(' · '),
-  price:priceKobo(p.cost,bps??1100),
-  // A wallet balance is not proof that a specific plan is live/available.
-  // Keep checkout closed until TOSY's live plan verification is implemented.
-  enabled:false
+  price:priceKobo(p.cost,bps??1100),enabled:false
  }));
 }
 export async function dataStoreAvailable(_db:ReturnType<typeof admin>,_selection?:{sku?:unknown;network?:unknown;amount?:unknown}){return false;}

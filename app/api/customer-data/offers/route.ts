@@ -12,6 +12,6 @@ export async function GET(req:Request){
   if(error||!user?.email_confirmed_at)return reply({error:'Sign in with a verified email'},401);
   const offers=await publicDataOffers(db,undefined,new URL(req.url).searchParams.get('mode')==='offline');
   const owner=!!(await operator(req));
-  return reply({operator:owner,offers:offers.map(o=>({...o,enabled:false})),available:offers.length>0,purchasable:false,provider:'tosy',message:'TOSY plans are displayed for reference. Live availability and verified checkout are being enabled.'});
+  return reply({operator:owner,offers:offers.map(o=>({...o,enabled:false})),available:offers.length>0,purchasable:false,provider:process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='integrate-mele-sandbox'?'mele-sandbox':'tosy',message:'Provider plans are displayed for reference only. Purchases remain disabled until provider verification and wallet reconciliation are complete.'});
  }catch{return reply({error:'Data unavailable'},503)}
 }

@@ -20,11 +20,11 @@ async function request(path:string,body?:object){
 const displayNetwork=(n:string)=>n.toUpperCase();
 const validityFilters=['All','Daily','Weekly','Monthly','Other'] as const;
 export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{scope:string;onHistory:()=>void;offline?:boolean;banner?:ReactNode}){
- const cacheKey='sy_data_offers_'+(offline?'offline':'online');const [ownerPilot,setOwnerPilot]=useState(false),[offers,setOffers]=useState<PublicDataOffer[]|null>(null),[fresh,setFresh]=useState(false),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
+ const cacheKey='sy_data_offers_'+(offline?'offline':'online');const [offers,setOffers]=useState<PublicDataOffer[]|null>(null),[fresh,setFresh]=useState(false),[error,setError]=useState(false),[phone,setPhone]=useState(''),[order,setOrder]=useState<Order>(),[network,setNetwork]=useState('MTN'),[chosen,setChosen]=useState(''),[ported,setPorted]=useState(false),[validity,setValidity]=useState<typeof validityFilters[number]>('All'),[columns,setColumns]=useState<2|3>(3),[notice,setNotice]=useState('');
  const refresh=useCallback(async()=>{
   try{
    const buy=await request('/api/customer-data/offers'+(offline?'?mode=offline':''));
-   setOwnerPilot(buy.operator===true);const list=Array.isArray(buy.offers)?buy.offers:[];
+   const list=Array.isArray(buy.offers)?buy.offers:[];
    setOffers(list);setChosen('');setFresh(true);setError(false);
    try{sessionStorage.setItem(cacheKey,JSON.stringify(list))}catch{}
   }catch{
@@ -57,7 +57,6 @@ export function CustomerDataCheckout({scope,onHistory,offline=false,banner}:{sco
  // non-purchasable reference list with older retail prices; merging it here made stale
  // prices remain visible whenever a current provider quote was missing or unmatched.
  const options=useMemo(()=>combineDataOptions(offers||[],[]),[offers]);
- if(ownerPilot)return <TosyAdminPilot/>;
  const networkOffers=options.filter(p=>p.network===displayNetwork(network));
  const filtered=networkOffers.filter(p=>validity==='All'||dataValidityGroup(p.title.split(' · ').at(-1)||p.title)===validity);
  const plan=networkOffers.find(p=>p.id===chosen);

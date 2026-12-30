@@ -7,7 +7,6 @@ import {combineDataOptions,describeDataPlan,type DataOption,type PublicDataOffer
 import {dataValidityGroup} from '../lib/data-validity';
 import './unified-data.css';
 import OrbitLoader from './orbit-loader';
-import TosyAdminPilot from './admin-tosy-pilot';
 
 async function request(path:string,body?:object){
  const {data}=await supabase().auth.getSession();

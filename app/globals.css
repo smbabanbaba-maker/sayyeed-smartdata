@@ -1863,3 +1863,55 @@ button:active:not(:disabled){transform:scale(.97)}
   .shell.refmode .bottom { left:6px !important; right:6px !important; }
   .shell.refmode .bottom button span { font-size:9px !important; }
 }
+
+
+/* Home hero: keep the EL SAYYEED red/maroon palette and make Wema details readable. */
+.shell.homeview .smartdash>.smarttechbanner .home-bank-account{
+  color:#fff!important;
+  border-left:1px solid rgba(255,255,255,.42)!important;
+  padding:5px 0 5px 14px!important;
+  align-items:center!important;
+}
+.shell.homeview .smartdash>.smarttechbanner .home-bank-account .home-bank-details{
+  display:grid!important;
+  gap:3px!important;
+  min-width:0!important;
+}
+.shell.homeview .smartdash>.smarttechbanner .home-bank-account .home-bank-details>span{
+  color:#ffe0e9!important;
+  font-size:11px!important;
+  font-weight:750!important;
+  letter-spacing:.2px!important;
+}
+.shell.homeview .smartdash>.smarttechbanner .home-bank-account .home-bank-holder{
+  color:#fff!important;
+  opacity:.92!important;
+  font-size:10px!important;
+  line-height:1.25!important;
+  font-weight:600!important;
+  overflow-wrap:anywhere!important;
+}
+.shell.homeview .smartdash>.smarttechbanner .home-bank-account .home-bank-number{
+  display:block!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:clamp(17px,3.4vw,23px)!important;
+  font-weight:850!important;
+  line-height:1.2!important;
+  letter-spacing:.55px!important;
+  font-variant-numeric:tabular-nums!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  text-shadow:0 1px 8px rgba(35,0,12,.28)!important;
+}
+.shell.homeview .smartdash>.smarttechbanner .home-bank-account>button{
+  color:#fff!important;
+  background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  border-radius:9px!important;
+  font-weight:750!important;
+}
+@media(max-width:600px){
+  .shell.homeview .smartdash>.smarttechbanner .home-bank-account{padding-left:9px!important;gap:5px!important;}
+  .shell.homeview .smartdash>.smarttechbanner .home-bank-account .home-bank-number{font-size:clamp(15px,4vw,19px)!important;letter-spacing:.2px!important;}
+}

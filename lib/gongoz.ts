@@ -26,7 +26,7 @@ function unwrap(body: unknown): Obj | null {
 function nairaKobo(value: unknown): number | null {
   if (typeof value !== 'number' && typeof value !== 'string') return null;
   const s = String(value).trim();
-  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(s)) return null;
+  if (!/^\d+(?:\\.\d{1,2})?$/.test(s)) return null;
   const n = Number(s) * 100;
   return Number.isSafeInteger(Math.round(n)) && Math.abs(n - Math.round(n)) < 1e-5 ? Math.round(n) : null;
 }
@@ -56,7 +56,7 @@ export function parseGongozDataTransaction(body: unknown): GongozDataTransaction
     status: normalizeGongozState(row.Status ?? row.status ?? row.state),
     network: Number.isSafeInteger(Number(row.network)) && Number(row.network) > 0 ? Number(row.network) : null,
     plan: Number.isSafeInteger(Number(row.plan)) && Number(row.plan) > 0 ? Number(row.plan) : null,
-    mobileNumber: typeof phoneValue === 'string' && /^0[789]\\d{9}$/.test(phoneValue.trim()) ? phoneValue.trim() : null,
+    mobileNumber: typeof phoneValue === 'string' && /^0[789]\d{9}$/.test(phoneValue.trim()) ? phoneValue.trim() : null,
     planAmountKobo: nairaKobo(row.plan_amount ?? row.planAmount),
     apiResponse: typeof responseValue === 'string' ? responseValue.slice(0, 300) : null
   };
@@ -109,7 +109,7 @@ export async function getGongozDataTransaction(id: number): Promise<GongozDataTr
 export async function submitGongozData(input: { network: number; phone: string; planId: number; ported: boolean }): Promise<{ transaction: GongozDataTransaction | null; responseReceived: boolean }> {
   if (!Number.isSafeInteger(input.network) || input.network <= 0 ||
       !Number.isSafeInteger(input.planId) || input.planId <= 0 ||
-      !/^0[789]\\d{9}$/.test(input.phone) || typeof input.ported !== 'boolean') {
+      !/^0[789]\d{9}$/.test(input.phone) || typeof input.ported !== 'boolean') {
     throw new Error('GONGOZ_INVALID_PURCHASE');
   }
   const body = await request('/api/data/', 'POST', {

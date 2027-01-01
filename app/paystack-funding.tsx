@@ -83,7 +83,11 @@ export function HomeBankAccount({funding, openWallet}: {funding: Funding; openWa
   if (result.state==='disabled' || result.state==='signin') return null;
   return <div className="home-bank-account" aria-live="polite">
     {result.state==='ready' && result.number ? <>
-      <div><span>{result.bank}</span><strong>{result.number}</strong></div>
+      <div className="home-bank-details">
+        <span>{result.bank || 'Wema Bank'}</span>
+        {result.name && <small className="home-bank-holder">{result.name}</small>}
+        <strong className="home-bank-number">{result.number}</strong>
+      </div>
       <button type="button" onClick={()=>void funding.copy()} aria-label="Copy bank account number">Copy</button>
       {!!message&&<small role="status">{message}</small>}
     </> : <>

@@ -16,7 +16,13 @@ export async function POST(req:Request){
   if(x.action==='status'){
    const pin=await db.from('sayyeed_pins').select('digest').eq('uid',user.id).maybeSingle();
    if(pin.error)return reply('unavailable',503);
-   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:false,pilot:false,provider:'mele'},{headers:{'Cache-Control':'no-store'}});
+   if(x.customerData===true){
+    const [{readPricing,isOpen}, {checkGongozUser}]=await Promise.all([import('../../../lib/pricing-policy'),import('../../../lib/gongoz')]);
+    const [policy,provider,pending]=await Promise.all([readPricing(db),checkGongozUser(),db.from('sayyeed_gongoz_orders').select('order_ref').is('checked_at',null).limit(1)]);
+    const active=process.env.GONGOZ_ADMIN_PILOT_ENABLED==='true'&&provider.authenticated&&isOpen(policy,'Data')&&!pending.error&&!pending.data?.length;
+    return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active,pilot:false,provider:'gongoz',status:active?'ready':pending.error?'unavailable':!provider.authenticated?'catalog_unavailable':!isOpen(policy,'Data')?'service_disabled':'pending'},{headers:{'Cache-Control':'no-store'}});
+   }
+   return Response.json({configured:pin.data?.digest.startsWith('v2:')===true,active:false,pilot:false,provider:'none'},{headers:{'Cache-Control':'no-store'}});
   }
   if(x.action==='order-status'){
    if(!uuid(x.ref))return reply('invalid',400);

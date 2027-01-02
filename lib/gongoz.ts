@@ -26,7 +26,7 @@ function unwrap(body: unknown): Obj | null {
 function nairaKobo(value: unknown): number | null {
   if (typeof value !== 'number' && typeof value !== 'string') return null;
   const s = String(value).trim();
-  if (!/^\d+(?:\\.\d{1,2})?$/.test(s)) return null;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(s)) return null;
   const n = Number(s) * 100;
   return Number.isSafeInteger(Math.round(n)) && Math.abs(n - Math.round(n)) < 1e-5 ? Math.round(n) : null;
 }

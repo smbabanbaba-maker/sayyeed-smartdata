@@ -19,8 +19,7 @@ export async function GET(req:Request){
   ]);
   if(pending.error)return reply({error:'Data availability could not be checked'},503);
   const ready=process.env.GONGOZ_ADMIN_PILOT_ENABLED==='true'&&provider.authenticated&&(await import('../../../../lib/pricing-policy')).isOpen(policy,'Data')&&!pending.data?.length;
-  const {data:open}=await db.from('sayyeed_services').select('*').eq('name','Data').maybeSingle();
-  const enabled=ready&&open?.enabled!==false;
+  const enabled=ready;
   const priced=offers.map(o=>({...o,enabled}));
   return reply({operator:owner,offers:priced,available:priced.length>0,purchasable:enabled,provider:'gongoz',message:enabled?'GONGOZ checkout is available. Provider confirmation is required for every purchase.':'GONGOZ checkout is temporarily unavailable while provider readiness or pending orders are checked.'});
  }catch{return reply({error:'Data unavailable'},503)}

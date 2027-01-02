@@ -12,6 +12,15 @@ export async function GET(req:Request){
   if(error||!user?.email_confirmed_at)return reply({error:'Sign in with a verified email'},401);
   const offers=await publicDataOffers(db,undefined,new URL(req.url).searchParams.get('mode')==='offline');
   const owner=!!(await operator(req));
-  return reply({operator:owner,offers:offers.map(o=>({...o,enabled:false})),available:offers.length>0,purchasable:false,provider:'gongoz',message:'GONGOZ dashboard catalogue snapshot. Plans are displayed for reference; checkout remains disabled pending live provider settlement verification.'});
+  const [policy,provider,pending]=await Promise.all([
+   (await import('../../../../lib/pricing-policy')).readPricing(db),
+   (await import('../../../../lib/gongoz')).checkGongozUser(),
+   db.from('sayyeed_gongoz_orders').select('order_ref').is('checked_at',null).limit(1)
+  ]);
+  if(pending.error)return reply({error:'Data availability could not be checked'},503);
+  const ready=process.env.GONGOZ_ADMIN_PILOT_ENABLED==='true'&&provider.authenticated&&(await import('../../../../lib/pricing-policy')).isOpen(policy,'Data')&&!pending.data?.length;
+  const enabled=ready;
+  const priced=offers.map(o=>({...o,enabled}));
+  return reply({operator:owner,offers:priced,available:priced.length>0,purchasable:enabled,provider:'gongoz',message:enabled?'GONGOZ checkout is available. Provider confirmation is required for every purchase.':'GONGOZ checkout is temporarily unavailable while provider readiness or pending orders are checked.'});
  }catch{return reply({error:'Data unavailable'},503)}
 }

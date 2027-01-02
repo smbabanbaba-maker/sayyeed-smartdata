@@ -15,14 +15,12 @@ export async function dataAvailability(_db:ReturnType<typeof admin>,_fresh=true)
 }
 export async function publicDataOffers(db:ReturnType<typeof admin>,_selection?:DataSelection,offlineOnly=false){
  if(offlineOnly)return [];
- const policy=await readPricing(db);
- const bps=dataMarkup(policy);
- // Dashboard snapshot contains the provider's exact Data IDs and listed prices.
+ // Temporarily show exact GONGOZ provider prices without markup while catalogue validation is in progress.
  // Display catalogue plans, but do not enable checkout until live purchase settlement is verified.
  return gongozDataPlans.map(p=>({
   sku:'gongoz-'+p.id,network:p.network,
   title:[p.network,p.category,p.size,p.validity].filter(Boolean).join(' · '),
-  price:priceKobo(p.cost,bps??1100),enabled:false
+  price:p.cost,enabled:false
  }));
 }
 export async function dataStoreAvailable(_db:ReturnType<typeof admin>,_selection?:{sku?:unknown;network?:unknown;amount?:unknown}){return false;}

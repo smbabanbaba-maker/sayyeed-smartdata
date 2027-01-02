@@ -1,7 +1,7 @@
 import {createHmac} from 'node:crypto';
 import {operator} from '../../../../lib/faiz-operator';
 import {readPricing,dataMarkup,priceKobo,isOpen} from '../../../../lib/pricing-policy';
-import {checkGongozUser,getGongozDataTransaction,submitGongozData} from '../../../../lib/gongoz';
+import {checkGongozUser,getGongozDataTransaction,getGongozDataTransactions,submitGongozData} from '../../../../lib/gongoz';
 import {gongozDataPlans,gongozNetworkIds} from '../../../../lib/gongoz-catalog';
 import {isTransactionPin} from '../../../../lib/transaction-pin';
 
@@ -33,6 +33,41 @@ export async function POST(req:Request){
  if(process.env.GONGOZ_ADMIN_PILOT_ENABLED!=='true')return reply({state:'disabled',message:'GONGOZ admin pilot is not enabled.'},503);
  try{
   const x=await req.json();
+  if(x?.action==='reconcile'){
+   const pending=await auth.db.from('sayyeed_gongoz_orders')
+    .select('order_ref,supplier_cost,provider_order_id,provider_ident,checked_at')
+    .is('checked_at',null).limit(10);
+   if(pending.error)return reply({state:'unavailable',message:'Pending order records could not be read.'},503);
+   if(!pending.data?.length)return reply({state:'clear',matched:0,message:'No unresolved GONGOZ pilot order was found.'});
+   const refs=pending.data.map(v=>v.order_ref);
+   const parents=await auth.db.from('sayyeed_orders')
+    .select('ref,network,phone,plan,state')
+    .in('ref',refs);
+   if(parents.error)return reply({state:'unavailable',message:'Order details could not be read.'},503);
+   const txs=await getGongozDataTransactions();
+   const matches=[];
+   for(const p of parents.data||[]){
+    const row=pending.data.find(v=>v.order_ref===p.ref);
+    if(!row||row.provider_order_id||row.provider_ident||row.checked_at)continue;
+    const networkId=gongozNetworkIds[String(p.network||'').toUpperCase() as keyof typeof gongozNetworkIds];
+    const found=txs.filter(t=>t.network===networkId&&t.plan===Number(p.plan)&&t.mobileNumber===p.phone&&t.planAmountKobo===Number(row.supplier_cost));
+    if(found.length===1)matches.push({parent:p,stored:row,transaction:found[0]});
+   }
+   if(matches.length!==1){
+    return reply({state:matches.length?'review':'pending',matched:matches.length,message:matches.length?'More than one provider transaction matched. No wallet change was made.':'No exact GONGOZ transaction match was found. The order remains pending; no second purchase was sent and no wallet change was made.'},202);
+   }
+   const match=matches[0],v=match.transaction;
+   if(!v.ident)return reply({state:'review',matched:1,message:'A candidate transaction was found but has no provider ident. No wallet change was made.'},409);
+   const detail=await getGongozDataTransaction(v.id);
+   if(detail.id!==v.id||detail.ident!==v.ident||detail.network!==v.network||detail.plan!==v.plan||detail.mobileNumber!==v.mobileNumber||detail.planAmountKobo!==v.planAmountKobo)
+    return reply({state:'review',matched:1,message:'Provider detail lookup did not exactly match the candidate. No wallet change was made.'},409);
+   const attached=await auth.db.rpc('sayyeed_gongoz_attach_provider',{r:match.parent.ref,provider_id:detail.id,ident:detail.ident});
+   if(attached.error||!['attached','existing'].includes(attached.data))
+    return reply({state:'review',matched:1,message:'Provider transaction was found but could not be safely attached. No wallet change was made.'},503);
+   const settled=await auth.db.rpc('sayyeed_gongoz_verify_and_settle',{r:match.parent.ref,provider_id:detail.id,ident:detail.ident,network_id:detail.network,plan_id:detail.plan,phone:detail.mobileNumber,amount_kobo:detail.planAmountKobo,provider_status:detail.status});
+   if(settled.error)return reply({state:'review',matched:1,message:'Provider match saved, but wallet reconciliation requires review.'},503);
+   return reply({state:settled.data||'pending',matched:1,verified:true,message:'One exact GONGOZ transaction matched and was reconciled.'});
+  }
   const planId=Number(x?.planId);
   if(!uuid(x?.ref)||!phoneOK(x?.phone)||!isTransactionPin(x?.pin)||!Number.isSafeInteger(planId)||typeof x?.ported!=='boolean')
    return reply({error:'Invalid pilot request.'},400);

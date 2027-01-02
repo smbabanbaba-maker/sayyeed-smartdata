@@ -58,7 +58,7 @@ export async function POST(req:Request){
     if(process.env.GONGOZ_ADMIN_PILOT_ENABLED!=='true')return Response.json({status:'disabled',walletStatus:'not_debited',reason:'GONGOZ checkout is not enabled.'},{status:503,headers:{'Cache-Control':'no-store'}});
     if(typeof x.ref!=='string'||!uuid(x.ref)||typeof x.phone!=='string'||!/^0[789][0-9]{9}$/.test(x.phone)||typeof x.network!=='string'||typeof x.sku!=='string'||typeof x.amount!=='number'||typeof x.ported!=='boolean')
      return Response.json({status:'invalid',walletStatus:'not_debited'},{status:400,headers:{'Cache-Control':'no-store'}});
-    const planMatch=/^gongoz-(\\d+)$/.exec(x.sku);const planId=planMatch?Number(planMatch[1]):NaN;
+    const planMatch=/^gongoz-(\d+)$/.exec(x.sku);const planId=planMatch?Number(planMatch[1]):NaN;
     const plan=gongozDataPlans.find(p=>p.id===planId&&p.network===x.network);
     if(!plan)return Response.json({status:'plan_not_found',walletStatus:'not_debited'},{status:409,headers:{'Cache-Control':'no-store'}});
     const policy=await readPricing(db);

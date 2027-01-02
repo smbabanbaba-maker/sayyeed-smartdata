@@ -86,7 +86,7 @@ export async function checkGongozUser(): Promise<{ configured: boolean; authenti
   if (!token()) return { configured: false, authenticated: false };
   try {
     const body = await request('/api/user/');
-    return { configured: true, authenticated: object(body) && body.error !== true && body.status !== 'error' };
+    return { configured: true, authenticated: object(body) && !body.error && body.status !== 'error' };
   } catch {
     return { configured: true, authenticated: false };
   }
